@@ -1,0 +1,56 @@
+[
+  {
+    "rule": "constructor-required",
+    "packages": [
+      "project/constructorrequired"
+    ]
+  },
+  {
+    "rule": "validated-constructor-error",
+    "packages": [
+      "project/validatedctor"
+    ]
+  },
+  {
+    "rule": "constructor-rejects-malformed",
+    "packages": [
+      "project/rejectsmalformed"
+    ]
+  },
+  {
+    "rule": "validate-method",
+    "packages": [
+      "project/validateexposed"
+    ]
+  },
+  {
+    "rule": "constructor-calls-validate",
+    "packages": [
+      "project/constructorvalidates"
+    ]
+  },
+  {
+    "rule": "critical-private-fields",
+    "packages": [
+      "project/critical"
+    ],
+    "settings": {
+      "critical-private-fields": {
+        "marker": "lint:critical"
+      }
+    }
+  },
+  {
+    "rule": "critical-private-fields",
+    "packages": [
+      "project/criticalsettings"
+    ],
+    "settings": {
+      "critical-private-fields": {
+        "types": [
+          "Named"
+        ]
+      }
+    }
+  }
+]

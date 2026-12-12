@@ -87,13 +87,13 @@ func (s *ruletestSuite) TestAnalyzerFailures() {
 // rules returns two rules with analyzers that match them.
 func rules() ([]rule.Info, []*analysis.Analyzer) {
 	infos := []rule.Info{
-		{ID: "test-a", Source: "Test Author, a book", Summary: "first", Class: rule.Bug, Family: "api"},
-		{ID: "test-b", Source: "Test Author, a talk", Summary: "second", Class: rule.Risk, Family: "api"},
+		{ID: "test-a", Source: "Test Author, a book", Summary: "first", Class: rule.Bug, Family: "test"},
+		{ID: "test-b", Source: "Test Author, a talk", Summary: "second", Class: rule.Bug, Family: "test"},
 	}
 	run := func(*analysis.Pass) (any, error) { return nil, nil }
 	analyzers := []*analysis.Analyzer{
 		{Name: "test_a", Doc: "first\n\nmore\n\nClass: bug.\nSource: Test Author, a book.", Run: run},
-		{Name: "test_b", Doc: "second\n\nmore\n\nClass: risk.\nSource: Test Author, a talk.", Run: run},
+		{Name: "test_b", Doc: "second\n\nmore\n\nClass: bug.\nSource: Test Author, a talk.", Run: run},
 	}
 	return infos, analyzers
 }
@@ -101,13 +101,21 @@ func rules() ([]rule.Info, []*analysis.Analyzer) {
 func (s *ruletestSuite) TestCheckMetadata() {
 	t := s.T()
 	infos, analyzers := rules()
-	CheckMetadata(t, "api", infos, analyzers)
-	wrong := record(func(r Reporter) { CheckMetadata(r, "http", infos, analyzers) })
-	if missing := contains(wrong.errors, `rule test-a family = "api", want "http"`); len(missing) > 0 {
+	CheckMetadata(t, "bug", infos, analyzers)
+	wrong := record(func(r Reporter) { CheckMetadata(r, "risk", infos, analyzers) })
+	if missing := contains(wrong.errors, `rule test-a class = "bug", want "risk"`); len(missing) > 0 {
 		t.Errorf("errors %q lack %q", wrong.errors, missing)
 	}
+	infos[0].Family = ""
+	CheckMetadata(t, "bug", infos, analyzers)
+	infos[0].Family = "other"
+	badFamily := record(func(r Reporter) { CheckMetadata(r, "bug", infos, analyzers) })
+	if missing := contains(badFamily.errors, `rule test-a does not start with its family "other"`); len(missing) > 0 {
+		t.Errorf("errors %q lack %q", badFamily.errors, missing)
+	}
+	infos[0].Family = "test"
 	analyzers[1] = &analysis.Analyzer{Name: "test_c", Doc: "unrelated", Run: analyzers[0].Run}
-	mismatched := record(func(r Reporter) { CheckMetadata(r, "api", infos, analyzers) })
+	mismatched := record(func(r Reporter) { CheckMetadata(r, "bug", infos, analyzers) })
 	if missing := contains(mismatched.errors,
 		`analyzer 1 name = "test_c", want "test_b"`,
 		`analyzer test_c doc "unrelated" does not start with the summary`,
@@ -115,12 +123,12 @@ func (s *ruletestSuite) TestCheckMetadata() {
 	); len(missing) > 0 {
 		t.Errorf("errors %q lack %q", mismatched.errors, missing)
 	}
-	short := record(func(r Reporter) { CheckMetadata(r, "api", infos, analyzers[:1]) })
+	short := record(func(r Reporter) { CheckMetadata(r, "bug", infos, analyzers[:1]) })
 	if !short.fatal {
 		t.Errorf("more rules than analyzers: errors %q, want a fatal failure", short.errors)
 	}
 	invalid := record(func(r Reporter) {
-		CheckMetadata(r, "api", infos[:1], []*analysis.Analyzer{{Name: "test-a", Doc: "first\nSource: Test Author, a book."}})
+		CheckMetadata(r, "bug", infos[:1], []*analysis.Analyzer{{Name: "test-a", Doc: "first\nSource: Test Author, a book."}})
 	})
 	if len(invalid.errors) == 0 {
 		t.Errorf("an invalid analyzer: no errors")

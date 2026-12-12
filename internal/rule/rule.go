@@ -35,7 +35,7 @@ type Info struct {
 	Source string
 	// Class describes the consequence of breaking the rule.
 	Class Class
-	// Family is the topic the rule belongs to.
+	// Family is an optional subject tag that matches the first word of the analyzer name.
 	Family string
 	// Summary states the rule in one line.
 	Summary string

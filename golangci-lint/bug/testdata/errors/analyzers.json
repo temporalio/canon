@@ -1,0 +1,8 @@
+[
+  {
+    "rule": "recoverable-error-returned",
+    "packages": [
+      "project/recoverable"
+    ]
+  }
+]

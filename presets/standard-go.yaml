@@ -62,19 +62,13 @@ linters:
           disable: [fieldalignment]
       ineffassign: true
       iotamixing: true
-      lintx/concurrency:
+      lintx/style:
         analyzers:
           channel_direction: true
-      lintx/errors:
-        analyzers:
           errorf_wrap_last: true
-      lintx/idioms:
-        analyzers:
           format_quote_verb: true
-          signature_layout: true
-      lintx/naming:
-        analyzers:
           generic_package_name: true
+          signature_layout: true
       nilerr: true
       revive:
         exclude:

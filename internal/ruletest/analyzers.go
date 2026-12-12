@@ -175,9 +175,9 @@ func RunCasesOnceIn(t *testing.T, dir string, build Build, cases ...Case) {
 }
 
 // CheckMetadata checks that the analyzers match the package catalog in
-// name and order. Each rule belongs to family and its documentation gives
-// its summary, class and source.
-func CheckMetadata(t Reporter, family string, rules []rule.Info, analyzers []*analysis.Analyzer) {
+// name and order. Each rule belongs to the class named by its package. Its
+// documentation gives its summary, class and source.
+func CheckMetadata(t Reporter, packageName string, rules []rule.Info, analyzers []*analysis.Analyzer) {
 	t.Helper()
 	if err := analysis.Validate(analyzers); err != nil {
 		t.Errorf("analysis.Validate: %v", err)
@@ -187,8 +187,8 @@ func CheckMetadata(t Reporter, family string, rules []rule.Info, analyzers []*an
 	}
 	for index, entry := range rules {
 		checkRuleMetadata(t, entry)
-		if entry.Family != family {
-			t.Errorf("rule %s family = %q, want %q", entry.ID, entry.Family, family)
+		if string(entry.Class) != packageName {
+			t.Errorf("rule %s class = %q, want %q", entry.ID, entry.Class, packageName)
 		}
 		analyzer := analyzers[index]
 		if want := rule.AnalyzerName(entry.ID); analyzer.Name != want {
@@ -217,11 +217,9 @@ func checkRuleMetadata(t Reporter, entry rule.Info) {
 	if !entry.Class.Valid() {
 		t.Errorf("rule %s has invalid class %q", entry.ID, entry.Class)
 	}
-	switch entry.Family {
-	case "concurrency", "testing", "api", "errors", "idioms", "http", "layering",
-		"proto", "docs", "context", "options", "time", "naming", "program",
-		"logging", "security", "build":
-	default:
-		t.Errorf("rule %s has invalid family %q", entry.ID, entry.Family)
+	name := rule.AnalyzerName(entry.ID)
+	subject, _, _ := strings.Cut(name, "_")
+	if entry.Family != "" && entry.Family != subject {
+		t.Errorf("rule %s does not start with its family %q", entry.ID, entry.Family)
 	}
 }

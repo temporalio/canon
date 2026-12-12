@@ -1,0 +1,9 @@
+[
+  {
+    "rule": "proto-convert-location",
+    "packages": [
+      "project/convertloc",
+      "project/convertloc/v1"
+    ]
+  }
+]

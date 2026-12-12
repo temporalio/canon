@@ -18,14 +18,11 @@ import (
 	"github.com/temporalio/lintx/internal/rule"
 )
 
-// LoadConventionsTestdata loads GOPATH-style packages from testdata/src, with their
+// LoadConventionsTestdata loads GOPATH-style packages from the fixture root, with their
 // tests, in one go.
-func LoadConventionsTestdata(t *testing.T, patterns ...string) []*packages.Package {
+func LoadConventionsTestdata(t *testing.T, dir string, patterns ...string) []*packages.Package {
 	t.Helper()
-	gopath, err := filepath.Abs("testdata")
-	if err != nil {
-		t.Fatalf("finding testdata: %v", err)
-	}
+	gopath := dir
 	config := &packages.Config{
 		Mode:  packages.LoadAllSyntax,
 		Tests: true,
@@ -172,9 +169,9 @@ type analyzerCase struct {
 	Settings map[string]json.RawMessage `json:"settings"`
 }
 
-func analyzerCases(t *testing.T) []analyzerCase {
+func analyzerCases(t *testing.T, dir string) []analyzerCase {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("testdata", "analyzers.json"))
+	data, err := os.ReadFile(filepath.Join(dir, "analyzers.json"))
 	if err != nil {
 		t.Fatalf("reading the analyzer cases: %v", err)
 	}
@@ -186,9 +183,9 @@ func analyzerCases(t *testing.T) []analyzerCase {
 }
 
 // RunConventionsCases checks the configured cases for the named rules.
-func RunConventionsCases(t *testing.T, build Build, rules ...string) {
+func RunConventionsCases(t *testing.T, dir string, build Build, rules ...string) {
 	t.Helper()
-	cases := analyzerCases(t)
+	cases := analyzerCases(t, dir)
 	covered := map[string]bool{}
 	var patterns []string
 	for _, test := range cases {
@@ -200,7 +197,7 @@ func RunConventionsCases(t *testing.T, build Build, rules ...string) {
 			t.Errorf("analyzer %s has no test", rule.AnalyzerName(id))
 		}
 	}
-	loaded := LoadConventionsTestdata(t, patterns...)
+	loaded := LoadConventionsTestdata(t, dir, patterns...)
 	for _, test := range cases {
 		t.Run(strings.Join(append([]string{test.Rule}, test.Packages...), " "), func(t *testing.T) {
 			pkgs := SelectConventionsPackages(loaded, test.Packages...)

@@ -162,6 +162,9 @@ func ScanFormatDigits(format string, end *int) {
 // Import paths the rules look for.
 const testingPath = "testing"
 
+// InitName is the name of a Go initialization function.
+const InitName = "init"
+
 // IsConstructorName reports whether a function name starts with New or new,
 // as constructors' names do.
 func IsConstructorName(name string) bool {

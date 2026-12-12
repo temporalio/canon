@@ -1,0 +1,404 @@
+package bug
+
+import (
+	"go/ast"
+	"go/token"
+	"go/types"
+	"slices"
+
+	"golang.org/x/tools/go/analysis"
+
+	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/lintx/internal/syncsyntax"
+	"github.com/temporalio/lintx/internal/syntax"
+)
+
+// muGuardedInsideRule describes the rule that every field the mutex guards is inside mu.
+func muGuardedInsideRule() syntax.ConfiguredRule {
+	return syntax.ConfiguredRule{
+		Info: rule.Info{ID: "guarded-fields-in-mu", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "every field the mutex guards is inside mu"},
+		Details: "Flags a write to a field of the receiver outside mu, in a method that locks the receiver's mu " +
+			"and writes after the Lock call: a field written under the lock is guarded by it.",
+		Check: checkGuardedInside,
+	}
+}
+
+// muReadNeedsLockRule describes the rule that a function that reads x.mu.<field> locks x.mu or ends in Locked or RLocked.
+func muReadNeedsLockRule() syntax.ConfiguredRule {
+	return syntax.ConfiguredRule{
+		Info: rule.Info{ID: "mu-read-needs-lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a function that reads x.mu.<field> locks x.mu or ends in Locked or RLocked"},
+		Details: "Flags the first read of a field x.mu.<field> in a function that neither calls x.mu.Lock() or " +
+			"x.mu.RLock() nor has a Locked or RLocked suffix. Methods of a mu that is the mutex itself, such as " +
+			"x.mu.TryLock(), are not reads. Constructors (New or new, alone or followed by an upper-case letter) are " +
+			"exempt: they set up an object no other goroutine can see yet.",
+		Check: checkReadNeedsLock,
+	}
+}
+
+// muWriteNeedsLockRule describes the rule that a function that writes x.mu.<field> calls x.mu.Lock() or ends in Locked.
+func muWriteNeedsLockRule() syntax.ConfiguredRule {
+	return syntax.ConfiguredRule{
+		Info: rule.Info{ID: "mu-write-needs-lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a function that writes x.mu.<field> calls x.mu.Lock() or ends in Locked"},
+		Details: "Flags the first write to x.mu.<field> in a function that neither calls x.mu.Lock() nor has a Locked " +
+			"suffix. RLocked is not enough. Constructors (New or new, alone or followed by an upper-case letter) are " +
+			"exempt: they set up an object no other goroutine can see yet.",
+		Check: checkWriteNeedsLock,
+	}
+}
+
+// lockedCallerRule describes the rule that a *Locked function is called only while holding the write lock.
+func lockedCallerRule() syntax.ConfiguredRule {
+	return syntax.ConfiguredRule{
+		Info: rule.Info{ID: "locked-caller-holds-lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a *Locked function is called only while holding the write lock"},
+		Details: "Flags a call to a function or method whose name ends in Locked but not RLocked, from a function that " +
+			"neither takes a write lock (x.mu.Lock(), Lock on any sync.Mutex, sync.RWMutex or sync.Locker, " +
+			"embedded or not, or a call of a lock helper of the package, such as a wLock that locks and returns " +
+			"without unlocking) nor is itself *Locked. A function literal called in place, deferred or " +
+			"assigned to a local variable is part of its enclosing function; one the function hands off " +
+			"(passes as an argument, puts in a composite literal, returns, sends, or stores in a field, " +
+			"element or pointee) is a callback that runs under its eventual caller's lock, and calls in it " +
+			"are not flagged. " +
+			"Predicates named Locked, IsLocked or isLocked report a lock's state and carry no lock suffix; " +
+			"neither do Test, Benchmark and Fuzz functions, nor Test methods of test suites, in test files. " +
+			"A call of a function or method with no mutex in reach (no receiver, parameter or package " +
+			"variable that is, holds or points to a sync.Mutex, sync.RWMutex or sync.Locker) is not flagged: " +
+			"there is no lock its caller could hold, such as for a store's txExecuteShardLocked that takes a " +
+			"database row lock itself; the suffix is locked-suffix-earned's concern.",
+		Check: checkLockedCaller,
+	}
+}
+
+// rlockedCallerRule describes the rule that a *RLocked function is called only while holding either lock.
+func rlockedCallerRule() syntax.ConfiguredRule {
+	return syntax.ConfiguredRule{
+		Info: rule.Info{ID: "rlocked-caller-holds-lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a *RLocked function is called only while holding either lock"},
+		Details: "Flags a call to a function or method whose name ends in RLocked, from a function that takes no lock " +
+			"(x.mu.Lock() or x.mu.RLock(), Lock or RLock on any sync mutex or sync.Locker, or a lock helper of " +
+			"the package as for locked-caller) and is neither *Locked nor *RLocked. Callees with no mutex in " +
+			"reach, and calls in function literals the function hands off as callbacks, are not flagged, as " +
+			"for locked-caller.",
+		Check: checkRLockedCaller,
+	}
+}
+
+// lockedNoRelockRule describes the rule that a *Locked or *RLocked method does not lock or unlock its own receiver's mu.
+func lockedNoRelockRule() syntax.ConfiguredRule {
+	return syntax.ConfiguredRule{
+		Info:    rule.Info{ID: "locked-no-relock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a *Locked or *RLocked method does not lock or unlock its own receiver's mu"},
+		Details: "Flags r.mu.Lock, RLock, Unlock and RUnlock calls inside a method named *Locked or *RLocked whose receiver is r.",
+		Check:   checkNoRelock,
+	}
+}
+
+// lockUnlockPairedRule describes the rule that every Lock() or RLock() has a matching Unlock() or RUnlock().
+func lockUnlockPairedRule() syntax.ConfiguredRule {
+	return syntax.ConfiguredRule{
+		Info:    rule.Info{ID: "lock-unlock-paired", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "every Lock() or RLock() has a matching Unlock() or RUnlock()"},
+		Details: "Flags x.mu.Lock() or x.mu.RLock() in a function that has no x.mu.Unlock() or x.mu.RUnlock() call, deferred or not, for the same x.",
+		Check:   checkLockPaired,
+	}
+}
+
+// lockHelpers returns the functions and methods of the package that take a
+// lock and return holding it, such as a wLock method wrapping
+// s.rwLock.Lock() with metrics, or that release one their caller holds, such
+// as wUnlock, mapped to what they do: Lock or RLock when they call a sync
+// lock method, or another such helper, and release nothing; Unlock or
+// RUnlock when they release and take nothing.
+func lockHelpers(pass *analysis.Pass) map[types.Object]string {
+	helpers := map[types.Object]string{}
+	decls := syntax.FuncDecls(syntax.Handwritten(pass.Files))
+	for changed := true; changed; {
+		changed = false
+		for _, fn := range decls {
+			object := pass.TypesInfo.Defs[fn.Name]
+			if helpers[object] != "" {
+				continue
+			}
+			if effect := lockEffect(pass, fn, helpers); effect != "" {
+				helpers[object], changed = effect, true
+			}
+		}
+	}
+	return helpers
+}
+
+// lockEffect returns what fn does to a lock its caller sees: the one sync
+// locking method, or the first of Lock and RLock, or of Unlock and RUnlock,
+// it calls, directly or through a helper, when it does not also call the
+// opposite kind; or "".
+func lockEffect(pass *analysis.Pass, fn *ast.FuncDecl, helpers map[types.Object]string) string {
+	facts := syncsyntax.FactsOf(pass, fn)
+	taken := takenLocks(pass, fn, facts, helpers)
+	for _, call := range facts.Calls {
+		taken = append(taken, call.Method)
+	}
+	locks := slices.ContainsFunc(taken, func(method string) bool { return method == syncsyntax.LockMethod || method == syncsyntax.RlockMethod })
+	unlocks := slices.ContainsFunc(taken, func(method string) bool {
+		return method == syncsyntax.UnlockMethod || method == syncsyntax.RunlockMethod
+	})
+	for _, method := range []string{syncsyntax.LockMethod, syncsyntax.RlockMethod, syncsyntax.UnlockMethod, syncsyntax.RunlockMethod} {
+		if locks != unlocks && slices.Contains(taken, method) {
+			return method
+		}
+	}
+	return ""
+}
+
+// takenLocks returns the sync locking and unlocking methods fn calls, with
+// what each call of a lock helper does.
+func takenLocks(pass *analysis.Pass, fn *ast.FuncDecl, facts syncsyntax.LockFacts, helpers map[types.Object]string) []string {
+	taken := slices.Clone(facts.SyncLocks)
+	ast.Inspect(fn.Body, func(n ast.Node) bool {
+		if call, ok := n.(*ast.CallExpr); ok {
+			if callee := syntax.CallObject(pass, call); callee != nil && helpers[callee] != "" {
+				taken = append(taken, helpers[callee])
+			}
+		}
+		return true
+	})
+	return taken
+}
+
+// withHelpers returns facts with the locks fn takes through lock helpers
+// added to its sync locks.
+func withHelpers(pass *analysis.Pass, fn *ast.FuncDecl, facts syncsyntax.LockFacts, helpers map[types.Object]string) syncsyntax.LockFacts {
+	facts.SyncLocks = takenLocks(pass, fn, facts, helpers)
+	return facts
+}
+
+func checkReadNeedsLock(pass *analysis.Pass) {
+	for _, fn := range syntax.FuncDecls(syntax.Handwritten(pass.Files)) {
+		if syncsyntax.DeclaredSuffix(pass, fn) != syncsyntax.NoSuffix || syntax.IsConstructor(fn) {
+			continue
+		}
+		facts := syncsyntax.FactsOf(pass, fn)
+		reported := map[string]bool{}
+		for _, access := range facts.Accesses {
+			if access.Write || reported[access.Receiver] || facts.Holds(access.Receiver, syncsyntax.LockMethod, syncsyntax.RlockMethod) {
+				continue
+			}
+			reported[access.Receiver] = true
+			pass.Reportf(access.Field.Pos(), "%s reads %s without locking %s.mu; lock it or name the function *RLocked",
+				fn.Name.Name, types.ExprString(access.Field), access.Receiver)
+		}
+	}
+}
+
+func checkWriteNeedsLock(pass *analysis.Pass) {
+	for _, fn := range syntax.FuncDecls(syntax.Handwritten(pass.Files)) {
+		if syncsyntax.DeclaredSuffix(pass, fn) == syncsyntax.LockedName || syntax.IsConstructor(fn) {
+			continue
+		}
+		facts := syncsyntax.FactsOf(pass, fn)
+		reported := map[string]bool{}
+		for _, access := range facts.Accesses {
+			if !access.Write || reported[access.Receiver] || facts.Holds(access.Receiver, syncsyntax.LockMethod) {
+				continue
+			}
+			reported[access.Receiver] = true
+			pass.Reportf(access.Field.Pos(), "%s writes %s without the write lock on %s.mu; lock it or name the function *Locked",
+				fn.Name.Name, types.ExprString(access.Field), access.Receiver)
+		}
+	}
+}
+
+// mutexGuarded reports whether a lock suffix on fn can name a mutex its
+// caller holds: its receiver or a parameter holds a sync.Mutex or
+// sync.RWMutex (directly, in a struct field it holds or points to, or
+// embedded) or is a sync.Locker, or its package declares a variable holding
+// one. A function with no mutex in reach, such as a store's
+// txExecuteShardLocked that takes a database row lock inside its own
+// transaction, asks its callers for no lock they could hold.
+func mutexGuarded(fn *types.Func) bool {
+	signature := fn.Signature()
+	var reachable []types.Type
+	if recv := signature.Recv(); recv != nil {
+		reachable = append(reachable, recv.Type())
+	}
+	for param := range signature.Params().Variables() {
+		reachable = append(reachable, param.Type())
+	}
+	if fn.Pkg() != nil {
+		scope := fn.Pkg().Scope()
+		for _, name := range scope.Names() {
+			if variable, ok := scope.Lookup(name).(*types.Var); ok {
+				reachable = append(reachable, variable.Type())
+			}
+		}
+	}
+	seen := map[types.Type]bool{}
+	return slices.ContainsFunc(reachable, func(t types.Type) bool { return holdsMutex(t, seen) })
+}
+
+// holdsMutex reports whether t is, holds or points to a sync.Mutex,
+// sync.RWMutex or sync.Locker, through struct fields.
+func holdsMutex(t types.Type, seen map[types.Type]bool) bool {
+	t = types.Unalias(t)
+	if pointer, ok := t.(*types.Pointer); ok {
+		t = types.Unalias(pointer.Elem())
+	}
+	if seen[t] {
+		return false
+	}
+	seen[t] = true
+	if named := syntax.NamedOf(t); syncsyntax.IsMutex(t) || named != nil && named.Obj().Pkg() != nil &&
+		named.Obj().Pkg().Path() == syncsyntax.SyncPackage && named.Obj().Name() == "Locker" {
+		return true
+	}
+	structType, ok := t.Underlying().(*types.Struct)
+	if !ok {
+		return false
+	}
+	for field := range structType.Fields() {
+		if holdsMutex(field.Type(), seen) {
+			return true
+		}
+	}
+	return false
+}
+
+// isGuardedSuffixCall reports whether call calls a function with the given
+// suffix whose suffix can name a held mutex: a function value, or a function
+// or method with a mutex in reach (see mutexGuarded).
+func isGuardedSuffixCall(pass *analysis.Pass, call *ast.CallExpr, want syncsyntax.Suffix) bool {
+	if syncsyntax.SuffixOf(syntax.CalleeName(call)) != want {
+		return false
+	}
+	callee := syntax.CallObject(pass, call)
+	return callee == nil || mutexGuarded(callee)
+}
+
+// handedOff returns the function literals in body that the function hands to
+// other code instead of running: passed as an argument, put in a composite
+// literal, returned, sent on a channel or stored in a field, element or
+// pointee. Such a callback runs when its holder calls it, under whatever lock
+// that caller holds, not the one its enclosing function holds. A literal
+// called in place, deferred, or assigned to a local variable is part of its
+// enclosing function.
+func handedOff(body *ast.BlockStmt) []*ast.FuncLit {
+	var literals []*ast.FuncLit
+	add := func(exprs ...ast.Expr) {
+		for _, expr := range exprs {
+			if literal, ok := ast.Unparen(expr).(*ast.FuncLit); ok {
+				literals = append(literals, literal)
+			}
+		}
+	}
+	ast.Inspect(body, func(n ast.Node) bool {
+		switch node := n.(type) {
+		case *ast.CallExpr:
+			add(node.Args...)
+		case *ast.CompositeLit:
+			for _, element := range node.Elts {
+				if pair, ok := element.(*ast.KeyValueExpr); ok {
+					element = pair.Value
+				}
+				add(element)
+			}
+		case *ast.ReturnStmt:
+			add(node.Results...)
+		case *ast.SendStmt:
+			add(node.Value)
+		case *ast.AssignStmt:
+			for i, lhs := range node.Lhs {
+				if _, local := ast.Unparen(lhs).(*ast.Ident); !local && i < len(node.Rhs) {
+					add(node.Rhs[i])
+				}
+			}
+		}
+		return true
+	})
+	return literals
+}
+
+// runsInPlace reports whether call runs as part of its enclosing function
+// rather than inside a callback the function hands off (see handedOff).
+func runsInPlace(call *ast.CallExpr, handed []*ast.FuncLit) bool {
+	return !slices.ContainsFunc(handed, func(literal *ast.FuncLit) bool {
+		return literal.Pos() <= call.Pos() && call.End() <= literal.End()
+	})
+}
+
+func checkLockedCaller(pass *analysis.Pass) {
+	helpers := lockHelpers(pass)
+	for _, fn := range syntax.FuncDecls(syntax.Handwritten(pass.Files)) {
+		facts := withHelpers(pass, fn, syncsyntax.FactsOf(pass, fn), helpers)
+		if syncsyntax.DeclaredSuffix(pass, fn) == syncsyntax.LockedName || facts.HoldsAny(syncsyntax.LockMethod) {
+			continue
+		}
+		handed := handedOff(fn.Body)
+		for _, call := range facts.Callees {
+			if runsInPlace(call, handed) && isGuardedSuffixCall(pass, call, syncsyntax.LockedName) {
+				pass.Reportf(call.Pos(), "%s is called without holding the write lock", syntax.CalleeName(call))
+			}
+		}
+	}
+}
+
+func checkRLockedCaller(pass *analysis.Pass) {
+	helpers := lockHelpers(pass)
+	for _, fn := range syntax.FuncDecls(syntax.Handwritten(pass.Files)) {
+		facts := withHelpers(pass, fn, syncsyntax.FactsOf(pass, fn), helpers)
+		if syncsyntax.DeclaredSuffix(pass, fn) != syncsyntax.NoSuffix || facts.HoldsAny(syncsyntax.LockMethod, syncsyntax.RlockMethod) {
+			continue
+		}
+		handed := handedOff(fn.Body)
+		for _, call := range facts.Callees {
+			if runsInPlace(call, handed) && isGuardedSuffixCall(pass, call, syncsyntax.RlockedName) {
+				pass.Reportf(call.Pos(), "%s is called without holding a lock", syntax.CalleeName(call))
+			}
+		}
+	}
+}
+
+func checkNoRelock(pass *analysis.Pass) {
+	for _, fn := range syntax.FuncDecls(syntax.Handwritten(pass.Files)) {
+		receiver := syntax.ReceiverName(fn)
+		if receiver == "" || syncsyntax.DeclaredSuffix(pass, fn) == syncsyntax.NoSuffix {
+			continue
+		}
+		for _, call := range syncsyntax.FactsOf(pass, fn).Calls {
+			if call.Receiver == receiver {
+				pass.Reportf(call.Pos, "%s must not call %s.mu.%s: its caller holds the lock", fn.Name.Name, receiver, call.Method)
+			}
+		}
+	}
+}
+
+func checkLockPaired(pass *analysis.Pass) {
+	unlockFor := map[string]string{syncsyntax.LockMethod: syncsyntax.UnlockMethod, syncsyntax.RlockMethod: syncsyntax.RunlockMethod}
+	for _, fn := range syntax.FuncDecls(syntax.Handwritten(pass.Files)) {
+		facts := syncsyntax.FactsOf(pass, fn)
+		for _, call := range facts.Calls {
+			unlock, isLock := unlockFor[call.Method]
+			if isLock && !facts.Holds(call.Receiver, unlock) {
+				pass.Reportf(call.Pos, "%s.mu.%s has no matching %s", call.Receiver, call.Method, unlock)
+			}
+		}
+	}
+}
+
+func checkGuardedInside(pass *analysis.Pass) {
+	for _, fn := range syntax.FuncDecls(syntax.Handwritten(pass.Files)) {
+		receiver := syntax.ReceiverName(fn)
+		if receiver == "" || !syntax.HasField(syntax.ReceiverType(pass, fn), syncsyntax.MuField) {
+			continue
+		}
+		lockedAt := token.NoPos
+		for _, call := range syncsyntax.FactsOf(pass, fn).Calls {
+			if call.Receiver == receiver && call.Method == syncsyntax.LockMethod && lockedAt == token.NoPos {
+				lockedAt = call.Pos
+			}
+		}
+		if lockedAt == token.NoPos {
+			continue
+		}
+		for selector := range syntax.Writes(fn.Body) {
+			owner, ok := selector.X.(*ast.Ident)
+			if ok && owner.Name == receiver && selector.Sel.Name != syncsyntax.MuField && selector.Pos() > lockedAt {
+				pass.Reportf(selector.Pos(), "%s is written under %s.mu's lock; move it inside mu", selector.Sel.Name, receiver)
+			}
+		}
+	}
+}

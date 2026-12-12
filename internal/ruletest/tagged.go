@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
-	"golang.org/x/tools/go/analysis/analysistest"
 	"golang.org/x/tools/go/analysis/checker"
 	"golang.org/x/tools/go/packages"
 )
@@ -18,9 +17,8 @@ import (
 // LoadTagged loads the cases' testdata packages once with the named build
 // tags so files that build only with them are included. Dependencies come
 // from export data, which the build cache keeps between runs.
-func LoadTagged(t Reporter, tags string, cases ...TaggedCase) []*packages.Package {
+func LoadTagged(t Reporter, dir, tags string, cases ...TaggedCase) []*packages.Package {
 	t.Helper()
-	dir := analysistest.TestData()
 	var patterns []string
 	for _, c := range cases {
 		patterns = append(patterns, c.Packages...)
@@ -62,7 +60,8 @@ func (c TaggedCase) roots(pkgs []*packages.Package) []*packages.Package {
 }
 
 func taggedLocation(filename string, line int) string {
-	_, file, _ := strings.Cut(filepath.ToSlash(filename), "/testdata/src/")
+	_, withinTestdata, _ := strings.Cut(filepath.ToSlash(filename), "/testdata/")
+	_, file, _ := strings.Cut(withinTestdata, "/src/")
 	return fmt.Sprintf("%s:%d", file, line)
 }
 

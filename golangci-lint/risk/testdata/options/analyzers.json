@@ -1,0 +1,8 @@
+[
+  {
+    "rule": "ensure-defaults-first",
+    "packages": [
+      "project/ensuredefaultsfirst"
+    ]
+  }
+]

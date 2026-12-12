@@ -30,15 +30,12 @@ func (s *presetsSuite) TestDefinitions() {
 		"standard.yaml":    {"./standard-go.yaml"},
 		"strict.yaml":      {"./standard.yaml"},
 	}
-	topicSelections := map[string]map[string][]string{
+	classSelections := map[string]map[string][]string{
 		"standard-go.yaml": {
-			"lintx/concurrency": {"channel_direction"},
-			"lintx/errors":      {"errorf_wrap_last"},
-			"lintx/idioms":      {"format_quote_verb", "signature_layout"},
-			"lintx/naming":      {"generic_package_name"},
+			"lintx/style": {"channel_direction", "errorf_wrap_last", "format_quote_verb", "generic_package_name", "signature_layout"},
 		},
 		"standard.yaml": {
-			"lintx/time": {"historical_offset", "skipped_duration_once", "time_domain_mixing"},
+			"lintx/bug": {"historical_offset", "skipped_duration_once", "time_domain_mixing"},
 		},
 		"strict.yaml": {},
 	}
@@ -89,7 +86,7 @@ func (s *presetsSuite) TestDefinitions() {
 			s.requireSortedKeys("linters.golangci-lint.checks", checks)
 			sources := preset.Sources.ToMap()
 			selected := make(map[string][]string)
-			expected, trackSelections := topicSelections[presetPath]
+			expected, trackSelections := classSelections[presetPath]
 			for _, check := range checks {
 				key := check.Key.(string)
 				alias, relative, custom := strings.Cut(key, "/")
@@ -112,7 +109,7 @@ func (s *presetsSuite) TestDefinitions() {
 				}
 			}
 			if trackSelections {
-				s.Require().Equal(expected, selected, "preset topic selections")
+				s.Require().Equal(expected, selected, "preset class selections")
 			}
 		})
 	}

@@ -1,0 +1,27 @@
+package style_test
+
+import (
+	"path/filepath"
+	"testing"
+
+	"go.temporal.io/testx/parallelsuite"
+	"golang.org/x/tools/go/analysis/analysistest"
+
+	"github.com/temporalio/lintx/golangci-lint/style"
+	"github.com/temporalio/lintx/internal/ruletest"
+)
+
+type concurrencyCheneySuite struct {
+	parallelsuite.Suite[*concurrencyCheneySuite]
+}
+
+func TestConcurrencyCheneyRules(t *testing.T) {
+	parallelsuite.Run(t, &concurrencyCheneySuite{})
+}
+
+func (s *concurrencyCheneySuite) TestRules() {
+	t := s.T()
+	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "concurrency"), style.NewAnalyzers,
+		ruletest.Case{Rule: "no-self-wait", Patterns: []string{"selfwait"}},
+	)
+}

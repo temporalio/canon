@@ -1,0 +1,24 @@
+[
+  {
+    "rule": "field-accessors-only",
+    "packages": [
+      "project/booking",
+      "project/booking/elsewhere"
+    ],
+    "settings": {
+      "field-accessors-only": {
+        "types": [
+          {
+            "type": "project/booking.Booking",
+            "fields": [
+              "GuestID",
+              "TermID",
+              "TermStatus"
+            ],
+            "accessorPrefix": "Resolved"
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "rule": "mutex-embedded-in-mu",
+    "packages": [
+      "project/mutexembedded"
+    ]
+  },
+  {
+    "rule": "no-named-mutex",
+    "packages": [
+      "project/mutexnamed"
+    ]
+  },
+  {
+    "rule": "unguarded-fields-outside-mu",
+    "packages": [
+      "project/unguardedoutside"
+    ]
+  },
+  {
+    "rule": "locked-suffix-earned",
+    "packages": [
+      "project/suffixearned"
+    ]
+  }
+]

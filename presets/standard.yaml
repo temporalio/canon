@@ -19,7 +19,7 @@ formatters:
 linters:
   golangci-lint:
     checks:
-      lintx/time:
+      lintx/bug:
         analyzers:
           historical_offset: true
           skipped_duration_once: true

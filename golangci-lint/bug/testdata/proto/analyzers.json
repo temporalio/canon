@@ -1,0 +1,8 @@
+[
+  {
+    "rule": "proto-time-unix-nanos",
+    "packages": [
+      "project/unixnanos"
+    ]
+  }
+]

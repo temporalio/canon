@@ -1,0 +1,30 @@
+package design_test
+
+import (
+	"path/filepath"
+	"testing"
+
+	"go.temporal.io/testx/parallelsuite"
+	"golang.org/x/tools/go/analysis/analysistest"
+
+	"github.com/temporalio/lintx/golangci-lint/design"
+	"github.com/temporalio/lintx/internal/ruletest"
+)
+
+type apiCheneySuite struct {
+	parallelsuite.Suite[*apiCheneySuite]
+}
+
+func TestApiCheneyRules(t *testing.T) {
+	parallelsuite.Run(t, &apiCheneySuite{})
+}
+
+func (s *apiCheneySuite) TestRules() {
+	t := s.T()
+	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "api"), design.NewAnalyzers,
+		ruletest.Case{Rule: "distinct-adjacent-parameters", Patterns: []string{"distinctparams", "distinctdep"}},
+		ruletest.Case{Rule: "no-nil-arguments", Patterns: []string{"nilargs"}},
+		ruletest.Case{Rule: "narrow-parameters", Patterns: []string{"narrowparams"}},
+		ruletest.Case{Rule: "useful-zero-value", Patterns: []string{"zerovalue"}},
+	)
+}

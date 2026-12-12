@@ -1,0 +1,14 @@
+[
+  {
+    "rule": "lifecycle-constructor-ctx",
+    "packages": [
+      "project/lifecyclector"
+    ]
+  },
+  {
+    "rule": "pebble-no-context-wrapper",
+    "packages": [
+      "project/pebblewrapper"
+    ]
+  }
+]

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/token"
 	"maps"
+	"path"
 	"slices"
 	"strings"
 	"testing"
@@ -64,4 +65,17 @@ func (s *analyzerExportsSuite) TestTotalCount() {
 		total += count
 	}
 	s.Require().Equal(expectedAnalyzerCount, total, "analyzer counts by package:%s", counts.String())
+}
+
+func (s *analyzerExportsSuite) TestClassPackages() {
+	inventory, err := discoveredAnalyzers()
+	s.Require().NoError(err)
+	prefix := lintxModulePath + "/golangci-lint/"
+	counts := make(map[string]int)
+	for pkg, analyzers := range inventory.ByPackage {
+		if strings.HasPrefix(pkg, prefix) {
+			counts[path.Base(pkg)] = len(analyzers)
+		}
+	}
+	s.Require().Equal(map[string]int{"bug": 38, "risk": 38, "design": 49, "style": 57}, counts)
 }
