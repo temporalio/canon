@@ -1,5 +1,8 @@
 name: lintx/standard
 
+requires:
+  onelint: ">= 0.31"
+
 extends:
   - ./standard-go.yaml
 

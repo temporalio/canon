@@ -1,13 +1,13 @@
 # Run onelint --config .onelint.validation.yml config with a development build.
 # Release builds require their exact version.
-version: 0.26.0
+version: 0.31.0
 
 sources:
   lintx: ./
 
 # Validate the inherited lintx/<topic> analyzer selections through strict.
 extends:
-  - lintx/presets/strict
+  - lintx/strict
 
 exclude:
   - testdata/

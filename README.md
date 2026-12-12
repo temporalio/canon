@@ -7,9 +7,9 @@ provides tool adapters for [onelint](https://github.com/temporalio/onelint).
 
 ### Install and pin
 
-Install onelint and run `onelint init` in your repository. Keep the `version`
-it writes to `.onelint.yaml`. Add lintx as a source and replace `<version>` in
-the example with the lintx release you want.
+Install onelint 0.31 or later and run `onelint init` in your repository.
+Keep the `version` it writes to `.onelint.yaml`. Add lintx as a source and
+replace `<version>` in the example with the lintx release you want.
 
 ```sh
 go install github.com/temporalio/onelint@latest
@@ -24,10 +24,11 @@ Pick one preset in `extends`.
 sources:
   lintx: github.com/temporalio/lintx@<version>
 extends:
-  - lintx/presets/standard
+  - lintx/standard
 ```
 
 - `lintx/standard` is a good starting point for existing Go projects at Temporal.
+- `lintx/standard-go` enables the Go checks shared by the presets.
 - `lintx/strict` adds more opinionated rules on top of `standard`.
 
 `standard` also offers NilAway, which stays off until you choose it. To enable
@@ -49,25 +50,25 @@ presets that set each value. Run `onelint check` to lint your repository.
 
 Rules are grouped by topic. Each topic uses the configuration key `lintx/<topic>`.
 
-| Topic | Configuration key |
-| --- | --- |
-| APIs | `lintx/api` |
-| Builds | `lintx/build` |
-| Concurrency | `lintx/concurrency` |
-| Context | `lintx/context` |
-| Documentation | `lintx/docs` |
-| Errors | `lintx/errors` |
-| HTTP | `lintx/http` |
-| Go idioms | `lintx/idioms` |
-| Package layering | `lintx/layering` |
-| Logging | `lintx/logging` |
-| Naming | `lintx/naming` |
-| Options | `lintx/options` |
-| Program behavior | `lintx/program` |
-| Protocol Buffers | `lintx/proto` |
-| Security | `lintx/security` |
-| Testing | `lintx/testing` |
-| Time | `lintx/time` |
+| Topic | Configuration key | Go package directory |
+| --- | --- | --- |
+| APIs | `lintx/api` | `golangci-lint/api/` |
+| Builds | `lintx/build` | `golangci-lint/build/` |
+| Concurrency | `lintx/concurrency` | `golangci-lint/concurrency/` |
+| Context | `lintx/context` | `golangci-lint/context/` |
+| Documentation | `lintx/docs` | `golangci-lint/docs/` |
+| Errors | `lintx/errors` | `golangci-lint/errors/` |
+| HTTP | `lintx/http` | `golangci-lint/http/` |
+| Go idioms | `lintx/idioms` | `golangci-lint/idioms/` |
+| Package layering | `lintx/layering` | `golangci-lint/layering/` |
+| Logging | `lintx/logging` | `golangci-lint/logging/` |
+| Naming | `lintx/naming` | `golangci-lint/naming/` |
+| Options | `lintx/options` | `golangci-lint/options/` |
+| Program behavior | `lintx/program` | `golangci-lint/program/` |
+| Protocol Buffers | `lintx/proto` | `golangci-lint/proto/` |
+| Security | `lintx/security` | `golangci-lint/security/` |
+| Testing | `lintx/testing` | `golangci-lint/testing/` |
+| Time | `lintx/time` | `golangci-lint/time/` |
 
 Each rule has a class. Findings start with the class in brackets, such as
 `[risk]`.
@@ -79,7 +80,7 @@ Each rule has a class. Findings start with the class in brackets, such as
 
 ### Enable analyzers
 
-Run `go doc github.com/temporalio/lintx/errors` to list that topic's
+Run `go doc github.com/temporalio/lintx/golangci-lint/errors` to list that topic's
 rules and summaries. Substitute the topic you want to inspect. Rules
 reflect their sources and can disagree. Enable the ones that fit your project.
 
@@ -170,9 +171,9 @@ lintx pin in `.onelint.yaml`, then run `onelint config` and `onelint check`.
 
 ### Package layout
 
-Put analyzer code in the top-level Go package for its topic. Users enable
-each rule separately.
-Preset YAML lives in `presets/`. Each tool adapter has its own directory.
+Put analyzer code in `golangci-lint/<topic>/`. Users enable each rule
+separately. Preset YAML lives in `presets/`. Each tool adapter has its own
+directory under `linters/` or `formatters/`, according to its phase.
 
 ### Add an analyzer
 
@@ -211,7 +212,8 @@ in `tests/analyzers_test.go` when you add or remove a rule.
 
 ### Edit adapters and presets
 
-Put a tool's Starlark definition in `<tool>/adapter.star` at the module root.
+Put a tool's Starlark definition in `linters/<tool>/adapter.star` or
+`formatters/<tool>/adapter.star`.
 Set its phase, declare its options, and define how it runs and reports
 findings. [onelint adapter tutorial](https://github.com/temporalio/onelint/blob/main/docs/adapters.md)
 

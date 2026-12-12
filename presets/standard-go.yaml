@@ -1,5 +1,8 @@
 name: lintx/standard-go
 
+requires:
+  onelint: ">= 0.31"
+
 sources:
   errortype: fillmore-labs.com/errortype@v0.0.7
   lintx: github.com/temporalio/lintx

@@ -12,4 +12,4 @@ validate:
 
 test-adapters:
 	@command -v "$(ONELINT)" >/dev/null || { echo "Cannot find $(ONELINT). Put a development build of onelint on PATH or set ONELINT to its path." >&2; exit 1; }
-	@for dir in */adapter.star; do "$(ONELINT)" adapter test "$$(dirname "$$dir")" || exit 1; done
+	@for dir in linters/*/ formatters/*/; do "$(ONELINT)" adapter test "$$dir" || exit 1; done

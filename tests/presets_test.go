@@ -134,7 +134,9 @@ func (s *presetsSuite) requirePackageAnalyzers(key, source, relative string, val
 	inventory, err := discoveredAnalyzers()
 	s.Require().NoError(err)
 	module, pin, _ := strings.Cut(source, "@")
-	if module != lintxModulePath {
+	if module == lintxModulePath {
+		relative = path.Join("golangci-lint", relative)
+	} else {
 		version := inventory.Versions[module]
 		s.Require().NotEmpty(version, "%s has no enumerated version for %s", key, module)
 		s.Require().Equal(version, pin, "%s must use the enumerated version of %s", key, module)
