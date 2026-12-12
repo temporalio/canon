@@ -144,8 +144,8 @@ func (c ruleCase) run(t *testing.T, pkgs []*packages.Package) {
 		for _, diagnostic := range action.Diagnostics {
 			position := action.Package.Fset.Position(diagnostic.Pos)
 			where := location(position.Filename, position.Line)
-			if !slices.Contains(got[where], diagnostic.Message) {
-				got[where] = append(got[where], diagnostic.Message)
+			if !slices.Contains(got[where], ruletest.Message(diagnostic)) {
+				got[where] = append(got[where], ruletest.Message(diagnostic))
 			}
 		}
 	}

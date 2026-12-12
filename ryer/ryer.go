@@ -1,6 +1,7 @@
 package ryer
 
 import (
+	"github.com/temporalio/lintx/internal/mirrors"
 	"go/ast"
 	"go/types"
 	"slices"
@@ -62,10 +63,6 @@ type entry struct {
 	configure func(analyzer *analysis.Analyzer)
 }
 
-func info(id, source, summary string) rule.Info {
-	return rule.Info{ID: id, Source: source, Summary: summary}
-}
-
 func rules() []entry {
 	return slices.Concat(entryRules(), serverRules(), handlerRules(), requestRules(), conventionRules())
 }
@@ -89,7 +86,7 @@ const mainCallsRunDoc = "In package main, flags a missing run function (named by
 func entryRules() []entry {
 	return []entry{
 		{
-			info: info(mainCallsRunID, serviceSource, "main only calls run(ctx, args, getenv, stdin, stdout, stderr) and exits non-zero on error"),
+			info: rule.Info{ID: mainCallsRunID, Source: serviceSource, Class: rule.Design, Family: "program", Summary: "main only calls run(ctx, args, getenv, stdin, stdout, stderr) and exits non-zero on error"},
 			doc:  mainCallsRunDoc,
 			configure: func(analyzer *analysis.Analyzer) {
 				settings := setting.Plain(analyzer, runSettings{Function: defaultRun})
@@ -97,7 +94,7 @@ func entryRules() []entry {
 			},
 		},
 		{
-			info: info(noOSGlobalsID, serviceSource, "outside main, don't touch os.Args, os.Getenv, os.Stdin, os.Stdout or os.Stderr; use the injected values"),
+			info: rule.Info{ID: noOSGlobalsID, Source: serviceSource, Class: rule.Design, Family: "program", Summary: "outside main, don't touch os.Args, os.Getenv, os.Stdin, os.Stdout or os.Stderr; use the injected values"},
 			doc: "Flags every reference to os.Args, os.Getenv, os.Stdin, os.Stdout or os.Stderr " +
 				"except inside func main of package main and, in _test.go files, inside the functions go test calls: " +
 				"TestMain and Test, Benchmark, Fuzz and Example functions. go test owns main, so those are the test's entry points. " +
@@ -105,7 +102,7 @@ func entryRules() []entry {
 			check: checkNoOSGlobals,
 		},
 		{
-			info: info(notifyContextID, serviceSource, "handle termination with signal.NotifyContext in run"),
+			info: rule.Info{ID: notifyContextID, Source: serviceSource, Class: rule.Risk, Family: "program", Summary: "handle termination with signal.NotifyContext in run"},
 			doc: "In package main, checks signal.Notify in main, run, and package-local helpers reached by statically resolved calls. " +
 				"It accepts manual cancellation when a goroutine receives on the registered channel and cancels a derived " +
 				"context that the program waits on or passes as a context argument. When run is defined, main must pass the context to run or wait on it. " +
@@ -128,7 +125,7 @@ func entryRules() []entry {
 func serverRules() []entry {
 	return []entry{
 		{
-			info: info(newServerID, serviceSource, "NewServer takes every dependency as an argument and returns an http.Handler"),
+			info: rule.Info{ID: newServerID, Source: serviceSource, Class: rule.Design, Family: "http", Summary: "NewServer takes every dependency as an argument and returns an http.Handler"},
 			doc: "In packages that import net/http, flags a NewServer function whose signature or body refers to " +
 				"net/http (an HTTP service constructor) when its only result is not an http.Handler, and every " +
 				"package-level variable, of its own package or another, it reads instead of taking as an argument. " +
@@ -139,7 +136,7 @@ func serverRules() []entry {
 			check: checkNewServer,
 		},
 		{
-			info: info(routesFileID, serviceSource, "all routes are registered in one routes.go file"),
+			info: rule.Info{ID: routesFileID, Source: serviceSource, Class: rule.Style, Family: "http", Summary: "all routes are registered in one routes.go file"},
 			doc: "In packages that import net/http, flags every call to http.Handle, http.HandleFunc, " +
 				"(*http.ServeMux).Handle or (*http.ServeMux).HandleFunc outside the routes file " +
 				"(configurable with the \"file\" setting), except on a local variable assigned http.NewServeMux() " +
@@ -159,8 +156,7 @@ func serverRules() []entry {
 func handlerRules() []entry {
 	return []entry{
 		{
-			info: info(middlewareShapeID, serviceSource,
-				"middleware is func(http.Handler) http.Handler; its dependencies go to an outer function that returns it"),
+			info: rule.Info{ID: middlewareShapeID, Source: serviceSource, Class: rule.Style, Family: "http", Summary: "middleware is func(http.Handler) http.Handler; its dependencies go to an outer function that returns it"},
 			doc: "In packages that import net/http, flags an unexported function or method that takes an http.Handler or " +
 				"http.HandlerFunc and returns one, unless its signature is exactly func(http.Handler) " +
 				"http.Handler. Not flagged: a function with a parameter of middleware type (a function from a handler to " +
@@ -178,7 +174,7 @@ func handlerRules() []entry {
 func requestRules() []entry {
 	return []entry{
 		{
-			info: info(jsonHelpersID, serviceSource, "JSON is encoded and decoded through shared generic helpers, not inline in each handler"),
+			info: rule.Info{ID: jsonHelpersID, Source: serviceSource, Class: rule.Style, Family: "http", Summary: "JSON is encoded and decoded through shared generic helpers, not inline in each handler"},
 			doc: "In packages that import net/http, flags calls to json.NewDecoder, json.NewEncoder, " +
 				"json.Marshal, json.MarshalIndent or json.Unmarshal inside a function or function literal " +
 				"with the parameters (http.ResponseWriter, *http.Request) and no results; a function with results is a helper. " +
@@ -187,7 +183,7 @@ func requestRules() []entry {
 			check: checkJSONHelpers,
 		},
 		{
-			info: info(validMethodID, serviceSource, "a Valid method is Valid(ctx) map[string]string, and request types decoded from JSON have one"),
+			info: rule.Info{ID: validMethodID, Source: serviceSource, Class: rule.Design, Family: "http", Summary: "a Valid method is Valid(ctx) map[string]string, and request types decoded from JSON have one"},
 			doc: "In packages that import net/http, flags a type whose method Valid does not have the " +
 				"signature Valid(context.Context) map[string]string, unless the type or a pointer to it implements an " +
 				"exported interface with a method Valid declared in a package the package imports, directly or " +
@@ -209,7 +205,7 @@ func requestRules() []entry {
 func conventionRules() []entry {
 	return []entry{
 		{
-			info: info(lineOfSightID, sightSource, "line of sight: the happy path stays at the left margin"),
+			info: rule.Info{ID: lineOfSightID, Source: sightSource, Class: rule.Style, Family: "idioms", Summary: "line of sight: the happy path stays at the left margin"},
 			doc: "Flags two shapes. First, a function returning an error whose last statement returns a " +
 				"visible failure right after an if statement without else whose body has statements besides the " +
 				"return it ends with, a nil error: the happy path's logic is indented and the failure is at the margin, " +
@@ -230,7 +226,7 @@ func conventionRules() []entry {
 			check: checkLineOfSight,
 		},
 		{
-			info: info(testThroughRunID, serviceSource, "tests drive the program through run() end to end"),
+			info: rule.Info{ID: testThroughRunID, Source: serviceSource, Class: rule.Design, Family: "testing", Summary: "tests drive the program through run() end to end"},
 			doc: "In package main with a run function, flags run when the package has no test file in package main, " +
 				"and flags the first test file when no test in package main calls run. Tests in an external package " +
 				"main_test do not count: package main cannot be imported, so they cannot call run. Test files the build " +
@@ -263,7 +259,7 @@ var Analyzers = newAnalyzers()
 
 // newAnalyzers returns a new copy of the package's analyzers.
 func newAnalyzers() []*analysis.Analyzer {
-	return syntax.WithFiles(buildAnalyzers())
+	return syntax.WithFiles(mirrors.HonourAll(buildAnalyzers(), ruleInfos()))
 }
 
 // buildAnalyzers builds the package's analyzers.
@@ -348,4 +344,13 @@ func callsNotifyContext(pass *analysis.Pass, node ast.Node) bool {
 
 func errorType() types.Type {
 	return types.Universe.Lookup("error").Type()
+}
+
+func ruleInfos() []rule.Info {
+	all := rules()
+	infos := make([]rule.Info, 0, len(all))
+	for _, entry := range all {
+		infos = append(infos, entry.info)
+	}
+	return infos
 }

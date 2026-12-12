@@ -90,7 +90,7 @@ func classifyKey(key string) keyStyle {
 
 func logSpecs() []spec {
 	return []spec{
-		newSpec("log-key-value", "structured log calls use key-value pairs with constant keys",
+		newSpec("log-key-value", rule.Bug, "logging", "structured log calls use key-value pairs with constant keys",
 			"For log/slog's Debug, Info, Warn, Error, their Context variants, Log, With and Group (functions and "+
 				"*slog.Logger methods) and zap's SugaredLogger Debugw, Infow, Warnw, Errorw, DPanicw, Panicw, Fatalw "+
 				"and With, walks the arguments after the message: slog.Attr and zap.Field values stand alone, every "+
@@ -103,7 +103,7 @@ func logSpecs() []spec {
 				"zap.Any(t.Key(), t.Value())).").
 			mirroring(rule.Whole("sloglint"), rule.Whole("loggercheck")).
 			checking(checkLogKeyValue),
-		newSpec(logKeyStyleID, "log keys use one naming style",
+		newSpec(logKeyStyleID, rule.Style, "logging", "log keys use one naming style",
 			"Classifies every constant key found by log-key-value as snake_case, camelCase, kebab-case, "+
 				"any of them (one lowercase word) or none. Flags keys that fit no style, and keys of another style "+
 				"than the configured one. Settings: {\"style\": \"auto\" | \"snake\" | \"camel\" | \"kebab\"}; "+

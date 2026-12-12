@@ -20,25 +20,24 @@ func Reporting[P any](check func(P)) func(P) (any, error) {
 
 // AnalyzerDoc returns the documentation of the analyzer that implements a
 // rule: the rule's summary, a blank line, the details, a blank line, and
-// the rule's [citation].
+// the rule's class and [citation].
 func AnalyzerDoc(info rule.Info, details string) string {
-	return info.Summary + docSeparator + details + docSeparator + citation(info.Source)
+	return info.Summary + docSeparator + details + docSeparator + citation(info)
 }
 
-// citation is the sentence that ends the documentation of the analyzer
-// that implements a rule, citing the rule's source.
-func citation(source string) string {
-	return "Source: " + source + "."
+// citation gives the class and source of the rule the analyzer implements.
+func citation(info rule.Info) string {
+	return "Class: " + string(info.Class) + ".\nSource: " + info.Source + "."
 }
 
 // Cite returns doc, the documentation of the analyzer that implements the
-// rule of the catalog identified by id, ending with the rule's [citation].
+// rule of the catalog identified by id, ending with the rule's class and [citation].
 // The documentation of an analyzer that implements no rule of the catalog is
 // left as it is.
 func Cite(doc string, catalog []rule.Info, id string) string {
 	for _, entry := range catalog {
 		if entry.ID == id {
-			return doc + docSeparator + citation(entry.Source)
+			return doc + docSeparator + citation(entry)
 		}
 	}
 	return doc

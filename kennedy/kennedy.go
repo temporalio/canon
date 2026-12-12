@@ -30,11 +30,11 @@ const (
 // catalog describes the package's rules.
 func catalog() []rule.Info {
 	return []rule.Info{
-		{ID: semanticsID, Source: source, Summary: "each type uses value semantics or pointer semantics, never both"},
-		{ID: layerDirectionID, Source: source, Summary: "imports go down the layers api, app, business, foundation, never up"},
-		{ID: sameLayerID, Source: source, Summary: "packages in the same layer do not import each other"},
-		{ID: foundationLoggingID, Source: source, Summary: "foundation packages do not log"},
-		rule.Info{ID: onlyMainExitsID, Source: source, Summary: "only func main shuts the program down"}.Mirroring(rule.Check(rule.Revive, "deep-exit")),
+		{ID: semanticsID, Class: rule.Design, Family: "api", Source: source, Summary: "each type uses value semantics or pointer semantics, never both"},
+		{ID: layerDirectionID, Class: rule.Design, Family: "layering", Source: source, Summary: "imports go down the layers api, app, business, foundation, never up"},
+		{ID: sameLayerID, Class: rule.Design, Family: "layering", Source: source, Summary: "packages in the same layer do not import each other"},
+		{ID: foundationLoggingID, Class: rule.Design, Family: "layering", Source: source, Summary: "foundation packages do not log"},
+		rule.Info{ID: onlyMainExitsID, Class: rule.Risk, Family: "program", Source: source, Summary: "only func main shuts the program down"}.Mirroring(rule.Check(rule.Revive, "deep-exit")),
 	}
 }
 

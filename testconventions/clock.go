@@ -40,7 +40,7 @@ from one of the "packages" (testify's require and assert) is flagged.`
 
 func advanceMockClockRule() entry {
 	info := rule.Info{
-		ID:      "advance-mock-clock",
+		ID: "advance-mock-clock", Class: rule.Risk, Family: "testing",
 		Source:  conventionSource,
 		Summary: "advance an available quartz.Mock clock instead of using Eventually",
 	}
@@ -123,7 +123,7 @@ variable used only that way.`
 
 func clockInjectedRule() entry {
 	info := rule.Info{
-		ID:      "clock-injected",
+		ID: "clock-injected", Class: rule.Design, Family: "time",
 		Source:  conventionSource,
 		Summary: "production code takes time from an injected clock, such as a quartz.Clock",
 	}
@@ -423,7 +423,7 @@ cluster (Temporal's tests/testcore by default).`
 
 func maxWaitRule() entry {
 	info := rule.Info{
-		ID:      "test-max-wait",
+		ID: "test-max-wait", Class: rule.Risk, Family: "testing",
 		Source:  conventionSource,
 		Summary: "every unit test finishes within a bound, 3 minutes by default",
 	}

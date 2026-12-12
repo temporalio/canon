@@ -58,7 +58,7 @@ func (s *correctnessSuite) TestAnalyzers() {
 			t.Errorf("analyzer %d name = %q, want %q", index, got, want)
 		}
 		summary, _, ok := strings.Cut(analyzer.Doc, ".\n\n")
-		if !ok || summary == "" || !strings.HasSuffix(analyzer.Doc, "\n\nSource: general Go correctness and hygiene.") {
+		if !ok || summary == "" || !strings.HasSuffix(analyzer.Doc, "\nSource: general Go correctness and hygiene.") {
 			t.Errorf("analyzer %s doc %q lacks a summary or the source", analyzer.Name, analyzer.Doc)
 		}
 	}

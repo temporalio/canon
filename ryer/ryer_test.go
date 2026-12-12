@@ -63,7 +63,7 @@ func (s *ryerSuite) TestTestThroughRun() {
 		}
 		for _, diagnostic := range action.Diagnostics {
 			at := position(action.Package.Fset.Position(diagnostic.Pos).Filename, action.Package.Fset.Position(diagnostic.Pos).Line)
-			got[at] = append(got[at], diagnostic.Message)
+			got[at] = append(got[at], ruletest.Message(diagnostic))
 		}
 	}
 	want := wants(t, roots)

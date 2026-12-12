@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/temporalio/lintx/internal/rule"
 	"io"
 	"os"
 	"os/exec"
@@ -14,6 +15,11 @@ import (
 	"slices"
 	"strings"
 )
+
+var dircyclesInfo = rule.Info{
+	ID: "dircycles", Source: "Go package layout", Summary: "check for cyclic imports between sibling directory trees",
+	Class: rule.Design, Family: "layering",
+}
 
 // Finding is a dependency in a directory cycle and one package import that causes it.
 // All paths are relative to the module root and use forward slashes.

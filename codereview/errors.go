@@ -1,6 +1,7 @@
 package codereview
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/constant"
 	"go/token"
@@ -624,12 +625,12 @@ const inBandErrorHow = "In functions with no error or bool result, flags returni
 func errorRules() []entry {
 	return []entry{
 		{
-			info: info(idInBandError, sourceReview, "no in-band errors: return an extra error or bool instead of -1, \"\" or nil"),
+			info: rule.Info{ID: idInBandError, Source: sourceReview, Class: rule.Design, Family: "errors", Summary: "no in-band errors: return an extra error or bool instead of -1, \"\" or nil"},
 			how:  inBandErrorHow,
 			run:  checkInBandErrors,
 		},
 		{
-			info: info(idIndentErrorFlow, sourceReview, "handle the error first and return; the normal path continues unindented"),
+			info: rule.Info{ID: idIndentErrorFlow, Source: sourceReview, Class: rule.Style, Family: "idioms", Summary: "handle the error first and return; the normal path continues unindented"},
 			how:  indentErrorFlowHow,
 			run:  checkIndentErrorFlow,
 		},

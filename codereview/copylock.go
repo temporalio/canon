@@ -157,7 +157,7 @@ func builtinOrConversion(info *types.Info, call *ast.CallExpr) bool {
 func copyLockRules() []entry {
 	return []entry{
 		{
-			info: info(idCopyLock, sourceReview, "don't copy a value that contains a mutex, sync.WaitGroup, sync.Cond, strings.Builder or sync/atomic type").
+			info: rule.Info{ID: idCopyLock, Source: sourceReview, Class: rule.Bug, Family: "concurrency", Summary: "don't copy a value that contains a mutex, sync.WaitGroup, sync.Cond, strings.Builder or sync/atomic type"}.
 				Mirroring(rule.Check("govet", "copylocks")),
 			how: "A value contains a lock when its type is one of sync's Cond, Map, Mutex, Once, Pool, RWMutex or WaitGroup, " +
 				"strings.Builder or any sync/atomic type, or a struct or array holding one by value. Flags such values as " +

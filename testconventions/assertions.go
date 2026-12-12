@@ -32,7 +32,7 @@ type assertionLibrarySettings struct {
 
 func assertionLibraryRule() entry {
 	info := rule.Info{
-		ID:      "testify-assertions-only",
+		ID: "testify-assertions-only", Class: rule.Style, Family: "testing",
 		Source:  conventionSource,
 		Summary: "assertions use testify/require and testify/assert only",
 	}
@@ -85,7 +85,7 @@ checks, and are not flagged.`
 
 func requireInSetupRule() entry {
 	info := rule.Info{
-		ID:      "require-in-setup",
+		ID: "require-in-setup", Class: rule.Risk, Family: "testing",
 		Source:  conventionSource,
 		Summary: "use require for preconditions and setup checks",
 	}

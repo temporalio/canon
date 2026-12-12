@@ -40,12 +40,12 @@ func errorRules() []entry {
 	allocating := runcache.New(newAllocatingIndex)
 	return []entry{
 		{
-			info:  info("errorf-wrap-last", googleStyle, "put %w at the end: \"...: %w\""),
+			info:  rule.Info{ID: "errorf-wrap-last", Source: googleStyle, Class: rule.Style, Family: "errors", Summary: "put %w at the end: \"...: %w\""},
 			doc:   wrapLastDoc,
 			check: checkWrapLast,
 		},
 		{
-			info: info("error-compare-is", googleStyle, "compare errors with errors.Is and errors.As, never == or a type assertion").
+			info: rule.Info{ID: "error-compare-is", Source: googleStyle, Class: rule.Bug, Family: "errors", Summary: "compare errors with errors.Is and errors.As, never == or a type assertion"}.
 				Mirroring(rule.Whole("errorlint")),
 			doc: "Flags == and != where either side has the error interface type and neither side is nil, a case other " +
 				"than nil of a switch on a value of the error interface type, which compares with ==, and type " +
@@ -54,7 +54,7 @@ func errorRules() []entry {
 			check: checkErrorCompare,
 		},
 		{
-			info:  info("error-typed-nil", googleStyle, "do not return a typed nil pointer as an error"),
+			info:  rule.Info{ID: "error-typed-nil", Source: googleStyle, Class: rule.Bug, Family: "errors", Summary: "do not return a typed nil pointer as an error"},
 			doc:   typedNilDoc,
 			check: func(pass *analysis.Pass) { checkTypedNil(pass, allocating.Get(pass.Fset)) },
 		},

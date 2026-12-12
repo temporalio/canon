@@ -95,28 +95,27 @@ const noConstructorGoroutineDoc = "Flags go statements directly in the body of i
 func initializationRules() []entry {
 	return []entry{
 		{
-			info:  info("init-only-for-setup", effectiveGo, "use init only for initialization that declarations cannot express").Mirroring(rule.Whole("gochecknoinits")),
+			info:  rule.Info{ID: "init-only-for-setup", Source: effectiveGo, Class: rule.Style, Family: "idioms", Summary: "use init only for initialization that declarations cannot express"}.Mirroring(rule.Whole("gochecknoinits")),
 			doc:   noInitDoc,
 			check: checkInit,
 		},
 		{
-			info:  info("mutable-globals", googleStyle, "no mutable package-level variables").Mirroring(rule.Whole("gochecknoglobals")),
+			info:  rule.Info{ID: "mutable-globals", Source: googleStyle, Class: rule.Risk, Family: "idioms", Summary: "no mutable package-level variables"}.Mirroring(rule.Whole("gochecknoglobals")),
 			doc:   mutableGlobalsDoc,
 			check: checkMutableGlobals,
 		},
 		{
-			info: info("must-functions", googleStyle,
-				"a Must function panics on failure and is called only at package initialization or in tests"),
+			info:  rule.Info{ID: "must-functions", Source: googleStyle, Class: rule.Bug, Family: "errors", Summary: "a Must function panics on failure and is called only at package initialization or in tests"},
 			doc:   mustDoc,
 			check: checkMust,
 		},
 		{
-			info:  info("no-library-panic", effectiveGo, "keep panic out of library code; return errors"),
+			info:  rule.Info{ID: "no-library-panic", Source: effectiveGo, Class: rule.Risk, Family: "errors", Summary: "keep panic out of library code; return errors"},
 			doc:   noLibraryPanicDoc,
 			check: checkLibraryPanic,
 		},
 		{
-			info:  info("no-constructor-goroutine", googleStyle, "do not spawn goroutines in constructors or init"),
+			info:  rule.Info{ID: "no-constructor-goroutine", Source: googleStyle, Class: rule.Risk, Family: "concurrency", Summary: "do not spawn goroutines in constructors or init"},
 			doc:   noConstructorGoroutineDoc,
 			check: checkConstructorGoroutine,
 		},
@@ -158,7 +157,7 @@ const unexportedDefaultDoc = "Flags exported package-level names (other than met
 func languageRules() []entry {
 	return []entry{
 		{
-			info: info("format-quote-verb", googleStyle, "use %q for strings that need quoting"),
+			info: rule.Info{ID: "format-quote-verb", Source: googleStyle, Class: rule.Style, Family: "idioms", Summary: "use %q for strings that need quoting"},
 			doc:  formatQuoteVerbDoc,
 			configure: func(analyzer *analysis.Analyzer) {
 				analyzer.FactTypes = []analysis.Fact{new(textBuilderFact)}
@@ -166,12 +165,12 @@ func languageRules() []entry {
 			},
 		},
 		{
-			info:  info("channel-direction", googleStyle, "channel parameters are directional when the function only sends or only receives"),
+			info:  rule.Info{ID: "channel-direction", Source: googleStyle, Class: rule.Style, Family: "concurrency", Summary: "channel parameters are directional when the function only sends or only receives"},
 			doc:   channelDirectionDoc,
 			check: checkChannelDirection,
 		},
 		{
-			info:  info("unexported-default", googleStyle, "unexported is the default; export only what other packages use"),
+			info:  rule.Info{ID: "unexported-default", Source: googleStyle, Class: rule.Style, Family: "api", Summary: "unexported is the default; export only what other packages use"},
 			doc:   unexportedDefaultDoc,
 			check: checkUnexportedDefault,
 		},

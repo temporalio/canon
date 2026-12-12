@@ -1,6 +1,7 @@
 package codereview
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -202,7 +203,7 @@ func fixedSignature(info *types.Info, function *ast.FuncDecl, index func() metho
 func paramRules() []entry {
 	return []entry{
 		{
-			info: info(idSmallPointer, sourceReview, "don't pass pointers to small values to save bytes"),
+			info: rule.Info{ID: idSmallPointer, Source: sourceReview, Class: rule.Style, Family: "api", Summary: "don't pass pointers to small values to save bytes"},
 			how: "Flags a parameter that points to a boolean, numeric or string type or to an interface, the fixed-size " +
 				"values Code Review Comments names (*string, *io.Reader), when the function uses it and only reads through " +
 				"it: it never writes through it, compares it with nil, calls a method on it, or passes it on. Pointers to " +

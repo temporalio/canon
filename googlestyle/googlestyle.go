@@ -64,10 +64,6 @@ func buildAnalyzers(all []entry) []*analysis.Analyzer {
 	return analyzers
 }
 
-func info(id, source, summary string) rule.Info {
-	return rule.Info{ID: id, Source: source, Summary: summary}
-}
-
 // rules lists every rule in the package.
 func rules() []entry {
 	return slices.Concat(

@@ -47,14 +47,14 @@ func errorHandlingRules() []entry {
 	return []entry{
 		{
 			info: rule.Info{
-				ID: idHandleOnce, Source: source + "; Bill Kennedy, Ardan Labs (Ultimate Go, Service)",
+				ID: idHandleOnce, Class: rule.Style, Family: "errors", Source: source + "; Bill Kennedy, Ardan Labs (Ultimate Go, Service)",
 				Summary: "handle an error once: either log it or return it, never both",
 			},
 			detail: handleOnceDetail + " " + errorBranchLogDetail,
 			check:  checkHandleOnce,
 		},
 		{
-			info:   info(idWrapErrors, "wrap errors with context when returning them up a layer").Mirroring(rule.Whole("wrapcheck")),
+			info:   rule.Info{ID: idWrapErrors, Source: source, Class: rule.Style, Family: "errors", Summary: "wrap errors with context when returning them up a layer"}.Mirroring(rule.Whole("wrapcheck")),
 			detail: wrapErrorsDetail(),
 			configure: func(analyzer *analysis.Analyzer) {
 				wrap := setting.PlainFlags(analyzer, wrapSettings{IgnoreSigs: defaultIgnoreSigs()}, nil)
@@ -64,7 +64,7 @@ func errorHandlingRules() []entry {
 			},
 		},
 		{
-			info:   info(idNoErrorText, "never inspect err.Error() text"),
+			info:   rule.Info{ID: idNoErrorText, Source: source, Class: rule.Bug, Family: "errors", Summary: "never inspect err.Error() text"},
 			detail: noErrorTextDetail,
 			check:  checkErrorText,
 		},
@@ -75,12 +75,12 @@ func errorHandlingRules() []entry {
 func errorAPIRules() []entry {
 	return []entry{
 		{
-			info:   info(idNoSentinels, "avoid sentinel errors as API"),
+			info:   rule.Info{ID: idNoSentinels, Source: source, Class: rule.Design, Family: "errors", Summary: "avoid sentinel errors as API"},
 			detail: "Flags exported package-level variables whose type implements error.",
 			check:  checkExportedSentinels,
 		},
 		{
-			info: info(idAssertBehaviour, "assert errors for behaviour, not type"),
+			info: rule.Info{ID: idAssertBehaviour, Source: source, Class: rule.Design, Family: "errors", Summary: "assert errors for behaviour, not type"},
 			detail: "Flags, in non-test files, type assertions and type switch cases on an error that name a concrete type, " +
 				"and errors.As calls whose target points to a concrete type, when the code could assert for behaviour instead: " +
 				"the analyzed package or module declares the type, so it can give the type behaviour to assert; or the code " +

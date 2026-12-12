@@ -1,6 +1,7 @@
 package correctness
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/constant"
 	"go/token"
@@ -22,7 +23,7 @@ func numericSpecs() []spec {
 
 // floatEqualitySpec describes float-equality.
 func floatEqualitySpec() spec {
-	return newSpec("float-equality", "no floating-point equality comparisons",
+	return newSpec("float-equality", rule.Bug, "idioms", "no floating-point equality comparisons",
 		"Flags == and != with a floating-point or complex operand when an operand is computed by floating-point "+
 			"arithmetic in the function, where rounding makes exact equality unreliable: after parentheses and "+
 			"conversions, it is a non-constant +, -, * or / expression of floating-point or complex type, or a "+

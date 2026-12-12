@@ -1,6 +1,7 @@
 package conventions
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/token"
 	"regexp"
@@ -41,14 +42,14 @@ func commentRules() []goRule {
 	tickets := &ticketSettings{Pattern: `https://\S+`}
 	return []goRule{
 		{
-			info:     info(conventionSource, "todo-format", "a TODO reads TODO(<name>): <ticket URL>, with commentary indented on the lines after it"),
+			info:     rule.Info{ID: "todo-format", Source: conventionSource, Class: rule.Style, Family: "docs", Summary: "a TODO reads TODO(<name>): <ticket URL>, with commentary indented on the lines after it"},
 			doc:      todoFormatDetail,
 			options:  tickets,
 			validate: tickets.compile,
 			check:    tickets.check,
 		},
 		{
-			info:  info(conventionSource, "consider-format", "a CONSIDER reads CONSIDER(<name>): <description>"),
+			info:  rule.Info{ID: "consider-format", Source: conventionSource, Class: rule.Style, Family: "docs", Summary: "a CONSIDER reads CONSIDER(<name>): <description>"},
 			doc:   considerFormatDetail,
 			check: forCommentLines(checkConsider),
 		},

@@ -17,7 +17,7 @@ const blank = "_"
 
 func errorSpecs() []spec {
 	return []spec{
-		newSpec("strconv-error", "check strconv parse errors",
+		newSpec("strconv-error", rule.Bug, "errors", "check strconv parse errors",
 			"Flags a call to a strconv function that returns an error when the call is a statement on its own "+
 				"or its error result is assigned to the blank identifier.").
 			mirroring(rule.Whole("errcheck")).
@@ -29,7 +29,7 @@ func errorSpecs() []spec {
 
 // uncheckedCloseSpec describes unchecked-close.
 func uncheckedCloseSpec() spec {
-	return newSpec("unchecked-close", "check Close, Flush and Sync errors on writable resources",
+	return newSpec("unchecked-close", rule.Bug, "errors", "check Close, Flush and Sync errors on writable resources",
 		"Flags a Close, Flush or Sync method call that returns only an error, on a value whose type (or "+
 			"pointer type) has a Write method, when the call is a statement, is deferred or started as a "+
 			"goroutine, or has its result assigned to the blank identifier. Not flagged: a call on a local "+
@@ -52,7 +52,7 @@ func uncheckedCloseSpec() spec {
 
 // errorStringConcatSpec describes error-string-concat.
 func errorStringConcatSpec() spec {
-	return newSpec("error-string-concat", "combine errors with errors.Join or %w, not string concatenation",
+	return newSpec("error-string-concat", rule.Bug, "errors", "combine errors with errors.Join or %w, not string concatenation",
 		"Flags err.Error(), for any error value, when the string built from it becomes an error: it is passed, "+
 			"directly or through +, +=, parentheses or fmt.Sprintf, to a call that returns only an error, such as "+
 			"errors.New, fmt.Errorf or an error constructor, or it is assigned to a variable that the same "+

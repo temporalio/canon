@@ -39,8 +39,7 @@ func defaultGeneric() genericConfig {
 func packageNameRules() []entry {
 	return []entry{
 		{
-			info: info(genericNameID, googleStyle+"; Dave Cheney; Bill Kennedy, Ardan Labs (Ultimate Go, Service)",
-				"a package is named for what it provides, never with a generic word").Mirroring(rule.Check(rule.Revive, "package-naming")),
+			info: rule.Info{ID: genericNameID, Source: googleStyle + "; Dave Cheney; Bill Kennedy, Ardan Labs (Ultimate Go, Service)", Class: rule.Style, Family: "naming", Summary: "a package is named for what it provides, never with a generic word"}.Mirroring(rule.Check(rule.Revive, "package-naming")),
 			doc: "Flags a package whose name is in the configured list (setting \"names\"), unless its path " +
 				"relative to the module matches a glob in the setting \"exemptPaths\". External test packages " +
 				"are not checked separately. The default list is the Google Go Style Guide's (util, utils, common, " +
@@ -101,14 +100,12 @@ const durationTypeAccepted = "Not flagged: a count of days, such as lookbackDays
 func identifierNameRules() []entry {
 	return []entry{
 		{
-			info: info("no-get-prefix", googleStyle,
-				"getters are named X, not GetX"),
+			info:  rule.Info{ID: "no-get-prefix", Source: googleStyle, Class: rule.Style, Family: "naming", Summary: "getters are named X, not GetX"},
 			doc:   getterDoc,
 			check: checkGetPrefix,
 		},
 		{
-			info: info("duration-type", googleStyle,
-				"durations are time.Duration, never a bare number such as timeoutSecs"),
+			info:  rule.Info{ID: "duration-type", Source: googleStyle, Class: rule.Risk, Family: "time", Summary: "durations are time.Duration, never a bare number such as timeoutSecs"},
 			doc:   durationTypeDoc,
 			check: checkDurationType,
 		},

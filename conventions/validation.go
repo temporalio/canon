@@ -1,6 +1,7 @@
 package conventions
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/constant"
 	"go/token"
@@ -39,7 +40,7 @@ func validationRules() []goRule {
 // validatedConstructorErrorRule describes the rule that a constructor of a type with invariants returns (T, error).
 func validatedConstructorErrorRule() goRule {
 	return goRule{
-		info:  info(conventionSource, "validated-constructor-error", "a constructor of a type with invariants returns (T, error)"),
+		info:  rule.Info{ID: "validated-constructor-error", Source: conventionSource, Class: rule.Design, Family: "api", Summary: "a constructor of a type with invariants returns (T, error)"},
 		doc:   "Flags a New... constructor of a type with a Validate() error method whose last result is not error.",
 		check: checkValidatedReturnsError,
 	}
@@ -48,8 +49,7 @@ func validatedConstructorErrorRule() goRule {
 // constructorRejectsMalformedRule describes the rule that a constructor's non-nil error means the value is unusable.
 func constructorRejectsMalformedRule() goRule {
 	return goRule{
-		info: info(conventionSource, "constructor-rejects-malformed",
-			"a constructor's non-nil error means the value is unusable"),
+		info: rule.Info{ID: "constructor-rejects-malformed", Source: conventionSource, Class: rule.Design, Family: "api", Summary: "a constructor's non-nil error means the value is unusable"},
 		doc: "In a constructor whose last result is error, flags a return of a non-nil, non-empty value " +
 			"together with an error that is not the literal nil.",
 		check: checkRejectsMalformed,
@@ -59,8 +59,7 @@ func constructorRejectsMalformedRule() goRule {
 // validateMethodRule describes the rule that a type validated at construction exposes Validate() error.
 func validateMethodRule() goRule {
 	return goRule{
-		info: info(conventionSource, "validate-method",
-			"a type validated at construction exposes Validate() error"),
+		info: rule.Info{ID: "validate-method", Source: conventionSource, Class: rule.Design, Family: "api", Summary: "a type validated at construction exposes Validate() error"},
 		doc: "Flags a constructor that returns an error built by errors.New or by fmt.Errorf without %w, " +
 			"which marks it as validating, when its type has no Validate() error method and has a field " +
 			"code outside the package can set (an exported field, its own or promoted from an embedded " +
@@ -75,8 +74,7 @@ func validateMethodRule() goRule {
 // constructorCallsValidateRule describes the rule that the constructor calls Validate() or shares its code.
 func constructorCallsValidateRule() goRule {
 	return goRule{
-		info: info(conventionSource, "constructor-calls-validate",
-			"the constructor calls Validate() or shares its code"),
+		info: rule.Info{ID: "constructor-calls-validate", Source: conventionSource, Class: rule.Design, Family: "api", Summary: "the constructor calls Validate() or shares its code"},
 		doc: "Flags a constructor returning an error, for a type with a Validate method, that calls neither " +
 			"Validate nor any function Validate calls.",
 		check: checkConstructorValidates,
@@ -86,7 +84,7 @@ func constructorCallsValidateRule() goRule {
 // protoConversionErrorRule describes the rule that converting from proto to POGO returns an error.
 func protoConversionErrorRule() goRule {
 	return goRule{
-		info: info(conventionSource, "proto-conversion-error", "converting from proto to POGO returns an error"),
+		info: rule.Info{ID: "proto-conversion-error", Source: conventionSource, Class: rule.Design, Family: "proto", Summary: "converting from proto to POGO returns an error"},
 		doc: "Flags a function or method converting a proto message, whose first result is a non-proto " +
 			"struct of this package and whose last result is not error. The message converted is the first " +
 			"parameter after a context.Context, or the receiver of a method without parameters, and the " +
@@ -111,8 +109,7 @@ func protoConversionErrorRule() goRule {
 func criticalPrivateFieldsRule() goRule {
 	critical := &criticalSettings{}
 	return goRule{
-		info: info(conventionSource, "critical-private-fields",
-			"a critical type has private fields with accessors that keep it valid"),
+		info: rule.Info{ID: "critical-private-fields", Source: conventionSource, Class: rule.Design, Family: "api", Summary: "a critical type has private fields with accessors that keep it valid"},
 		doc: "Flags exported fields of critical types: those named in the types setting, and, when the marker " +
 			"setting is set, those whose doc comment has a line reading the marker. With neither set, it checks " +
 			"nothing.",

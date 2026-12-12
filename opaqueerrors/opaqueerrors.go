@@ -2,6 +2,9 @@
 package opaqueerrors
 
 import (
+	"github.com/temporalio/lintx/internal/mirrors"
+	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/lintx/internal/syntax"
 	"go/ast"
 	"go/constant"
 	"go/token"
@@ -13,14 +16,19 @@ import (
 	"golang.org/x/tools/go/types/typeutil"
 )
 
+var opaqueerrorsInfo = rule.Info{
+	ID: "opaqueerrors", Source: "general Go correctness and hygiene", Summary: "report replacement errors that may hide context cancellation",
+	Class: rule.Bug, Family: "errors",
+}
+
 var wrapVerb = regexp.MustCompile(`%(\[[0-9]+\]|[0-9.+# *-])*w`)
 
 // Analyzer checks errors from calls that receive a context or read its status.
-var Analyzer = &analysis.Analyzer{
+var Analyzer = mirrors.HonourAll([]*analysis.Analyzer{{
 	Name: "opaqueerrors",
-	Doc:  "report replacement errors that may hide context cancellation",
+	Doc:  syntax.Cite(opaqueerrorsInfo.Summary, []rule.Info{opaqueerrorsInfo}, opaqueerrorsInfo.ID),
 	Run:  run,
-}
+}}, []rule.Info{opaqueerrorsInfo})[0]
 
 func run(pass *analysis.Pass) (any, error) {
 	for _, file := range pass.Files {

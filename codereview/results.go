@@ -1,6 +1,7 @@
 package codereview
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/types"
 	"strings"
@@ -86,7 +87,7 @@ func defers(body *ast.BlockStmt) bool {
 func resultRules() []entry {
 	return []entry{
 		{
-			info: info(idNamedResults, sourceReview, "named results only where they document something"),
+			info: rule.Info{ID: idNamedResults, Source: sourceReview, Class: rule.Style, Family: "api", Summary: "named results only where they document something"},
 			how: "Flags named results of a function with a body unless two results have identical types, the body has " +
 				"a defer statement, or a name documents a result whose meaning its type does not give: a result of a " +
 				"basic type (bool, int, string and the like, not a named type) or of a function type, with a name of " +

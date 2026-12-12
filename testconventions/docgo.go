@@ -19,7 +19,7 @@ type docGoSettings struct {
 
 func docGoRule() entry {
 	info := rule.Info{
-		ID:      "doc-go",
+		ID: "doc-go", Class: rule.Style, Family: "docs",
 		Source:  conventionSource,
 		Summary: "every package has a doc.go explaining its concepts and terminology",
 	}

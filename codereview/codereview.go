@@ -22,10 +22,6 @@ type entry struct {
 	configure func(analyzer *analysis.Analyzer)
 }
 
-func info(id, source, summary string) rule.Info {
-	return rule.Info{ID: id, Source: source, Summary: summary}
-}
-
 // Analyzers are the package's analyzers. Each reads its settings from its
 // flags when it first runs.
 var Analyzers = newAnalyzers()

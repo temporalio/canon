@@ -1,6 +1,7 @@
 package repoconventions
 
 import (
+	"github.com/temporalio/lintx/internal/mirrors"
 	"golang.org/x/tools/go/analysis"
 
 	"github.com/temporalio/lintx/internal/setting"
@@ -21,7 +22,7 @@ func newAnalyzers() []*analysis.Analyzer {
 	// driver loads one; the others skip it. golangci-lint loads no such
 	// package: go list drops a directory whose files the build excludes
 	// all, and no rule sees those files.
-	return []*analysis.Analyzer{
+	return mirrors.HonourAll([]*analysis.Analyzer{
 		integrationTagged(),
 		dockerTestsTagged(),
 		syntax.WithFiles([]*analysis.Analyzer{signatureLayout()})[0],
@@ -30,7 +31,7 @@ func newAnalyzers() []*analysis.Analyzer {
 			"logicalTypes", "physicalTypes", "toPhysical", "toLogical", "offsets", "addTasks", "tasksField", "immediateCategories", "convertedTasks")})[0],
 		syntax.WithFiles([]*analysis.Analyzer{configured(skippedOnce, "offsets", "toPhysical", "toLogical")})[0],
 		syntax.WithFiles([]*analysis.Analyzer{configured(historicalOffset, "offsets", "toPhysical", "toLogical", "historicalFields")})[0],
-	}
+	}, catalog())
 }
 
 // configured returns the analyzer build makes with the time-skipping rules'

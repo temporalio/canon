@@ -399,7 +399,7 @@ const contextInStructHow = "Flags struct fields of type context.Context, includi
 func contextRules() []entry {
 	return []entry{
 		{
-			info: info(idContextInStruct, sourceReview, "don't store a context.Context in a struct field").Mirroring(rule.Whole("containedctx")),
+			info: rule.Info{ID: idContextInStruct, Source: sourceReview, Class: rule.Design, Family: "context", Summary: "don't store a context.Context in a struct field"}.Mirroring(rule.Whole("containedctx")),
 			how:  contextInStructHow,
 			configure: func(analyzer *analysis.Analyzer) {
 				settings := setting.PlainFlags(analyzer, defaultContextSettings(), nil)
@@ -407,7 +407,7 @@ func contextRules() []entry {
 			},
 		},
 		{
-			info: info(idCustomContext, sourceReview, "don't use custom context types, or interfaces other than context.Context, in function signatures"),
+			info: rule.Info{ID: idCustomContext, Source: sourceReview, Class: rule.Design, Family: "context", Summary: "don't use custom context types, or interfaces other than context.Context, in function signatures"},
 			how: "Flags non-generic named types, including interfaces, that implement context.Context and either are exported " +
 				"or are (or are pointed to by) the type of a parameter or result of a function signature in the package. An " +
 				"unexported implementation that callers only ever see as a context.Context, as the standard library's own " +
@@ -415,7 +415,7 @@ func contextRules() []entry {
 			run: checkCustomContext,
 		},
 		{
-			info: info(idContextKey, sourceReview, "context keys are unexported, non-built-in types").
+			info: rule.Info{ID: idContextKey, Source: sourceReview, Class: rule.Risk, Family: "context", Summary: "context keys are unexported, non-built-in types"}.
 				Mirroring(rule.Check(rule.Revive, "context-keys-type"), rule.Whole("golint"), rule.Check(rule.Staticcheck, "SA1029")),
 			how: "Flags context.WithValue calls whose key is not of an unexported named type (or a pointer to one): " +
 				"built-in types, exported types and unnamed types are flagged. A key of interface or type parameter type " +

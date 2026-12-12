@@ -14,18 +14,18 @@ import (
 func controlSpecs() []spec {
 	return []spec{
 		deferInLoopSpec(),
-		newSpec("atomic-functions", "use atomic types instead of sync/atomic functions on raw fields",
+		newSpec("atomic-functions", rule.Risk, "concurrency", "use atomic types instead of sync/atomic functions on raw fields",
 			"Flags every call to a package-level function of sync/atomic, such as atomic.AddInt64. "+
 				"Values that are accessed atomically should be atomic.Int64 and its relatives, which cannot "+
 				"also be read or written directly.").
 			checking(checkAtomicFunctions),
-		newSpec("empty-select", "no select {} or busy loops with an empty default in production code",
+		newSpec("empty-select", rule.Bug, "concurrency", "no select {} or busy loops with an empty default in production code",
 			"In files that are not tests, flags a select statement with no cases, and, as staticcheck's SA5004 "+
 				"does, a select statement with an empty default case that is the whole body of a for loop. A "+
 				"non-blocking select followed by other statements in the loop, such as a priority check before a "+
 				"blocking select, does not spin and is not flagged.").
 			checking(checkEmptySelect),
-		newSpec("spin-loop", "no for loop that spins without blocking",
+		newSpec("spin-loop", rule.Bug, "concurrency", "no for loop that spins without blocking",
 			"Flags a for statement (not a range statement) whose body contains only continue statements and "+
 				"calls to runtime.Gosched, and whose body either calls runtime.Gosched or is empty with a "+
 				"condition that does no work: no condition, or one that calls nothing but built-ins, conversions "+
@@ -38,7 +38,7 @@ func controlSpecs() []spec {
 
 // deferInLoopSpec describes defer-in-loop.
 func deferInLoopSpec() spec {
-	return newSpec("defer-in-loop", "no defer inside a loop body",
+	return newSpec("defer-in-loop", rule.Bug, "idioms", "no defer inside a loop body",
 		"Flags a defer statement whose innermost enclosing for or range loop is in the same function. "+
 			"A defer inside a function literal that is itself inside a loop is not flagged, and neither is a "+
 			"defer that releases what an iteration variable of the loop selects from outside it: the deferred "+

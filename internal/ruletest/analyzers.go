@@ -185,8 +185,47 @@ func CheckAnalyzers(t Reporter, rules []rule.Info, analyzers []*analysis.Analyze
 		if !strings.HasPrefix(analyzer.Doc, entry.Summary+docSeparator) {
 			t.Errorf("analyzer %s doc %q does not start with the summary", analyzer.Name, analyzer.Doc)
 		}
-		if !strings.HasSuffix(analyzer.Doc, docSeparator+"Source: "+entry.Source+".") {
+		if !strings.HasSuffix(analyzer.Doc, "\nSource: "+entry.Source+".") {
 			t.Errorf("analyzer %s doc %q does not end citing %q", analyzer.Name, analyzer.Doc, entry.Source)
 		}
+	}
+}
+
+// CheckMetadata checks the class and topic of every rule in a package and
+// verifies that the analyzer documentation includes the class.
+func CheckMetadata(t Reporter, rules []rule.Info, analyzers []*analysis.Analyzer) {
+	t.Helper()
+	for _, entry := range rules {
+		CheckRuleMetadata(t, entry)
+		analyzer := find(t, analyzers, entry.ID)
+		if !strings.HasSuffix(analyzer.Doc, docSeparator+"Class: "+string(entry.Class)+".\nSource: "+entry.Source+".") {
+			t.Errorf("analyzer %s doc lacks its class and source", analyzer.Name)
+		}
+	}
+	if got, want := len(rules), len(analyzers); got != want {
+		t.Errorf("%d rules for %d analyzers", got, want)
+	}
+}
+
+// Message returns the diagnostic text used by fixtures that check exact text.
+func Message(diagnostic analysis.Diagnostic) string {
+	if class, message, ok := strings.Cut(diagnostic.Message, "] "); ok && strings.HasPrefix(class, "[") && rule.Class(class[1:]).Valid() {
+		return message
+	}
+	return diagnostic.Message
+}
+
+// CheckRuleMetadata checks that a rule has a valid class and family.
+func CheckRuleMetadata(t Reporter, entry rule.Info) {
+	t.Helper()
+	if !entry.Class.Valid() {
+		t.Errorf("rule %s has invalid class %q", entry.ID, entry.Class)
+	}
+	switch entry.Family {
+	case "concurrency", "testing", "api", "errors", "idioms", "http", "layering",
+		"proto", "docs", "context", "options", "time", "naming", "program",
+		"logging", "security", "build":
+	default:
+		t.Errorf("rule %s has invalid family %q", entry.ID, entry.Family)
 	}
 }

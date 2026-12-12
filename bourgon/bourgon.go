@@ -2,6 +2,7 @@ package bourgon
 
 import (
 	"fmt"
+	"github.com/temporalio/lintx/internal/mirrors"
 
 	"golang.org/x/tools/go/analysis"
 
@@ -36,14 +37,10 @@ type entry struct {
 	configure func(analyzer *analysis.Analyzer)
 }
 
-func info(id, summary string) rule.Info {
-	return rule.Info{ID: id, Source: source, Summary: summary}
-}
-
 func rules() []entry {
 	return []entry{
 		{
-			info: info(idGoroutineWaited, "every long-running goroutine has a stop mechanism and something waits for it to exit"),
+			info: rule.Info{ID: idGoroutineWaited, Source: source, Class: rule.Risk, Family: "concurrency", Summary: "every long-running goroutine has a stop mechanism and something waits for it to exit"},
 			detail: "Flags go statements running a function literal or a function of the same package whose body has a for " +
 				"loop with no condition (a long-running goroutine) but never signals completion: no Done() call, no close, no " +
 				"channel send and no decrement of a sync/atomic counter or sync.WaitGroup (Add with a negative constant). " +
@@ -53,7 +50,7 @@ func rules() []entry {
 			check: checkGoroutineWaited,
 		},
 		{
-			info: info(idActionableLogs, "log only actionable information"),
+			info: rule.Info{ID: idActionableLogs, Source: source, Class: rule.Style, Family: "logging", Summary: "log only actionable information"},
 			detail: "Flags log calls whose constant message is a progress marker: one starting with entering, exiting, " +
 				"entered, exited, enter, exit, here, start, starting, started, finish, finishing, finished, done, begin, " +
 				"beginning, end, ending, called, calling or inside. " +
@@ -68,12 +65,12 @@ func rules() []entry {
 			check: checkActionableLogs,
 		},
 		{
-			info:   info(idNoTestFrameworks, "don't use testing frameworks or DSLs; use the standard testing package"),
+			info:   rule.Info{ID: idNoTestFrameworks, Source: source, Class: rule.Style, Family: "testing", Summary: "don't use testing frameworks or DSLs; use the standard testing package"},
 			detail: "Flags imports of ginkgo, gomega, goconvey, gopkg.in/check.v1 and goblin.",
 			check:  checkTestFrameworks,
 		},
 		{
-			info: info(idSmallInterfaces, "interfaces are small and owned by the consumer"),
+			info: rule.Info{ID: idSmallInterfaces, Source: source, Class: rule.Design, Family: "api", Summary: "interfaces are small and owned by the consumer"},
 			detail: fmt.Sprintf("Flags interface types with more than maxMethods members (setting maxMethods, default %d), "+
 				"counting the methods an interface declares and each interface it embeds as one: composing small interfaces is "+
 				"the idiom, and an embedded interface that is too big is reported where it is declared. "+
@@ -99,7 +96,7 @@ var Analyzers = newAnalyzers()
 
 // newAnalyzers returns a new copy of the package's analyzers.
 func newAnalyzers() []*analysis.Analyzer {
-	return syntax.WithFiles(buildAnalyzers())
+	return syntax.WithFiles(mirrors.HonourAll(buildAnalyzers(), ruleInfos()))
 }
 
 // buildAnalyzers builds the package's analyzers.
@@ -119,4 +116,13 @@ func buildAnalyzers() []*analysis.Analyzer {
 		analyzers = append(analyzers, analyzer)
 	}
 	return analyzers
+}
+
+func ruleInfos() []rule.Info {
+	all := rules()
+	infos := make([]rule.Info, 0, len(all))
+	for _, entry := range all {
+		infos = append(infos, entry.info)
+	}
+	return infos
 }

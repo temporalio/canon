@@ -47,29 +47,29 @@ func concurrencyRules() []entry {
 	return []entry{
 		{
 			info: rule.Info{
-				ID: idGoroutineStops, Source: source + "; Go Code Review Comments",
+				ID: idGoroutineStops, Class: rule.Risk, Family: "concurrency", Source: source + "; Go Code Review Comments",
 				Summary: "never start a goroutine without knowing when it will stop",
 			},
 			detail: goroutineStopsDetail,
 			check:  checkGoroutineStops,
 		},
 		{
-			info:   info(idSynchronousAPI, "leave concurrency to the caller: exported functions are synchronous"),
+			info:   rule.Info{ID: idSynchronousAPI, Source: source, Class: rule.Design, Family: "concurrency", Summary: "leave concurrency to the caller: exported functions are synchronous"},
 			detail: synchronousAPIDetail,
 			check:  checkSynchronousAPI,
 		},
 		{
-			info:   info(idNoSelfWait, "if a function waits on its own goroutine, do the work directly"),
+			info:   rule.Info{ID: idNoSelfWait, Source: source, Class: rule.Style, Family: "concurrency", Summary: "if a function waits on its own goroutine, do the work directly"},
 			detail: noSelfWaitDetail,
 			check:  checkSelfWait,
 		},
 		{
-			info:   info(idNoNilChannel, "don't send to or receive from a nil channel"),
+			info:   rule.Info{ID: idNoNilChannel, Source: source, Class: rule.Bug, Family: "concurrency", Summary: "don't send to or receive from a nil channel"},
 			detail: "Flags sends, receives and range loops on a local channel declared with var and no initializer that the function never assigns or takes the address of.",
 			check:  checkNilChannel,
 		},
 		{
-			info:   info(idSenderCloses, "only the sender closes a channel"),
+			info:   rule.Info{ID: idSenderCloses, Source: source, Class: rule.Bug, Family: "concurrency", Summary: "only the sender closes a channel"},
 			detail: "Flags close of a bidirectional channel parameter in a function that receives from it and never sends on it.",
 			check:  checkSenderCloses,
 		},

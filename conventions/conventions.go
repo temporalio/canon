@@ -1,6 +1,7 @@
 package conventions
 
 import (
+	"github.com/temporalio/lintx/internal/mirrors"
 	"go/ast"
 	"go/types"
 	"reflect"
@@ -47,10 +48,6 @@ type goRule struct {
 	check func(pass *analysis.Pass)
 }
 
-func info(source, id, summary string) rule.Info {
-	return rule.Info{ID: id, Source: source, Summary: summary}
-}
-
 // goRules returns fresh copies of every analyzer rule, with default
 // settings.
 func goRules() []goRule {
@@ -66,7 +63,7 @@ var Analyzers = newAnalyzers()
 
 // newAnalyzers returns a new copy of the package's analyzers.
 func newAnalyzers() []*analysis.Analyzer {
-	return syntax.WithFiles(buildAnalyzers())
+	return syntax.WithFiles(mirrors.HonourAll(buildAnalyzers(), ruleInfos()))
 }
 
 // buildAnalyzers builds the package's analyzers.
@@ -259,4 +256,13 @@ func results(pass *analysis.Pass, fn *ast.FuncDecl) []types.Type {
 		}
 	}
 	return list
+}
+
+func ruleInfos() []rule.Info {
+	all := goRules()
+	infos := make([]rule.Info, 0, len(all))
+	for _, entry := range all {
+		infos = append(infos, entry.info)
+	}
+	return infos
 }

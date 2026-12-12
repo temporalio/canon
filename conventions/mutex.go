@@ -1,6 +1,7 @@
 package conventions
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -42,8 +43,7 @@ func mutexRules() []goRule {
 // muEmbeddedMutexRule describes the rule that a struct's mutex is embedded, unnamed, in a field named mu of anonymous struct type.
 func muEmbeddedMutexRule() goRule {
 	return goRule{
-		info: info(conventionSource, "mutex-embedded-in-mu",
-			"a struct's mutex is embedded, unnamed, in a field named mu of anonymous struct type"),
+		info:  rule.Info{ID: "mutex-embedded-in-mu", Source: conventionSource, Class: rule.Style, Family: "concurrency", Summary: "a struct's mutex is embedded, unnamed, in a field named mu of anonymous struct type"},
 		doc:   "Flags an embedded sync.Mutex or sync.RWMutex in any struct that is not the anonymous struct type of a field named mu.",
 		check: checkEmbeddedMutex,
 	}
@@ -52,7 +52,7 @@ func muEmbeddedMutexRule() goRule {
 // muNamedMutexRule describes the rule that no named mutex fields.
 func muNamedMutexRule() goRule {
 	return goRule{
-		info:  info(conventionSource, "no-named-mutex", "no named mutex fields"),
+		info:  rule.Info{ID: "no-named-mutex", Source: conventionSource, Class: rule.Style, Family: "concurrency", Summary: "no named mutex fields"},
 		doc:   "Flags every named struct field of type sync.Mutex, sync.RWMutex, or a pointer to either.",
 		check: checkNamedMutex,
 	}
@@ -61,7 +61,7 @@ func muNamedMutexRule() goRule {
 // muGuardedInsideRule describes the rule that every field the mutex guards is inside mu.
 func muGuardedInsideRule() goRule {
 	return goRule{
-		info: info(conventionSource, "guarded-fields-in-mu", "every field the mutex guards is inside mu"),
+		info: rule.Info{ID: "guarded-fields-in-mu", Source: conventionSource, Class: rule.Bug, Family: "concurrency", Summary: "every field the mutex guards is inside mu"},
 		doc: "Flags a write to a field of the receiver outside mu, in a method that locks the receiver's mu " +
 			"and writes after the Lock call: a field written under the lock is guarded by it.",
 		check: checkGuardedInside,
@@ -71,7 +71,7 @@ func muGuardedInsideRule() goRule {
 // muUnguardedOutsideRule describes the rule that unguarded, immutable fields are outside mu.
 func muUnguardedOutsideRule() goRule {
 	return goRule{
-		info: info(conventionSource, "unguarded-fields-outside-mu", "unguarded, immutable fields are outside mu"),
+		info: rule.Info{ID: "unguarded-fields-outside-mu", Source: conventionSource, Class: rule.Style, Family: "concurrency", Summary: "unguarded, immutable fields are outside mu"},
 		doc: "Flags a field of basic type inside mu that the package never writes outside functions named " +
 			"New or new, alone or followed by an upper-case letter. Writes are assignments, increments and taking the field's address.",
 		check: checkUnguardedOutside,
@@ -81,8 +81,7 @@ func muUnguardedOutsideRule() goRule {
 // muReadNeedsLockRule describes the rule that a function that reads x.mu.<field> locks x.mu or ends in Locked or RLocked.
 func muReadNeedsLockRule() goRule {
 	return goRule{
-		info: info(conventionSource, "mu-read-needs-lock",
-			"a function that reads x.mu.<field> locks x.mu or ends in Locked or RLocked"),
+		info: rule.Info{ID: "mu-read-needs-lock", Source: conventionSource, Class: rule.Bug, Family: "concurrency", Summary: "a function that reads x.mu.<field> locks x.mu or ends in Locked or RLocked"},
 		doc: "Flags the first read of a field x.mu.<field> in a function that neither calls x.mu.Lock() or " +
 			"x.mu.RLock() nor has a Locked or RLocked suffix. Methods of a mu that is the mutex itself, such as " +
 			"x.mu.TryLock(), are not reads. Constructors (New or new, alone or followed by an upper-case letter) are " +
@@ -94,8 +93,7 @@ func muReadNeedsLockRule() goRule {
 // muWriteNeedsLockRule describes the rule that a function that writes x.mu.<field> calls x.mu.Lock() or ends in Locked.
 func muWriteNeedsLockRule() goRule {
 	return goRule{
-		info: info(conventionSource, "mu-write-needs-lock",
-			"a function that writes x.mu.<field> calls x.mu.Lock() or ends in Locked"),
+		info: rule.Info{ID: "mu-write-needs-lock", Source: conventionSource, Class: rule.Bug, Family: "concurrency", Summary: "a function that writes x.mu.<field> calls x.mu.Lock() or ends in Locked"},
 		doc: "Flags the first write to x.mu.<field> in a function that neither calls x.mu.Lock() nor has a Locked " +
 			"suffix. RLocked is not enough. Constructors (New or new, alone or followed by an upper-case letter) are " +
 			"exempt: they set up an object no other goroutine can see yet.",
@@ -106,8 +104,7 @@ func muWriteNeedsLockRule() goRule {
 // lockedCallerRule describes the rule that a *Locked function is called only while holding the write lock.
 func lockedCallerRule() goRule {
 	return goRule{
-		info: info(conventionSource, "locked-caller-holds-lock",
-			"a *Locked function is called only while holding the write lock"),
+		info: rule.Info{ID: "locked-caller-holds-lock", Source: conventionSource, Class: rule.Bug, Family: "concurrency", Summary: "a *Locked function is called only while holding the write lock"},
 		doc: "Flags a call to a function or method whose name ends in Locked but not RLocked, from a function that " +
 			"neither takes a write lock (x.mu.Lock(), Lock on any sync.Mutex, sync.RWMutex or sync.Locker, " +
 			"embedded or not, or a call of a lock helper of the package, such as a wLock that locks and returns " +
@@ -129,8 +126,7 @@ func lockedCallerRule() goRule {
 // rlockedCallerRule describes the rule that a *RLocked function is called only while holding either lock.
 func rlockedCallerRule() goRule {
 	return goRule{
-		info: info(conventionSource, "rlocked-caller-holds-lock",
-			"a *RLocked function is called only while holding either lock"),
+		info: rule.Info{ID: "rlocked-caller-holds-lock", Source: conventionSource, Class: rule.Bug, Family: "concurrency", Summary: "a *RLocked function is called only while holding either lock"},
 		doc: "Flags a call to a function or method whose name ends in RLocked, from a function that takes no lock " +
 			"(x.mu.Lock() or x.mu.RLock(), Lock or RLock on any sync mutex or sync.Locker, or a lock helper of " +
 			"the package as for locked-caller) and is neither *Locked nor *RLocked. Callees with no mutex in " +
@@ -143,8 +139,7 @@ func rlockedCallerRule() goRule {
 // lockedNoRelockRule describes the rule that a *Locked or *RLocked method does not lock or unlock its own receiver's mu.
 func lockedNoRelockRule() goRule {
 	return goRule{
-		info: info(conventionSource, "locked-no-relock",
-			"a *Locked or *RLocked method does not lock or unlock its own receiver's mu"),
+		info:  rule.Info{ID: "locked-no-relock", Source: conventionSource, Class: rule.Bug, Family: "concurrency", Summary: "a *Locked or *RLocked method does not lock or unlock its own receiver's mu"},
 		doc:   "Flags r.mu.Lock, RLock, Unlock and RUnlock calls inside a method named *Locked or *RLocked whose receiver is r.",
 		check: checkNoRelock,
 	}
@@ -153,8 +148,7 @@ func lockedNoRelockRule() goRule {
 // lockedSuffixEarnedRule describes the rule that a function with the Locked or RLocked suffix touches fields inside mu.
 func lockedSuffixEarnedRule() goRule {
 	return goRule{
-		info: info(conventionSource, "locked-suffix-earned",
-			"a function with the Locked or RLocked suffix touches fields inside mu"),
+		info: rule.Info{ID: "locked-suffix-earned", Source: conventionSource, Class: rule.Style, Family: "concurrency", Summary: "a function with the Locked or RLocked suffix touches fields inside mu"},
 		doc: "Flags a *Locked or *RLocked function that neither accesses an x.mu.<field>, nor accesses a field of " +
 			"a struct that holds a sync.Mutex or sync.RWMutex directly and has no mu field (its fields beside " +
 			"the mutex are the guarded ones), nor calls another *Locked or *RLocked function. Test, Benchmark " +
@@ -170,8 +164,7 @@ func lockedSuffixEarnedRule() goRule {
 // lockUnlockPairedRule describes the rule that every Lock() or RLock() has a matching Unlock() or RUnlock().
 func lockUnlockPairedRule() goRule {
 	return goRule{
-		info: info(conventionSource, "lock-unlock-paired",
-			"every Lock() or RLock() has a matching Unlock() or RUnlock()"),
+		info:  rule.Info{ID: "lock-unlock-paired", Source: conventionSource, Class: rule.Bug, Family: "concurrency", Summary: "every Lock() or RLock() has a matching Unlock() or RUnlock()"},
 		doc:   "Flags x.mu.Lock() or x.mu.RLock() in a function that has no x.mu.Unlock() or x.mu.RUnlock() call, deferred or not, for the same x.",
 		check: checkLockPaired,
 	}

@@ -1,6 +1,7 @@
 package codereview
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/constant"
 	"go/types"
@@ -103,7 +104,7 @@ func startsGoroutine(body *ast.BlockStmt) bool {
 func goroutineRules() []entry {
 	return []entry{
 		{
-			info: info(idSynchronous, sourceReview, "prefer synchronous functions; don't return a channel just to be asynchronous"),
+			info: rule.Info{ID: idSynchronous, Source: sourceReview, Class: rule.Design, Family: "concurrency", Summary: "prefer synchronous functions; don't return a channel just to be asynchronous"},
 			how: "Flags a function that returns a channel and contains a go statement. Not flagged: an adapter that only runs " +
 				"a synchronous function in a goroutine, whose body is ch := make(chan T, n) with a constant n of at least 1, " +
 				"go func() { ch <- f(...) }() with a statically called f, and return ch, when f is exported if the adapter " +

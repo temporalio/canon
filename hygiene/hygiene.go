@@ -28,29 +28,21 @@ const (
 
 // rules describes the package's rules.
 func rules() []rule.Info {
-	// mirrors are the checks of other linters a rule reimplements, whose
+	// Mirrors are the checks of other linters a rule reimplements, whose
 	// suppression comments suppress it too.
-	rules := []struct {
-		id, summary string
-		mirrors     []rule.Mirror
-	}{
-		{gotoID, "no goto", nil},
-		{markerCommentsID, "no XXX, HACK or BUG markers in comments", []rule.Mirror{rule.Whole("godox")}},
-		{repeatedStringsID, "no string literal repeated three or more times in a package", []rule.Mirror{rule.Whole("goconst")}},
-		{selectDoneID, "every blocking select also waits on ctx.Done()", nil},
-		{goroutineSendID, "goroutines send on buffered channels or select on ctx.Done()", nil},
-		{lockBlockingID, "no lock held across a blocking call", nil},
-		{lockOrderID, "functions taking several locks document the lock order", nil},
-		{blackBoxTestsID, "black-box tests use an external _test package", []rule.Mirror{rule.Whole("testpackage")}},
-		{testPortsID, "no hardcoded ports in tests", nil},
-		{testPathsID, "no hardcoded or hand-made temporary paths in tests", []rule.Mirror{rule.Whole("usetesting")}},
-		{benchmarkLoopID, "benchmarks use b.Loop() or reset the timer correctly", nil},
+	return []rule.Info{
+		{ID: gotoID, Source: source, Class: rule.Style, Family: "idioms", Summary: "no goto"},
+		rule.Info{ID: markerCommentsID, Source: source, Class: rule.Style, Family: "docs", Summary: "no XXX, HACK or BUG markers in comments"}.Mirroring(rule.Whole("godox")),
+		rule.Info{ID: repeatedStringsID, Source: source, Class: rule.Style, Family: "idioms", Summary: "no string literal repeated three or more times in a package"}.Mirroring(rule.Whole("goconst")),
+		{ID: selectDoneID, Source: source, Class: rule.Risk, Family: "concurrency", Summary: "every blocking select also waits on ctx.Done()"},
+		{ID: goroutineSendID, Source: source, Class: rule.Risk, Family: "concurrency", Summary: "goroutines send on buffered channels or select on ctx.Done()"},
+		{ID: lockBlockingID, Source: source, Class: rule.Risk, Family: "concurrency", Summary: "no lock held across a blocking call"},
+		{ID: lockOrderID, Source: source, Class: rule.Risk, Family: "concurrency", Summary: "functions taking several locks document the lock order"},
+		rule.Info{ID: blackBoxTestsID, Source: source, Class: rule.Design, Family: "testing", Summary: "black-box tests use an external _test package"}.Mirroring(rule.Whole("testpackage")),
+		{ID: testPortsID, Source: source, Class: rule.Risk, Family: "testing", Summary: "no hardcoded ports in tests"},
+		rule.Info{ID: testPathsID, Source: source, Class: rule.Risk, Family: "testing", Summary: "no hardcoded or hand-made temporary paths in tests"}.Mirroring(rule.Whole("usetesting")),
+		{ID: benchmarkLoopID, Source: source, Class: rule.Bug, Family: "testing", Summary: "benchmarks use b.Loop() or reset the timer correctly"},
 	}
-	infos := make([]rule.Info, 0, len(rules))
-	for _, entry := range rules {
-		infos = append(infos, rule.Info{ID: entry.id, Source: source, Summary: entry.summary}.Mirroring(entry.mirrors...))
-	}
-	return infos
 }
 
 // Analyzers are the package's analyzers. Each reads its settings from its

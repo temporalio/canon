@@ -64,10 +64,6 @@ type entry struct {
 	configure func(analyzer *analysis.Analyzer)
 }
 
-func info(id, summary string) rule.Info {
-	return rule.Info{ID: id, Source: source, Summary: summary}
-}
-
 func rules() []entry {
 	return slices.Concat(namingRules(), commentRules(), apiRules(), errorHandlingRules(), errorAPIRules(), concurrencyRules())
 }

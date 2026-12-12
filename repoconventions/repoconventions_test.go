@@ -89,7 +89,7 @@ func (c directoryCase) findings(t *testing.T) []string {
 		}
 		for _, diagnostic := range action.Diagnostics {
 			position := action.Package.Fset.Position(diagnostic.Pos)
-			found = append(found, fmt.Sprintf("%s:%d: %s", filepath.ToSlash(strings.TrimPrefix(position.Filename, src)), position.Line, diagnostic.Message))
+			found = append(found, fmt.Sprintf("%s:%d: %s", filepath.ToSlash(strings.TrimPrefix(position.Filename, src)), position.Line, ruletest.Message(diagnostic)))
 		}
 	}
 	slices.Sort(found)

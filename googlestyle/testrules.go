@@ -2,6 +2,7 @@ package googlestyle
 
 import (
 	"fmt"
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -75,12 +76,12 @@ const testCompareCmpDoc = "In _test.go files, flags reflect.DeepEqual; an if con
 func testRules() []entry {
 	return []entry{
 		{
-			info:  info("test-table-driven", googleStyle, "prefer table-driven tests for many inputs to the same logic"),
+			info:  rule.Info{ID: "test-table-driven", Source: googleStyle, Class: rule.Style, Family: "testing", Summary: "prefer table-driven tests for many inputs to the same logic"},
 			doc:   testTableDrivenDoc,
 			check: checkTableDriven,
 		},
 		{
-			info:  info("test-compare-cmp", googleStyle, "compare structs with cmp.Diff and protos with protocmp, not hand-written field checks"),
+			info:  rule.Info{ID: "test-compare-cmp", Source: googleStyle, Class: rule.Style, Family: "testing", Summary: "compare structs with cmp.Diff and protos with protocmp, not hand-written field checks"},
 			doc:   testCompareCmpDoc,
 			check: checkCompareCmp,
 		},

@@ -1,6 +1,7 @@
 package valsorda
 
 import (
+	"github.com/temporalio/lintx/internal/mirrors"
 	"go/ast"
 	"go/types"
 	"slices"
@@ -30,9 +31,9 @@ const (
 // catalog describes the package's rules.
 func catalog() []rule.Info {
 	return []rule.Info{
-		{ID: constantTimeID, Source: source, Summary: "compare secrets in constant time"},
-		{ID: homemadeCryptoID, Source: source, Summary: "no home-made or unapproved cryptography"},
-		{ID: seededRandID, Source: source, Summary: "do not seed random generators by hand for security purposes"},
+		{ID: constantTimeID, Class: rule.Bug, Family: "security", Source: source, Summary: "compare secrets in constant time"},
+		{ID: homemadeCryptoID, Class: rule.Bug, Family: "security", Source: source, Summary: "no home-made or unapproved cryptography"},
+		{ID: seededRandID, Class: rule.Bug, Family: "security", Source: source, Summary: "do not seed random generators by hand for security purposes"},
 	}
 }
 
@@ -48,7 +49,7 @@ var Analyzers = newAnalyzers()
 
 // newAnalyzers returns a new copy of the package's analyzers.
 func newAnalyzers() []*analysis.Analyzer {
-	return syntax.WithFiles(buildAnalyzers())
+	return syntax.WithFiles(mirrors.HonourAll(buildAnalyzers(), catalog()))
 }
 
 // buildAnalyzers builds the package's analyzers.

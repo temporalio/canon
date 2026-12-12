@@ -257,7 +257,7 @@ const docSentenceHow = "Checks the doc comments of exported declarations in non-
 func docRules() []entry {
 	return []entry{
 		{
-			info: info(idDocSentence, sourceReview, "doc comments are full sentences that begin with the name being documented").
+			info: rule.Info{ID: idDocSentence, Source: sourceReview, Class: rule.Style, Family: "docs", Summary: "doc comments are full sentences that begin with the name being documented"}.
 				Mirroring(rule.Check(rule.Revive, "exported"), rule.Whole("golint")),
 			how: docSentenceHow,
 			run: checkDocSentences,

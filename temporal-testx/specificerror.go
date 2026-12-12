@@ -1,6 +1,9 @@
 package temporaltestx
 
 import (
+	"github.com/temporalio/lintx/internal/mirrors"
+	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/lintx/internal/syntax"
 	"go/ast"
 	"go/types"
 	"strings"
@@ -8,6 +11,11 @@ import (
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/types/typeutil"
 )
+
+var specificerrorInfo = rule.Info{
+	ID: "specificerror", Source: "general Go testing conventions", Summary: "report tests that only assert the presence of an error",
+	Class: rule.Risk, Family: "testing",
+}
 
 var (
 	// assertionPackages declare the assertion functions and methods.
@@ -22,14 +30,14 @@ var (
 )
 
 // Analyzers are the package's analyzers.
-var Analyzers = []*analysis.Analyzer{
+var Analyzers = mirrors.HonourAll([]*analysis.Analyzer{
 	{
 		// The specificerror analyzer reports rejection results asserted only for presence.
 		Name: "specificerror",
-		Doc:  "report tests that only assert the presence of an error",
+		Doc:  syntax.Cite(specificerrorInfo.Summary, []rule.Info{specificerrorInfo}, specificerrorInfo.ID),
 		Run:  run,
 	},
-}
+}, []rule.Info{specificerrorInfo})
 
 // assertion is a presence-only assertion call and the result it checks.
 type assertion struct {

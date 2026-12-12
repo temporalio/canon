@@ -1,6 +1,7 @@
 package googlestyle
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/types"
 	"slices"
@@ -41,8 +42,7 @@ const constructorNameDoc = "Flags an exported function named New<X> whose first 
 func constructorRules() []entry {
 	return []entry{
 		{
-			info: info("constructor-name", effectiveGo,
-				"a constructor of type T is named NewT, or New for the package's own type"),
+			info:  rule.Info{ID: "constructor-name", Source: effectiveGo, Class: rule.Style, Family: "api", Summary: "a constructor of type T is named NewT, or New for the package's own type"},
 			doc:   constructorNameDoc,
 			check: checkConstructorName,
 		},

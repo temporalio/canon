@@ -23,8 +23,8 @@ func (s *syntaxSuite) TestReporting() {
 
 func (s *syntaxSuite) TestAnalyzerDoc() {
 	t := s.T()
-	got := syntax.AnalyzerDoc(rule.Info{Summary: "no init functions", Source: "Peter Bourgon"}, "Flags every init.")
-	if want := "no init functions\n\nFlags every init.\n\nSource: Peter Bourgon."; got != want {
+	got := syntax.AnalyzerDoc(rule.Info{Summary: "no init functions", Class: rule.Design, Source: "Peter Bourgon"}, "Flags every init.")
+	if want := "no init functions\n\nFlags every init.\n\nClass: design.\nSource: Peter Bourgon."; got != want {
 		t.Errorf("AnalyzerDoc() = %q, want %q", got, want)
 	}
 }
@@ -32,14 +32,14 @@ func (s *syntaxSuite) TestAnalyzerDoc() {
 func (s *syntaxSuite) TestCite() {
 	t := s.T()
 	catalog := []rule.Info{
-		{ID: "no-init", Source: "Peter Bourgon"},
-		{ID: "flags-in-main", Source: "Google Go Style Guide"},
+		{ID: "no-init", Class: rule.Design, Source: "Peter Bourgon"},
+		{ID: "flags-in-main", Class: rule.Risk, Source: "Google Go Style Guide"},
 	}
 	tests := []struct {
 		id, doc, want string
 	}{
-		{id: "flags-in-main", doc: "only main parses flags", want: "only main parses flags\n\nSource: Google Go Style Guide."},
-		{id: "no-init", doc: "no init", want: "no init\n\nSource: Peter Bourgon."},
+		{id: "flags-in-main", doc: "only main parses flags", want: "only main parses flags\n\nClass: risk.\nSource: Google Go Style Guide."},
+		{id: "no-init", doc: "no init", want: "no init\n\nClass: design.\nSource: Peter Bourgon."},
 		{id: "unrelated", doc: "not in the catalog", want: "not in the catalog"},
 	}
 	for _, test := range tests {

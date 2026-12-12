@@ -1,6 +1,7 @@
 package conventions
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/constant"
 	"go/token"
@@ -65,8 +66,7 @@ func goroutineRules() []goRule {
 func goroutineLifecycleCtxRule() goRule {
 	ctxPool := defaultPool()
 	return goRule{
-		info: info(conventionSource, "goroutine-lifecycle-ctx",
-			"a goroutine owned by a lifecycle component receives its lifecycleCtx"),
+		info: rule.Info{ID: "goroutine-lifecycle-ctx", Source: conventionSource, Class: rule.Risk, Family: "concurrency", Summary: "a goroutine owned by a lifecycle component receives its lifecycleCtx"},
 		doc: "In a method whose receiver has a lifecycleCtx field, flags a go statement or pool Submit call " +
 			"that mentions neither lifecycleCtx nor a variable the method derives from it, unless the function " +
 			"it starts is declared in the package and its body uses lifecycleCtx or calls lifecycleCancel (it " +
@@ -84,8 +84,7 @@ func goroutineLifecycleCtxRule() goRule {
 func goroutineOwnerHasLifecycleRule() goRule {
 	ownerPool := defaultPool()
 	return goRule{
-		info: info(conventionSource, "goroutine-owner-has-lifecycle",
-			"a type that starts goroutines holds a lifecycleCtx"),
+		info: rule.Info{ID: "goroutine-owner-has-lifecycle", Source: conventionSource, Class: rule.Risk, Family: "concurrency", Summary: "a type that starts goroutines holds a lifecycleCtx"},
 		doc: "Flags a go statement or pool Submit call in a method whose receiver has no lifecycleCtx field " +
 			"and is a component with a defined lifecycle, the convention's subject: its method set has a Start, " +
 			"Stop, Close or Shutdown method, or it holds a context.Context. Not flagged: a goroutine the " +
@@ -107,8 +106,7 @@ func goroutineOwnerHasLifecycleRule() goRule {
 // lifecycleConstructorCtxRule describes the rule that a lifecycle component's constructor takes lifecycleCtx context.Context first.
 func lifecycleConstructorCtxRule() goRule {
 	return goRule{
-		info: info(conventionSource, "lifecycle-constructor-ctx",
-			"a lifecycle component's constructor takes lifecycleCtx context.Context first"),
+		info:  rule.Info{ID: "lifecycle-constructor-ctx", Source: conventionSource, Class: rule.Design, Family: "context", Summary: "a lifecycle component's constructor takes lifecycleCtx context.Context first"},
 		doc:   "Flags a New* function returning a struct with a lifecycleCtx field whose first parameter is not lifecycleCtx context.Context.",
 		check: checkLifecycleConstructor,
 	}
@@ -117,7 +115,7 @@ func lifecycleConstructorCtxRule() goRule {
 // noBareGoRule describes the rule that goroutines are not created without bound; use the bounded goroutine pool.
 func noBareGoRule() goRule {
 	return goRule{
-		info: info(conventionSource, "no-bare-go", "no unbounded goroutine creation; use the bounded goroutine pool"),
+		info: rule.Info{ID: "no-bare-go", Source: conventionSource, Class: rule.Risk, Family: "concurrency", Summary: "no unbounded goroutine creation; use the bounded goroutine pool"},
 		doc: "Flags a go statement, outside test files and test-support packages (those whose non-test " +
 			"files import testing, gomock or testify), inside the body of a for or range loop of the same " +
 			"function: one goroutine per iteration is unbounded creation. Not flagged: a goroutine started " +
@@ -136,8 +134,7 @@ func noBareGoRule() goRule {
 func goroPoolArgumentsRule() goRule {
 	argsPool := defaultPool()
 	return goRule{
-		info: info(conventionSource, "goroutine-pool-arguments",
-			"a goroutine pool's constructor gets a bounded concurrency, a constant name and a metrics handler"),
+		info: rule.Info{ID: "goroutine-pool-arguments", Source: conventionSource, Class: rule.Risk, Family: "concurrency", Summary: "a goroutine pool's constructor gets a bounded concurrency, a constant name and a metrics handler"},
 		doc: "Flags a pool constructor call whose concurrency is a constant below 1, whose name is not a " +
 			"constant, or whose metrics handler is nil. Settings: the pool's package and constructor; with no " +
 			"package set, it checks nothing.",

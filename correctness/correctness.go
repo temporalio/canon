@@ -20,9 +20,9 @@ type spec struct {
 	configure func(analyzer *analysis.Analyzer)
 }
 
-func newSpec(id, summary, detail string) spec {
+func newSpec(id string, class rule.Class, family, summary, detail string) spec {
 	return spec{
-		info:   rule.Info{ID: id, Source: source, Summary: summary},
+		info:   rule.Info{ID: id, Class: class, Family: family, Source: source, Summary: summary},
 		detail: detail,
 	}
 }

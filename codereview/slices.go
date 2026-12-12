@@ -1,6 +1,7 @@
 package codereview
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -37,7 +38,7 @@ func checkEmptySlices(pass *analysis.Pass) {
 func sliceRules() []entry {
 	return []entry{
 		{
-			info: info(idEmptySlice, sourceReview, "declare empty slices as var s []T, not s := []T{}"),
+			info: rule.Info{ID: idEmptySlice, Source: sourceReview, Class: rule.Style, Family: "idioms", Summary: "declare empty slices as var s []T, not s := []T{}"},
 			how:  "Flags empty slice composite literals in := statements and var declarations.",
 			run:  checkEmptySlices,
 		},

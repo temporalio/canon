@@ -92,8 +92,8 @@ func rules() ([]rule.Info, []*analysis.Analyzer) {
 	}
 	run := func(*analysis.Pass) (any, error) { return nil, nil }
 	analyzers := []*analysis.Analyzer{
-		{Name: "test_a", Doc: "first\n\nmore\n\nSource: Test Author, a book.", Run: run},
-		{Name: "test_b", Doc: "second\n\nmore\n\nSource: Test Author, a talk.", Run: run},
+		{Name: "test_a", Doc: "first\n\nmore\nSource: Test Author, a book.", Run: run},
+		{Name: "test_b", Doc: "second\n\nmore\nSource: Test Author, a talk.", Run: run},
 	}
 	return infos, analyzers
 }
@@ -120,7 +120,7 @@ func (s *ruletestSuite) TestCheckAnalyzers() {
 		t.Errorf("more rules than analyzers: errors %q, want a fatal failure", short.errors)
 	}
 	invalid := record(func(r Reporter) {
-		CheckAnalyzers(r, infos[:1], []*analysis.Analyzer{{Name: "test-a", Doc: "first\n\nSource: Test Author, a book."}}, "Test Author")
+		CheckAnalyzers(r, infos[:1], []*analysis.Analyzer{{Name: "test-a", Doc: "first\nSource: Test Author, a book."}}, "Test Author")
 	})
 	if len(invalid.errors) == 0 {
 		t.Errorf("an invalid analyzer: no errors")

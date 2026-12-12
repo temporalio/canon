@@ -66,10 +66,6 @@ type entry struct {
 	configure func(analyzer *analysis.Analyzer)
 }
 
-func info(id, source, summary string) rule.Info {
-	return rule.Info{ID: id, Source: source, Summary: summary}
-}
-
 func rules() []entry {
 	return slices.Concat(serverRules(), requestRules(), resourceRules(), applicationRules())
 }
@@ -78,7 +74,7 @@ func rules() []entry {
 func serverRules() []entry {
 	return []entry{
 		{
-			info: info(serverTimeoutsID, letsGo, "every http.Server sets ReadTimeout, ReadHeaderTimeout, WriteTimeout and IdleTimeout").
+			info: rule.Info{ID: serverTimeoutsID, Source: letsGo, Class: rule.Risk, Family: "http", Summary: "every http.Server sets ReadTimeout, ReadHeaderTimeout, WriteTimeout and IdleTimeout"}.
 				Mirroring(rule.Check("gosec", "G112")),
 			doc: httpScope + "Flags an http.Server composite literal with keyed fields that leaves out any of the " +
 				"timeouts (configurable with the \"fields\" setting), and new(http.Server). Not flagged: a server built in a test helper, a function " +
@@ -90,19 +86,19 @@ func serverRules() []entry {
 			},
 		},
 		{
-			info:  info(listenAndServeID, letsGo, "no http.ListenAndServe or http.ListenAndServeTLS package functions"),
+			info:  rule.Info{ID: listenAndServeID, Source: letsGo, Class: rule.Risk, Family: "http", Summary: "no http.ListenAndServe or http.ListenAndServeTLS package functions"},
 			doc:   httpScope + "Flags calls to the package functions, not the http.Server methods of the same names.",
 			check: checkListenAndServe,
 		},
 		{
-			info: info(clientTimeoutID, letsGo, "no http.Get, http.Post or http.DefaultClient; use a client with a timeout"),
+			info: rule.Info{ID: clientTimeoutID, Source: letsGo, Class: rule.Risk, Family: "http", Summary: "no http.Get, http.Post or http.DefaultClient; use a client with a timeout"},
 			doc: httpScope + "Flags references to http.Get, http.Head, http.Post, http.PostForm and " +
 				"http.DefaultClient, an http.Client composite literal with keyed fields that does not set " +
 				"Timeout, and new(http.Client).",
 			check: checkClientTimeout,
 		},
 		{
-			info:  info(defaultMuxID, letsGo, "no http.Handle or http.HandleFunc on DefaultServeMux; use your own mux"),
+			info:  rule.Info{ID: defaultMuxID, Source: letsGo, Class: rule.Risk, Family: "http", Summary: "no http.Handle or http.HandleFunc on DefaultServeMux; use your own mux"},
 			doc:   httpScope + "Flags references to http.Handle, http.HandleFunc and http.DefaultServeMux.",
 			check: checkDefaultMux,
 		},
@@ -113,14 +109,14 @@ func serverRules() []entry {
 func requestRules() []entry {
 	return []entry{
 		{
-			info: info(unknownFieldsID, letsGoFurther, "JSON decoders of request bodies call DisallowUnknownFields()"),
+			info: rule.Info{ID: unknownFieldsID, Source: letsGoFurther, Class: rule.Risk, Family: "http", Summary: "JSON decoders of request bodies call DisallowUnknownFields()"},
 			doc: httpScope + "A request body decoder is json.NewDecoder applied to an *http.Request's Body, to a " +
 				"call of http.MaxBytesReader, or to a variable assigned from either. Flags such a decoder that " +
 				"is not held in a variable, or whose variable never has DisallowUnknownFields called on it.",
 			check: checkUnknownFields,
 		},
 		{
-			info: info(trailingDataID, letsGoFurther, "after decoding, check for trailing data (a second Decode returns io.EOF)"),
+			info: rule.Info{ID: trailingDataID, Source: letsGoFurther, Class: rule.Risk, Family: "http", Summary: "after decoding, check for trailing data (a second Decode returns io.EOF)"},
 			doc: httpScope + "Flags a request body decoder, as defined for " + unknownFieldsID + ", that is not " +
 				"held in a variable, or whose variable has Decode called on it fewer than two times and More " +
 				"never called on it.",
@@ -133,7 +129,7 @@ func requestRules() []entry {
 func resourceRules() []entry {
 	return []entry{
 		{
-			info: info(dbContextID, letsGo, "database calls use the *Context variants with a deadline").Mirroring(rule.Whole("noctx")),
+			info: rule.Info{ID: dbContextID, Source: letsGo, Class: rule.Risk, Family: "context", Summary: "database calls use the *Context variants with a deadline"}.Mirroring(rule.Whole("noctx")),
 			doc: allScope + "Flags calls to database/sql methods that have a variant with a Context suffix, " +
 				"and calls to a Context variant whose context argument is context.Background() or " +
 				"context.TODO(). Whether another context has a deadline cannot be checked.",
@@ -164,7 +160,7 @@ const globalDependenciesDoc = httpScope + "Flags package-level variables whose t
 func applicationRules() []entry {
 	return []entry{
 		{
-			info: info(errorHelperID, letsGo, "server errors go through one central helper that logs details and hides them from the client"),
+			info: rule.Info{ID: errorHelperID, Source: letsGo, Class: rule.Risk, Family: "http", Summary: "server errors go through one central helper that logs details and hides them from the client"},
 			doc: httpScope + "Flags http.Error calls whose message contains a value of error type, and, when more " +
 				"than one function writes a 500 response with http.Error or WriteHeader, every such call outside the central helper. " +
 				"The central helper is the only one of those functions that takes both an http.ResponseWriter and an error, " +
@@ -173,7 +169,7 @@ func applicationRules() []entry {
 			check: checkErrorHelper,
 		},
 		{
-			info: info(globalDepsID, letsGo, "dependencies live on an application struct, injected rather than global"),
+			info: rule.Info{ID: globalDepsID, Source: letsGo, Class: rule.Design, Family: "http", Summary: "dependencies live on an application struct, injected rather than global"},
 			doc:  globalDependenciesDoc,
 			configure: func(analyzer *analysis.Analyzer) {
 				settings := setting.PlainFlags(analyzer, dependencySettings{ImmutableInitializers: defaultImmutableInitializers()}, nil)

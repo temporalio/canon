@@ -1,6 +1,7 @@
 package conventions
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/types"
 	"slices"
@@ -30,13 +31,13 @@ func pebbleRules() []goRule {
 	iterPebble, wrapperPebble := defaultPebble(), defaultPebble()
 	return []goRule{
 		{
-			info:    info(conventionSource, "pebble-iter-context", "Pebble iteration uses NewIterWithContext"),
+			info:    rule.Info{ID: "pebble-iter-context", Source: conventionSource, Class: rule.Risk, Family: "context", Summary: "Pebble iteration uses NewIterWithContext"},
 			doc:     "Flags calls to Pebble's NewIter. Settings: packages, Pebble's import paths.",
 			options: iterPebble,
 			check:   func(pass *analysis.Pass) { checkPebbleIter(pass, iterPebble) },
 		},
 		{
-			info: info(conventionSource, "pebble-no-context-wrapper", "wrappers around Pebble get, set and delete take no context"),
+			info: rule.Info{ID: "pebble-no-context-wrapper", Source: conventionSource, Class: rule.Design, Family: "context", Summary: "wrappers around Pebble get, set and delete take no context"},
 			doc: "Flags a context.Context parameter of a function that calls Pebble's Get, Set, Delete, " +
 				"SingleDelete, DeleteRange or Merge and uses the context nowhere. Settings: packages.",
 			options: wrapperPebble,

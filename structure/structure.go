@@ -1,6 +1,7 @@
 package structure
 
 import (
+	"github.com/temporalio/lintx/internal/mirrors"
 	"golang.org/x/tools/go/analysis"
 
 	"github.com/temporalio/lintx/internal/syntax"
@@ -23,7 +24,8 @@ const defaultBudget = 50
 // catalog describes the package's rules.
 func catalog() []rule.Info {
 	return []rule.Info{{
-		ID:      complexityID,
+		ID:    complexityID,
+		Class: rule.Style, Family: "idioms",
 		Source:  source,
 		Summary: "every function fits a weighted-line budget in which nested lines cost more",
 	}}
@@ -41,7 +43,7 @@ var Analyzers = newAnalyzers()
 
 // newAnalyzers returns a new copy of the package's analyzers.
 func newAnalyzers() []*analysis.Analyzer {
-	return syntax.WithFiles(buildAnalyzers())
+	return syntax.WithFiles(mirrors.HonourAll(buildAnalyzers(), catalog()))
 }
 
 // buildAnalyzers builds the package's analyzers.

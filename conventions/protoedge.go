@@ -121,8 +121,7 @@ func coreAPIDoc() string {
 func coreAPINoProtoRule() goRule {
 	apiEdge := defaultEdge()
 	return goRule{
-		info: info(conventionSource, "core-api-no-proto",
-			"core interfaces and exported functions take and return POGOs, not protos"),
+		info:    rule.Info{ID: "core-api-no-proto", Source: conventionSource, Class: rule.Design, Family: "proto", Summary: "core interfaces and exported functions take and return POGOs, not protos"},
 		doc:     coreAPIDoc(),
 		options: apiEdge,
 		check:   func(pass *analysis.Pass) { checkCoreAPI(pass, apiEdge) },
@@ -133,8 +132,7 @@ func coreAPINoProtoRule() goRule {
 func protoImportEdgeRule() goRule {
 	importEdge := defaultEdge()
 	return goRule{
-		info: info(conventionSource, "proto-import-edge",
-			"proto packages are imported only by v1 packages, gRPC servers and clients, and convert.go"),
+		info: rule.Info{ID: "proto-import-edge", Source: conventionSource, Class: rule.Design, Family: "proto", Summary: "proto packages are imported only by v1 packages, gRPC servers and clients, and convert.go"},
 		doc: "Outside edge packages and test-support packages (as for core-api-no-proto), flags an import, in " +
 			"a non-test file other than convert.go, of a package that declares a proto message type (one " +
 			"declaring ProtoReflect itself, not a hand-written struct embedding a message), unless the file " +
@@ -148,8 +146,7 @@ func protoImportEdgeRule() goRule {
 // convertLocationRule describes the rule that proto-to-POGO conversion functions live in <component>/v1/convert.go.
 func convertLocationRule() goRule {
 	return goRule{
-		info: info(conventionSource, "proto-convert-location",
-			"proto-to-POGO conversion functions live in <component>/v1/convert.go"),
+		info: rule.Info{ID: "proto-convert-location", Source: conventionSource, Class: rule.Style, Family: "proto", Summary: "proto-to-POGO conversion functions live in <component>/v1/convert.go"},
 		doc: "Flags a function converting between a proto message and a data type of this package, in " +
 			"either direction, that is not in convert.go of a package whose last path element is v<N>, when " +
 			"the message is the component's own: its package is <component>/v<N> and the data type's package, " +
@@ -177,8 +174,7 @@ func convertLocationRule() goRule {
 // timeUnixNanosRule describes the rule that proto time fields convert only with time.Unix(0, ns) and t.UnixNano().
 func timeUnixNanosRule() goRule {
 	return goRule{
-		info: info(conventionSource, "proto-time-unix-nanos",
-			"proto time fields convert only with time.Unix(0, ns) and t.UnixNano()"),
+		info: rule.Info{ID: "proto-time-unix-nanos", Source: conventionSource, Class: rule.Bug, Family: "proto", Summary: "proto time fields convert only with time.Unix(0, ns) and t.UnixNano()"},
 		doc: "A proto time field is an int64 field of a proto message whose name ends in Time, Timestamp, " +
 			"Started or At, or its Get method. Flags such a field as time.Unix's seconds, as its nanoseconds " +
 			"with non-zero seconds, or as the argument of time.UnixMilli or time.UnixMicro, and flags " +
@@ -192,8 +188,7 @@ func timeUnixNanosRule() goRule {
 func fieldAccessorsRule() goRule {
 	accessors := &accessorSettings{}
 	return goRule{
-		info: info(conventionSource, "field-accessors-only",
-			"fields that have accessors are read through them, not directly"),
+		info: rule.Info{ID: "field-accessors-only", Source: conventionSource, Class: rule.Risk, Family: "api", Summary: "fields that have accessors are read through them, not directly"},
 		doc: "The types setting lists types, each with its type (written import/path.Name, so a type of the " +
 			"same name in another package does not count), fields and accessorPrefix. Flags reading one of a " +
 			"type's fields, directly or through its Get method, except inside the type's methods whose names start " +

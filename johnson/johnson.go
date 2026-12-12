@@ -1,6 +1,7 @@
 package johnson
 
 import (
+	"github.com/temporalio/lintx/internal/mirrors"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -25,8 +26,8 @@ const source = "Ben Johnson, Standard Package Layout"
 // catalog describes the package's rules.
 func catalog() []rule.Info {
 	return []rule.Info{
-		{ID: rootStdlibID, Source: source, Summary: "the root domain package imports only the standard library"},
-		{ID: domainTypesID, Source: source, Summary: "the root domain package's declarations expose no types from outside the standard library"},
+		{ID: rootStdlibID, Class: rule.Design, Family: "layering", Source: source, Summary: "the root domain package imports only the standard library"},
+		{ID: domainTypesID, Class: rule.Design, Family: "layering", Source: source, Summary: "the root domain package's declarations expose no types from outside the standard library"},
 	}
 }
 
@@ -48,7 +49,7 @@ var Analyzers = newAnalyzers()
 
 // newAnalyzers returns a new copy of the package's analyzers.
 func newAnalyzers() []*analysis.Analyzer {
-	return syntax.WithFiles(buildAnalyzers())
+	return syntax.WithFiles(mirrors.HonourAll(buildAnalyzers(), catalog()))
 }
 
 // buildAnalyzers builds the package's analyzers. Each checks only the root

@@ -1,6 +1,7 @@
 package codereview
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -394,17 +395,17 @@ const returnConcreteHow = "Flags an exported function whose interface result (ot
 func interfaceRules() []entry {
 	return []entry{
 		{
-			info: info(idReturnConcrete, sourceReview, "return concrete types, not interfaces"),
+			info: rule.Info{ID: idReturnConcrete, Source: sourceReview, Class: rule.Design, Family: "api", Summary: "return concrete types, not interfaces"},
 			how:  returnConcreteHow,
 			run:  checkReturnConcrete,
 		},
 		{
-			info: info(idUnusedInterface, sourceReview, "don't define an interface before a second implementation or a consumer needs it"),
+			info: rule.Info{ID: idUnusedInterface, Source: sourceReview, Class: rule.Style, Family: "api", Summary: "don't define an interface before a second implementation or a consumer needs it"},
 			how:  "Flags an unexported interface, declared with an interface type literal in a non-test file, that the package never refers to.",
 			run:  checkUnusedInterfaces,
 		},
 		{
-			info: info(idInterfaceForMock, sourceReview, "don't define an interface just so you can mock it"),
+			info: rule.Info{ID: idInterfaceForMock, Source: sourceReview, Class: rule.Design, Family: "api", Summary: "don't define an interface just so you can mock it"},
 			how: "Flags an interface, declared in a non-test file, implemented by exactly one type declared in non-test files " +
 				"and by at least one type declared in _test.go files, when the package's non-test files, generated ones included, " +
 				"never call its methods through an interface value. An interface the package itself consumes is on the consumer side of " +

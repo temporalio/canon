@@ -1,6 +1,7 @@
 package cheney
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/token"
 	"regexp"
@@ -55,17 +56,17 @@ const longVarCommentDetail = "Flags var declarations and := assignments whose co
 func commentRules() []entry {
 	return []entry{
 		{
-			info:   info(idCommentWhy, "comments explain why, not what"),
+			info:   rule.Info{ID: idCommentWhy, Source: source, Class: rule.Style, Family: "docs", Summary: "comments explain why, not what"},
 			detail: commentWhyDetail,
 			check:  checkCommentWhy,
 		},
 		{
-			info:   info(idApologyComments, "don't comment bad code; rewrite it"),
+			info:   rule.Info{ID: idApologyComments, Source: source, Class: rule.Style, Family: "docs", Summary: "don't comment bad code; rewrite it"},
 			detail: apologyCommentsDetail,
 			check:  checkApologyComments,
 		},
 		{
-			info:   info(idLongVarComment, "a better name for a variable is hiding in its comment"),
+			info:   rule.Info{ID: idLongVarComment, Source: source, Class: rule.Style, Family: "naming", Summary: "a better name for a variable is hiding in its comment"},
 			detail: longVarCommentDetail,
 			check:  checkLongVarComment,
 		},

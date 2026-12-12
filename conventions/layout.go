@@ -40,7 +40,7 @@ func layoutRules() []goRule {
 	boundary := &apiBoundarySettings{}
 	return []goRule{
 		{
-			info: info(conventionSource, "types-minimal-imports", "types.go imports no implementation packages"),
+			info: rule.Info{ID: "types-minimal-imports", Source: conventionSource, Class: rule.Design, Family: "layering", Summary: "types.go imports no implementation packages"},
 			doc: "Flags an import in a file named types.go whose path has an element in the forbidden setting " +
 				"(by default server and client), after the path elements it shares with the importing package: a " +
 				"shared ancestor such as the module path go.temporal.io/server marks no implementation package.",
@@ -48,14 +48,13 @@ func layoutRules() []goRule {
 			check:   func(pass *analysis.Pass) { checkTypesImports(pass, forbidden) },
 		},
 		{
-			info: info(conventionSource, "no-component-cycles", "no import cycles between components; shared types go in the root types.go"),
+			info: rule.Info{ID: "no-component-cycles", Source: conventionSource, Class: rule.Design, Family: "layering", Summary: "no import cycles between components; shared types go in the root types.go"},
 			doc: "Flags a package whose last path element is server importing another package whose last path " +
 				"element is server: implementations depend on each other's root types, never on each other.",
 			check: checkServerImports,
 		},
 		{
-			info: info(conventionSource, "import-boundary",
-				"packages inside an API boundary import nothing else of the tree around it"),
+			info: rule.Info{ID: "import-boundary", Source: conventionSource, Class: rule.Design, Family: "layering", Summary: "packages inside an API boundary import nothing else of the tree around it"},
 			doc: "In packages under the inner setting, a module-relative directory, flags an import of a package " +
 				"under the outer setting, another module-relative directory, but outside inner: an API's packages " +
 				"stay importable without the implementation around them. Both are directory prefixes, and the rule " +

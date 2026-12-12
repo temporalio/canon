@@ -15,7 +15,7 @@ import (
 func encodingSpecs() []spec {
 	return []spec{
 		protoEqualitySpec(),
-		newSpec("proto-copy", "do not copy protocol buffer messages by value",
+		newSpec("proto-copy", rule.Bug, "proto", "do not copy protocol buffer messages by value",
 			"Flags a parameter, result, variable or struct field whose type is a message struct type T (where *T "+
 				"has a ProtoReflect method that is not promoted through an embedded pointer), a dereference *m that "+
 				"yields such a value, and a composite literal T{} that is not immediately addressed with &. Not "+
@@ -31,7 +31,7 @@ func encodingSpecs() []spec {
 
 // testifyProtoEqualSpec describes testify-proto-equal.
 func testifyProtoEqualSpec() spec {
-	return newSpec("testify-proto-equal", "do not compare protocol buffer messages with testify's Equal",
+	return newSpec("testify-proto-equal", rule.Bug, "testing", "do not compare protocol buffer messages with testify's Equal",
 		"Flags calls to the Equal, NotEqual, EqualValues, NotEqualValues, Exactly and ObjectsAreEqual "+
 			"functions and methods (and their f variants) of testify's assert, require and suite packages "+
 			"that compare a protocol buffer message: one passed for their expected or actual parameter. A "+
@@ -42,7 +42,7 @@ func testifyProtoEqualSpec() spec {
 
 // protoEqualitySpec describes proto-equality.
 func protoEqualitySpec() spec {
-	return newSpec("proto-equality", "compare protocol buffer messages with proto.Equal",
+	return newSpec("proto-equality", rule.Bug, "proto", "compare protocol buffer messages with proto.Equal",
 		"Flags == and != between two protocol buffer messages (types with a ProtoReflect method) when neither "+
 			"side is nil, and reflect.DeepEqual with a message argument. Not flagged, as identity checks: a "+
 			"variable compared with an argument of the call that assigned it, such as y := f(x) then y != x "+
@@ -61,7 +61,7 @@ func protoEqualitySpec() spec {
 // protoGetterSpec describes proto-getter, which follows
 // ghostiam/protogetter.
 func protoGetterSpec() spec {
-	return newSpec("proto-getter", "read protocol buffer fields through their getters",
+	return newSpec("proto-getter", rule.Risk, "proto", "read protocol buffer fields through their getters",
 		"Outside generated files, flags each read of m.Field, where m is a pointer to a message type "+
 			"(one declaring ProtoReflect itself, not promoting it from an embedded message) that has a "+
 			"GetField method, when m may be nil. ghostiam/protogetter exists \"to aid developers in preventing "+

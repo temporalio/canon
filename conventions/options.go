@@ -1,6 +1,7 @@
 package conventions
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -37,7 +38,7 @@ func optionRules() []goRule {
 // constructorRequiredRule describes the rule that a struct that isn't simple data has a New constructor.
 func constructorRequiredRule() goRule {
 	return goRule{
-		info: info(conventionSource, "constructor-required", "a struct that isn't simple data has a New constructor"),
+		info: rule.Info{ID: "constructor-required", Source: conventionSource, Class: rule.Design, Family: "api", Summary: "a struct that isn't simple data has a New constructor"},
 		doc: "Flags an exported struct type with methods and an unexported field, and no more exported fields " +
 			"than unexported ones, when the package has no " +
 			"constructor for it, whatever its name: a function, or a method of another type (a factory), whose " +
@@ -61,8 +62,7 @@ func constructorRequiredRule() goRule {
 // requiredParamsPositionalRule describes the rule that required parameters are positional, never fields of an Options struct.
 func requiredParamsPositionalRule() goRule {
 	return goRule{
-		info: info(conventionSource, "required-params-positional",
-			"required parameters are positional, never fields of an Options struct"),
+		info: rule.Info{ID: "required-params-positional", Source: conventionSource, Class: rule.Design, Family: "options", Summary: "required parameters are positional, never fields of an Options struct"},
 		doc: "Flags `if opts.F == nil|\"\"|0` in a function taking a *Options parameter when the branch " +
 			"itself, at its top level, returns a non-nil error or panics: F is required, so it belongs in the " +
 			"signature. A branch that fills F in and fails only in a nested statement, such as a switch's " +
@@ -74,7 +74,7 @@ func requiredParamsPositionalRule() goRule {
 // optionsStructNameRule describes the rule that the Options struct is named {Component}Options.
 func optionsStructNameRule() goRule {
 	return goRule{
-		info: info(conventionSource, "options-struct-name", "the Options struct is named {Component}Options"),
+		info: rule.Info{ID: "options-struct-name", Source: conventionSource, Class: rule.Style, Family: "options", Summary: "the Options struct is named {Component}Options"},
 		doc: "Flags a struct type named Options or ending in Opts, and a struct <X>Options that a constructor " +
 			"(New or new, alone or followed by an upper-case letter) of the package takes when the package " +
 			"declares neither a type <X> nor a function New<X> or new<X>, and no constructor taking it is named " +
@@ -89,7 +89,7 @@ func optionsStructNameRule() goRule {
 // optionsFileRule describes the rule that the Options struct lives in {component}_options.go.
 func optionsFileRule() goRule {
 	return goRule{
-		info: info(conventionSource, "options-file", "the Options struct lives in {component}_options.go"),
+		info: rule.Info{ID: "options-file", Source: conventionSource, Class: rule.Style, Family: "options", Summary: "the Options struct lives in {component}_options.go"},
 		doc: "Flags a struct <X>Options, that a constructor (New or new, alone or followed by an upper-case " +
 			"letter) of the package takes or a function Default<X>Options returns, declared in a file other " +
 			"than <x>_options.go, ignoring case and underscores. A struct named just Options names no " +
@@ -104,7 +104,7 @@ func optionsFileRule() goRule {
 // optionsFieldDocRule describes the rule that every Options field has a doc comment.
 func optionsFieldDocRule() goRule {
 	return goRule{
-		info: info(conventionSource, "options-field-doc", "every Options field has a doc comment"),
+		info: rule.Info{ID: "options-field-doc", Source: conventionSource, Class: rule.Style, Family: "options", Summary: "every Options field has a doc comment"},
 		doc: "Flags every field, with neither a doc comment nor a line comment, of a struct ending in Options " +
 			"that a constructor of the package takes or a function Default<Name> returns, as for options-file. " +
 			"Structs embedding fx.In (dig.In) are dependency bundles, not options. In the target of functional " +
@@ -119,7 +119,7 @@ func optionsFieldDocRule() goRule {
 // optionsEnsureDefaultsRule describes the rule that every Options struct has a private ensureDefaults().
 func optionsEnsureDefaultsRule() goRule {
 	return goRule{
-		info: info(conventionSource, "options-ensure-defaults", "every Options struct has a private ensureDefaults()"),
+		info: rule.Info{ID: "options-ensure-defaults", Source: conventionSource, Class: rule.Design, Family: "options", Summary: "every Options struct has a private ensureDefaults()"},
 		doc: "Flags a struct ending in Options, that a constructor of the package takes or a function " +
 			"Default<Name> returns (as for options-file), whose pointer method set has no ensureDefaults " +
 			"method, when two functions of the package give one of its fields that can be nil (its own or " +
@@ -139,7 +139,7 @@ func optionsEnsureDefaultsRule() goRule {
 // ensureDefaultsFirstRule describes the rule that ensureDefaults() is called at the start of the constructor.
 func ensureDefaultsFirstRule() goRule {
 	return goRule{
-		info: info(conventionSource, "ensure-defaults-first", "ensureDefaults() is called at the start of the constructor"),
+		info: rule.Info{ID: "ensure-defaults-first", Source: conventionSource, Class: rule.Risk, Family: "options", Summary: "ensureDefaults() is called at the start of the constructor"},
 		doc: "In a New* function taking an Options parameter whose type the package declares (another " +
 			"package's Options, such as an SDK's, cannot have this package's private ensureDefaults) that has an " +
 			"ensureDefaults method (a missing one is options-ensure-defaults' finding), flags the parameter when " +
@@ -154,8 +154,7 @@ func ensureDefaultsFirstRule() goRule {
 // optionsPointerTristateRule describes the rule that a pointer field in Options is only for a genuine three-state value.
 func optionsPointerTristateRule() goRule {
 	return goRule{
-		info: info(conventionSource, "options-pointer-tristate",
-			"a pointer field in Options is only for a genuine three-state value"),
+		info:  rule.Info{ID: "options-pointer-tristate", Source: conventionSource, Class: rule.Style, Family: "options", Summary: "a pointer field in Options is only for a genuine three-state value"},
 		doc:   "Flags `if o.F == nil` inside ensureDefaults when F is a pointer to a basic type: a field always filled in is not three-state.",
 		check: checkPointerTristate,
 	}

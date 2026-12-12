@@ -2,6 +2,7 @@ package testconventions
 
 import (
 	"fmt"
+	"github.com/temporalio/lintx/internal/mirrors"
 	"time"
 
 	"golang.org/x/tools/go/analysis"
@@ -75,7 +76,7 @@ var Analyzers = newAnalyzers()
 
 // newAnalyzers returns a new copy of the package's analyzers.
 func newAnalyzers() []*analysis.Analyzer {
-	return syntax.WithFiles(buildAnalyzers())
+	return syntax.WithFiles(mirrors.HonourAll(buildAnalyzers(), ruleInfos()))
 }
 
 // buildAnalyzers builds the package's analyzers.
@@ -110,4 +111,13 @@ func (d *duration) UnmarshalText(data []byte) error {
 	}
 	*d = duration(parsed)
 	return nil
+}
+
+func ruleInfos() []rule.Info {
+	all := definitions()
+	infos := make([]rule.Info, 0, len(all))
+	for _, entry := range all {
+		infos = append(infos, entry.info)
+	}
+	return infos
 }

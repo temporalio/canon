@@ -1,6 +1,7 @@
 package conventions
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/build/constraint"
 	"go/token"
@@ -16,8 +17,7 @@ import (
 func invariantRules() []goRule {
 	return []goRule{
 		{
-			info: info(conventionSource, "recoverable-error-returned",
-				"a recoverable operational error is returned, never Fatal, DPanic or panic"),
+			info: rule.Info{ID: "recoverable-error-returned", Source: conventionSource, Class: rule.Bug, Family: "errors", Summary: "a recoverable operational error is returned, never Fatal, DPanic or panic"},
 			doc: "Flags a call whose name starts with Fatal, DPanic, Dpanic or Panic (any case), or the builtin panic, " +
 				"in a branch of an if statement that runs when a recoverable error happened: its condition tests for context.Canceled, " +
 				"context.DeadlineExceeded, a context's Err method, syscall.ENOSPC, os.ErrDeadlineExceeded or net.Error, or for a variable " +
@@ -29,8 +29,7 @@ func invariantRules() []goRule {
 			check: checkRecoverable,
 		},
 		{
-			info: info(conventionSource, "no-panic-with-logger",
-				"no panic() in production code where a logger is available"),
+			info: rule.Info{ID: "no-panic-with-logger", Source: conventionSource, Class: rule.Risk, Family: "errors", Summary: "no panic() in production code where a logger is available"},
 			doc: "Flags the builtin panic, outside test files, files built only with the test_dep tag (the " +
 				"convention's mark for test utilities, excluded from production builds) and test-support packages " +
 				"(those whose non-test files import testing, gomock or testify), in a function with a parameter, or a receiver field, " +

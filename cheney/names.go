@@ -1,6 +1,7 @@
 package cheney
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/constant"
 	"go/token"
@@ -65,19 +66,19 @@ const consistentNamesDetail = "Flags a function parameter whose type is a named 
 func namingRules() []entry {
 	return []entry{
 		{
-			info: info(idTypeInName, "don't name variables after their types"),
+			info: rule.Info{ID: idTypeInName, Source: source, Class: rule.Style, Family: "naming", Summary: "don't name variables after their types"},
 			detail: "Flags variables, parameters and fields whose name starts with map, slice, arr, list, ptr, chan, " +
 				"str, int or bool followed by an upper-case letter, or ends with Map, Slice, List, Array, Arr, Ptr, " +
 				"Pointer, Chan, Str, String, Int or Bool, when the variable's type is of that kind.",
 			check: checkTypeInName,
 		},
 		{
-			info:   info(idConsistentNames, "don't change a variable's name between functions for the same concept"),
+			info:   rule.Info{ID: idConsistentNames, Source: source, Class: rule.Style, Family: "naming", Summary: "don't change a variable's name between functions for the same concept"},
 			detail: consistentNamesDetail,
 			check:  checkConsistentNames,
 		},
 		{
-			info:   info(idDistinctParams, "APIs must be hard to misuse: no two adjacent parameters of the same type"),
+			info:   rule.Info{ID: idDistinctParams, Source: source, Class: rule.Design, Family: "api", Summary: "APIs must be hard to misuse: no two adjacent parameters of the same type"},
 			detail: distinctParamsDetail,
 			check:  checkDistinctParams,
 		},

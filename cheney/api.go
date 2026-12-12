@@ -81,27 +81,27 @@ const narrowParamsDetail = "Flags parameters of type *os.File, *bytes.Buffer, *b
 func apiRules() []entry {
 	return []entry{
 		{
-			info:   info(idEarlyReturn, "return early: guard clauses, not nested ifs").Mirroring(rule.Check(rule.Revive, "early-return")),
+			info:   rule.Info{ID: idEarlyReturn, Source: source, Class: rule.Style, Family: "idioms", Summary: "return early: guard clauses, not nested ifs"}.Mirroring(rule.Check(rule.Revive, "early-return")),
 			detail: earlyReturnDetail,
 			check:  checkEarlyReturn,
 		},
 		{
-			info:   info(idNoNilArgs, "don't take nil as a meaningful argument"),
+			info:   rule.Info{ID: idNoNilArgs, Source: source, Class: rule.Design, Family: "api", Summary: "don't take nil as a meaningful argument"},
 			detail: noNilArgsDetail,
 			check:  checkNilArgs,
 		},
 		{
-			info:   info(idVariadic, "prefer variadic ...T over []T parameters when callers usually pass a few items"),
+			info:   rule.Info{ID: idVariadic, Source: source, Class: rule.Style, Family: "api", Summary: "prefer variadic ...T over []T parameters when callers usually pass a few items"},
 			detail: variadicDetail,
 			check:  checkVariadic,
 		},
 		{
-			info:   info(idNarrowParams, "functions require only the behaviour they use: accept the narrowest interface"),
+			info:   rule.Info{ID: idNarrowParams, Source: source, Class: rule.Design, Family: "api", Summary: "functions require only the behaviour they use: accept the narrowest interface"},
 			detail: narrowParamsDetail,
 			check:  checkNarrowParams,
 		},
 		{
-			info:   info(idUsefulZeroValue, "make the zero value useful"),
+			info:   rule.Info{ID: idUsefulZeroValue, Source: source, Class: rule.Design, Family: "api", Summary: "make the zero value useful"},
 			detail: zeroValueDetail,
 			check:  checkZeroValue,
 		},

@@ -24,7 +24,7 @@ type failpointsOverInterfacesSettings struct {
 
 func failpointsOverInterfacesRule() entry {
 	info := rule.Info{
-		ID:      "failpoints-over-interfaces",
+		ID: "failpoints-over-interfaces", Class: rule.Design, Family: "testing",
 		Source:  conventionSource,
 		Summary: "inject faults with failpoints, not ad-hoc test-only interfaces",
 	}
@@ -82,7 +82,7 @@ type failpointKeySettings struct {
 
 func failpointKeyRule() entry {
 	info := rule.Info{
-		ID:      "failpoint-key-enum",
+		ID: "failpoint-key-enum", Class: rule.Style, Family: "testing",
 		Source:  conventionSource,
 		Summary: "failpoint keys are constants of the failpoint key enum",
 	}
@@ -143,7 +143,7 @@ type failpointHandleSettings struct {
 
 func failpointHandleRule() entry {
 	info := rule.Info{
-		ID:      "failpoint-handle-released",
+		ID: "failpoint-handle-released", Class: rule.Bug, Family: "testing",
 		Source:  conventionSource,
 		Summary: "every blocking failpoint's handle is waited on and disabled",
 	}
@@ -232,7 +232,7 @@ type failpointWaitContextSettings struct {
 
 func failpointWaitContextRule() entry {
 	info := rule.Info{
-		ID:      "failpoint-wait-context",
+		ID: "failpoint-wait-context", Class: rule.Risk, Family: "testing",
 		Source:  conventionSource,
 		Summary: "a failpoint's Wait gets t.Context()",
 	}

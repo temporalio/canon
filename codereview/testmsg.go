@@ -1,6 +1,7 @@
 package codereview
 
 import (
+	"github.com/temporalio/lintx/internal/rule"
 	"go/ast"
 	"go/constant"
 	"go/token"
@@ -274,7 +275,7 @@ func checkGotBeforeWant(pass *analysis.Pass) {
 func failureMessageRules() []entry {
 	return []entry{
 		{
-			info: info(idFailureMessage, sourceReview, "test failures say what was wrong"),
+			info: rule.Info{ID: idFailureMessage, Source: sourceReview, Class: rule.Style, Family: "testing", Summary: "test failures say what was wrong"},
 			how: "In _test.go files, flags testing Error, Errorf, Fatal and Fatalf calls with no arguments, or with a " +
 				"single constant message that has no format verb, since such a message cannot show the values involved. " +
 				"A constant message that already states the values, with \" = \" followed later by \"want\" as in " +
@@ -293,7 +294,7 @@ func failureMessageRules() []entry {
 			run: checkFailureMessages,
 		},
 		{
-			info: info(idGotBeforeWant, sourceReview, "in a failure message, got comes before want"),
+			info: rule.Info{ID: idGotBeforeWant, Source: sourceReview, Class: rule.Style, Family: "testing", Summary: "in a failure message, got comes before want"},
 			how: "In _test.go files, flags constant strings passed to testing Error, Errorf, Fatal and Fatalf in which " +
 				"\"want\" appears before \"got\". Parenthesized diff legends such as \"(-want +got)\", two words that are " +
 				"each a sign followed by got or want, describe a diff's direction and are ignored.",

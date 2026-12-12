@@ -2,6 +2,7 @@ package conventions_test
 
 import (
 	"fmt"
+	"github.com/temporalio/lintx/internal/ruletest"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -132,7 +133,7 @@ func diagnostics(t *testing.T, analyzer *analysis.Analyzer, pkgs []*packages.Pac
 		}
 		for _, diagnostic := range action.Diagnostics {
 			position := action.Package.Fset.Position(diagnostic.Pos)
-			found = append(found, location(position.Filename, position.Line)+": "+diagnostic.Message)
+			found = append(found, location(position.Filename, position.Line)+": "+ruletest.Message(diagnostic))
 		}
 	}
 	slices.Sort(found)

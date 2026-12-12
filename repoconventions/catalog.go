@@ -19,12 +19,12 @@ const (
 // catalog describes the package's rules.
 func catalog() []rule.Info {
 	return []rule.Info{
-		{ID: idIntegrationTag, Source: sourceGuide, Summary: "the integration build tag is used only on test files"},
-		{ID: idDockerTestsTagged, Source: sourceGuide, Summary: "a test that needs Docker carries the integration build tag"},
-		{ID: idSignatureLayout, Source: sourceGuide, Summary: "a split signature has every parameter on one line or one parameter per line"},
-		{ID: idTimeDomains, Source: sourceGuide, Summary: "no arithmetic or comparison between logical and physical timestamps"},
-		{ID: idShardAddTasks, Source: sourceGuide, Summary: "ShardContext.AddTasks needs an explicit logical-to-physical conversion"},
-		{ID: idSkippedOnce, Source: sourceGuide, Summary: "subtract AccumulatedSkippedDuration exactly once per value"},
-		{ID: idHistoricalOffset, Source: sourceGuide, Summary: "convert a historical timestamp with the offset recorded at that time"},
+		{ID: idIntegrationTag, Class: rule.Design, Family: "build", Source: sourceGuide, Summary: "the integration build tag is used only on test files"},
+		{ID: idDockerTestsTagged, Class: rule.Design, Family: "testing", Source: sourceGuide, Summary: "a test that needs Docker carries the integration build tag"},
+		{ID: idSignatureLayout, Class: rule.Style, Family: "idioms", Source: sourceGuide, Summary: "a split signature has every parameter on one line or one parameter per line"},
+		{ID: idTimeDomains, Class: rule.Bug, Family: "time", Source: sourceGuide, Summary: "no arithmetic or comparison between logical and physical timestamps"},
+		{ID: idShardAddTasks, Class: rule.Bug, Family: "time", Source: sourceGuide, Summary: "ShardContext.AddTasks needs an explicit logical-to-physical conversion"},
+		{ID: idSkippedOnce, Class: rule.Bug, Family: "time", Source: sourceGuide, Summary: "subtract AccumulatedSkippedDuration exactly once per value"},
+		{ID: idHistoricalOffset, Class: rule.Bug, Family: "time", Source: sourceGuide, Summary: "convert a historical timestamp with the offset recorded at that time"},
 	}
 }

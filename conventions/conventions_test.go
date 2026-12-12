@@ -136,7 +136,7 @@ func (s *conventionsSuite) TestAnalyzerDocs() {
 			Source:  "Temporal convention",
 			Summary: summary,
 		})
-		if !strings.Contains(strings.TrimPrefix(analyzer.Doc, summary+"\n\n"), "\n\nSource: ") {
+		if !strings.Contains(strings.TrimPrefix(analyzer.Doc, summary+"\n\n"), "\nSource: ") {
 			t.Errorf("analyzer %s has no detailed doc", analyzer.Name)
 		}
 	}
