@@ -5,6 +5,7 @@ version: 0.26.0
 sources:
   lintx: ./
 
+# Validate the inherited lintx/<topic> analyzer selections through strict.
 extends:
   - lintx/presets/strict
 

@@ -45,13 +45,45 @@ On an existing codebase, pair it with onelint's `new-only` setting.
 Run `onelint config` to see the resolved configuration and the names of the
 presets that set each value. Run `onelint check` to lint your repository.
 
+### Topics and classes
+
+Rules are grouped by topic. Each topic uses the configuration key `lintx/<topic>`.
+
+| Topic | Configuration key |
+| --- | --- |
+| APIs | `lintx/api` |
+| Builds | `lintx/build` |
+| Concurrency | `lintx/concurrency` |
+| Context | `lintx/context` |
+| Documentation | `lintx/docs` |
+| Errors | `lintx/errors` |
+| HTTP | `lintx/http` |
+| Go idioms | `lintx/idioms` |
+| Package layering | `lintx/layering` |
+| Logging | `lintx/logging` |
+| Naming | `lintx/naming` |
+| Options | `lintx/options` |
+| Program behavior | `lintx/program` |
+| Protocol Buffers | `lintx/proto` |
+| Security | `lintx/security` |
+| Testing | `lintx/testing` |
+| Time | `lintx/time` |
+
+Each rule has a class. Findings start with the class in brackets, such as
+`[risk]`.
+
+- `bug` means the flagged pattern is wrong or insecure whenever it runs.
+- `risk` means the flagged pattern works today but hurts under an extra condition.
+- `design` means breaking the rule changes how code can be tested, built, imported or reused.
+- `style` means the behavior stays the same and only readability or consistency changes.
+
 ### Enable analyzers
 
-Run `go doc github.com/temporalio/lintx/googlestyle` to list that package's
-rules and summaries. Substitute the package you want to inspect. Rules
+Run `go doc github.com/temporalio/lintx/errors` to list that topic's
+rules and summaries. Substitute the topic you want to inspect. Rules
 reflect their sources and can disagree. Enable the ones that fit your project.
 
-Use `alias/package` under `linters.golangci-lint.checks`. Set each analyzer
+Use `alias/topic` under `linters.golangci-lint.checks`. Set each analyzer
 you want to run to `true` under `analyzers`. This example uses the `lintx`
 source declared above.
 
@@ -59,16 +91,16 @@ source declared above.
 linters:
   golangci-lint:
     checks:
-      lintx/dircycles:
-        analyzers:
-          dircycles: true
-      lintx/googlestyle:
+      lintx/errors:
         analyzers:
           errorf_wrap_last: true
-      lintx/repoconventions:
+      lintx/idioms:
         analyzers:
           signature_layout: true
-      lintx/temporal-testx:
+      lintx/layering:
+        analyzers:
+          dircycles: true
+      lintx/testing:
         analyzers:
           specificerror: true
 ```
@@ -85,7 +117,7 @@ of scalars, use a quoted JSON string.
 linters:
   golangci-lint:
     checks:
-      lintx/kennedy:
+      lintx/layering:
         analyzers:
           layer_direction:
             settings:
@@ -138,16 +170,15 @@ lintx pin in `.onelint.yaml`, then run `onelint config` and `onelint check`.
 
 ### Package layout
 
-Put analyzer code in a top-level Go package. An analyzer package implements
-one focused check named after the package. A rule package groups checks from
-a source such as a style guide or book. Users enable each rule separately.
+Put analyzer code in the top-level Go package for its topic. Users enable
+each rule separately.
 Preset YAML lives in `presets/`. Each tool adapter has its own directory.
 
 ### Add an analyzer
 
-For a focused check, export `var Analyzer *analysis.Analyzer` or
-`var Analyzers []*analysis.Analyzer` with one entry. For a rule package,
-export `var Analyzers []*analysis.Analyzer` with one entry per rule.
+Each topic package exports `var Analyzers []*analysis.Analyzer` with one
+entry per rule. Set the rule's class, family and source in its metadata.
+Use the topic package name as the family.
 
 Add each rule's name and summary to the package comment in `doc.go` so
 `go doc` lists the rules. Use the analyzer's `Doc` field to explain what
