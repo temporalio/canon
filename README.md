@@ -94,7 +94,7 @@ extends:
 | [`lintx/strict`](presets/strict.yaml) | Inherits `standard` with the same checks and settings. |
 
 `standard` and `strict` fail to load with section-directory lookup.
-`standard` uses `onelint/tools/gofix` and `onelint/tools/gomodtidy`.
+`standard` uses `onelint/gofix` and `onelint/gomodtidy`.
 The section-relative keys are `onelint/gofix` and `onelint/gomodtidy`.
 
 The NilAway offer uses `nilaway/.` under `linters.golangci-lint.checks`.

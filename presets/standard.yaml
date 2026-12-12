@@ -32,5 +32,5 @@ linters:
   lintx/buf-lint: true
   lintx/hadolint: true
   lintx/shellcheck: true
-  onelint/tools/gofix: true
-  onelint/tools/gomodtidy: true
+  onelint/gofix: true
+  onelint/gomodtidy: true
