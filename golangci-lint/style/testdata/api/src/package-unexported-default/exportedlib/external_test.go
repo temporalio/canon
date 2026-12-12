@@ -3,7 +3,7 @@ package exportedlib_test
 import (
 	"testing"
 
-	"unexported-default/exportedlib"
+	"package-unexported-default/exportedlib"
 )
 
 func ExternalHelper() {} // want `nothing outside the package uses ExternalHelper; unexport it`

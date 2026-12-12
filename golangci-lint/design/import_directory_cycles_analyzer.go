@@ -19,8 +19,8 @@ import (
 func newDirCycles() *analysis.Analyzer {
 	cache := runcache.New(func() *dirCycleRun { return new(dirCycleRun) })
 	return &analysis.Analyzer{
-		Name: rule.AnalyzerName(dircyclesInfo.ID),
-		Doc:  syntax.AnalyzerDoc(dircyclesInfo, "Reports imports that contribute to cycles between sibling directory trees in the main module."),
+		Name: rule.AnalyzerName(directoryCyclesInfo.ID),
+		Doc:  syntax.AnalyzerDoc(directoryCyclesInfo, "Reports imports that contribute to cycles between sibling directory trees in the main module."),
 		Run: func(pass *analysis.Pass) (any, error) {
 			if len(pass.Files) == 0 || pass.Module == nil || pass.Module.Dir == "" || !pass.Module.Main {
 				return nil, nil

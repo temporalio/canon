@@ -23,10 +23,10 @@ func TestIdiomsHygieneRules(t *testing.T) {
 func (s *idiomsHygieneSuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "idioms"), style.NewAnalyzers,
-		ruletest.Case{Rule: "no-goto", Patterns: []string{"gotos"}},
-		ruletest.Case{Rule: "repeated-strings", Patterns: []string{"literals"}},
-		ruletest.Case{Rule: "repeated-strings", Settings: `{"minimum": 2}`, Patterns: []string{"repeatedtwo"}},
-		ruletest.Case{Rule: "repeated-strings", Settings: `{"minimumLength": 1}`, Patterns: []string{"repeatedshort"}},
+		ruletest.Case{Rule: "func-goto", Patterns: []string{"gotos"}},
+		ruletest.Case{Rule: "string-repeated-literals", Patterns: []string{"literals"}},
+		ruletest.Case{Rule: "string-repeated-literals", Settings: `{"minimum": 2}`, Patterns: []string{"repeatedtwo"}},
+		ruletest.Case{Rule: "string-repeated-literals", Settings: `{"minimumLength": 1}`, Patterns: []string{"repeatedshort"}},
 	)
 }
 
@@ -40,9 +40,9 @@ func (s *idiomsHygieneSuite) TestBadFlags() {
 	for _, flag := range []string{"minimum", "minimumLength"} {
 		s.Run(flag, func(s *idiomsHygieneSuite) {
 			t := s.T()
-			analyzer := ruletest.Analyzer(t, style.NewAnalyzers, `{"`+flag+`": "three"}`, "repeated-strings")
+			analyzer := ruletest.Analyzer(t, style.NewAnalyzers, `{"`+flag+`": "three"}`, "string-repeated-literals")
 			results := analysistest.Run(&hygieneIgnoreErrors{T: t}, filepath.Join(analysistest.TestData(), "idioms"), analyzer, "repeatedtwo")
-			if len(results) == 0 || results[0].Err == nil || !strings.Contains(results[0].Err.Error(), "flag repeated_strings."+flag+": ") {
+			if len(results) == 0 || results[0].Err == nil || !strings.Contains(results[0].Err.Error(), "flag string_repeated_literals."+flag+": ") {
 				t.Errorf("results %v, want an error naming the flag", results)
 			}
 		})

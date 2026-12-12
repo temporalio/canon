@@ -31,7 +31,7 @@ func (s *idiomsGooglestyleSuite) TestAnalyzers() {
 	var facts []analysis.Fact
 	var patterns []string
 	for _, id := range []string{
-		"mutable-globals",
+		"global-mutable",
 	} {
 		a := ruletest.Analyzer(t, risk.NewAnalyzers, "", id)
 		byName[a.Name] = a

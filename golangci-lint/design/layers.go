@@ -130,7 +130,7 @@ func newLayerDirection() *analysis.Analyzer {
 	return analyzer
 }
 
-// sameLayerSettings configures no-same-layer-imports.
+// sameLayerSettings configures import-same-layer.
 type sameLayerSettings struct {
 	// Layers are configured as for the other layer rules.
 	Layers []layer `json:"layers"`
@@ -177,7 +177,7 @@ func newSameLayer() *analysis.Analyzer {
 	return analyzer
 }
 
-// foundationSettings configures foundation-no-logging.
+// foundationSettings configures log-foundation.
 type foundationSettings struct {
 	// Layers are configured as for the other layer rules.
 	Layers []layer `json:"layers"`

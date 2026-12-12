@@ -15,6 +15,6 @@ func TestTestingCodereviewRules(t *testing.T) {
 	dir := filepath.Join(filepath.Join(analysistest.TestData(), "testing"), "codereview", "src")
 	ruletest.RunCodereviewCases(t, style.NewAnalyzers, dir,
 		ruletest.Case{Rule: "test-failure-message", Patterns: []string{"failuremessage"}},
-		ruletest.Case{Rule: "got-before-want", Patterns: []string{"gotbeforewant"}},
+		ruletest.Case{Rule: "test-got-before-want", Patterns: []string{"gotbeforewant"}},
 	)
 }

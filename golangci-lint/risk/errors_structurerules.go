@@ -14,7 +14,7 @@ import (
 
 const errorsInitName = "init"
 
-// noLibraryPanicDoc explains what no-library-panic flags.
+// noLibraryPanicDoc explains what panic-library flags.
 const noLibraryPanicDoc = "Flags a call of the panic builtin, in a function declaration in a file of library code: not a test file " +
 	"(a _test.go file, or a file that imports testing, testify or gomock, such as a package of tests' shared " +
 	"environment code, which runs only in tests), and not in package main, that reports a failure the code could " +

@@ -32,10 +32,10 @@ func (s *presetsSuite) TestDefinitions() {
 	}
 	classSelections := map[string]map[string][]string{
 		"standard-go.yaml": {
-			"lintx/style": {"channel_direction", "errorf_wrap_last", "format_quote_verb", "generic_package_name", "signature_layout"},
+			"lintx/style": {"channel_direction", "errorf_wrap_last", "format_quote_verb", "package_generic_name", "signature_layout"},
 		},
 		"standard.yaml": {
-			"lintx/bug": {"historical_offset", "skipped_duration_once", "time_domain_mixing"},
+			"lintx/bug": {"time_domain_mixing", "time_historical_offset", "time_skipped_duration_once"},
 		},
 		"strict.yaml": {},
 	}

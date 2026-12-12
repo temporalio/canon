@@ -32,7 +32,7 @@ func (e *edgeSettings) isEdge(pass *analysis.Pass) bool {
 	return rule.MatchAny(e.Edge, packagePath)
 }
 
-// coreAPIDoc says exactly what core-api-no-proto flags.
+// coreAPIDoc says exactly what proto-core-api flags.
 func coreAPIDoc() string {
 	return "Outside edge packages and test-support packages (those whose non-test files import testing, " +
 		"gomock or testify), flags exported functions, methods of exported types and methods of " +
@@ -66,7 +66,7 @@ func coreAPIDoc() string {
 func coreAPINoProtoRule() syntax.ConfiguredRule {
 	apiEdge := defaultEdge()
 	return syntax.ConfiguredRule{
-		Info:    rule.Info{ID: "core-api-no-proto", Source: protosyntax.ConventionSource, Class: rule.Design, Summary: "core interfaces and exported functions take and return POGOs, not protos"},
+		Info:    rule.Info{ID: "proto-core-api", Family: "proto", Source: protosyntax.ConventionSource, Class: rule.Design, Summary: "core interfaces and exported functions take and return POGOs, not protos"},
 		Details: coreAPIDoc(),
 		Options: apiEdge,
 		Check:   func(pass *analysis.Pass) { checkCoreAPI(pass, apiEdge) },
@@ -77,12 +77,12 @@ func coreAPINoProtoRule() syntax.ConfiguredRule {
 func protoImportEdgeRule() syntax.ConfiguredRule {
 	importEdge := defaultEdge()
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "proto-import-edge", Source: protosyntax.ConventionSource, Class: rule.Design, Summary: "proto packages are imported only by v1 packages, gRPC servers and clients, and convert.go"},
-		Details: "Outside edge packages and test-support packages (as for core-api-no-proto), flags an import, in " +
+		Info: rule.Info{ID: "proto-import-edge", Family: "proto", Source: protosyntax.ConventionSource, Class: rule.Design, Summary: "proto packages are imported only by v1 packages, gRPC servers and clients, and convert.go"},
+		Details: "Outside edge packages and test-support packages (as for proto-core-api), flags an import, in " +
 			"a non-test file other than convert.go, of a package that declares a proto message type (one " +
 			"declaring ProtoReflect itself, not a hand-written struct embedding a message), unless the file " +
-			"measures, encodes or decodes (as for core-api-no-proto) a value whose type holds a message " +
-			"of that package: such code works on the wire format. Settings: edge, as for core-api-no-proto.",
+			"measures, encodes or decodes (as for proto-core-api) a value whose type holds a message " +
+			"of that package: such code works on the wire format. Settings: edge, as for proto-core-api.",
 		Options: importEdge,
 		Check:   func(pass *analysis.Pass) { checkProtoImport(pass, importEdge) },
 	}

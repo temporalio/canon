@@ -11,8 +11,8 @@ import (
 	"github.com/temporalio/lintx/internal/rule"
 )
 
-var specificerrorInfo = rule.Info{
-	ID: "specificerror", Source: "general Go testing conventions", Summary: "report tests that only assert the presence of an error",
+var specificErrorInfo = rule.Info{
+	ID: "test-specific-error", Family: "test", Source: "general Go testing conventions", Summary: "report tests that only assert the presence of an error",
 	Class: rule.Risk,
 }
 

@@ -25,7 +25,7 @@ type failpointHandleSettings struct {
 
 func failpointHandleRule() syntax.Definition {
 	info := rule.Info{
-		ID: "failpoint-handle-released", Class: rule.Bug,
+		ID: "failpoint-handle-released", Family: "failpoint", Class: rule.Bug,
 		Source:  testsyntax.ConventionSource,
 		Summary: "every blocking failpoint's handle is waited on and disabled",
 	}

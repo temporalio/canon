@@ -87,7 +87,7 @@ func countReceivers(pass *analysis.Pass, files []*ast.File) map[string]*receiver
 	return counts
 }
 
-// semanticsDoc documents consistent-semantics.
+// semanticsDoc documents type-consistent-semantics.
 const semanticsDoc = "each type uses value semantics or pointer semantics, never both\n\n" +
 	"In non-generated files, flags a type declaration whose methods mix value and pointer " +
 	"receivers, and a function without a receiver that returns a type by value when all its " +

@@ -14,6 +14,6 @@ func TestConcurrencyCodereviewRules(t *testing.T) {
 	t.Parallel()
 	dir := filepath.Join(filepath.Join(analysistest.TestData(), "concurrency"), "codereview", "src")
 	ruletest.RunCodereviewCases(t, design.NewAnalyzers, dir,
-		ruletest.Case{Rule: "synchronous-functions", Patterns: []string{"synchronous"}},
+		ruletest.Case{Rule: "func-synchronous", Patterns: []string{"synchronous"}},
 	)
 }

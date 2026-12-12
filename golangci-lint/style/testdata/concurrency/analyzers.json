@@ -6,13 +6,13 @@
     ]
   },
   {
-    "rule": "no-named-mutex",
+    "rule": "lock-named-mutex",
     "packages": [
       "project/mutexnamed"
     ]
   },
   {
-    "rule": "unguarded-fields-outside-mu",
+    "rule": "lock-unguarded-fields",
     "packages": [
       "project/unguardedoutside"
     ]

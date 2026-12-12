@@ -22,6 +22,6 @@ func TestErrorsCheneyRules(t *testing.T) {
 func (s *errorsCheneySuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "errors"), bug.NewAnalyzers,
-		ruletest.Case{Rule: "no-error-text-inspection", Patterns: []string{"errortext"}},
+		ruletest.Case{Rule: "error-text-inspection", Patterns: []string{"errortext"}},
 	)
 }

@@ -22,6 +22,6 @@ func TestDocsHygieneRules(t *testing.T) {
 func (s *docsHygieneSuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "docs"), style.NewAnalyzers,
-		ruletest.Case{Rule: "marker-comments", Patterns: []string{"markers"}},
+		ruletest.Case{Rule: "comment-markers", Patterns: []string{"markers"}},
 	)
 }

@@ -22,6 +22,6 @@ func TestTestingHygieneRules(t *testing.T) {
 func (s *testingHygieneSuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "testing"), design.NewAnalyzers,
-		ruletest.Case{Rule: "black-box-tests", Patterns: []string{"whitebox", "testonly"}},
+		ruletest.Case{Rule: "test-black-box", Patterns: []string{"whitebox", "testonly"}},
 	)
 }

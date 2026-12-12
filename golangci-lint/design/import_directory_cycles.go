@@ -16,8 +16,8 @@ import (
 	"github.com/temporalio/lintx/internal/rule"
 )
 
-var dircyclesInfo = rule.Info{
-	ID: "dircycles", Source: "Go package layout", Summary: "check for cyclic imports between sibling directory trees",
+var directoryCyclesInfo = rule.Info{
+	ID: "import-directory-cycles", Family: "import", Source: "Go package layout", Summary: "check for cyclic imports between sibling directory trees",
 	Class: rule.Design,
 }
 

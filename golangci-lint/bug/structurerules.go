@@ -1,6 +1,6 @@
 package bug
 
-// mustDoc explains what must-functions flags.
+// mustDoc explains what func-must-prefix flags.
 const mustDoc = "Flags a function named Must or Must followed by an upper-case letter (or must...) whose body " +
 	"does nothing that stops the program or the test on failure: it calls none of panic, log's Fatal " +
 	"and Panic functions, os.Exit, t.Fatal, t.Fatalf, t.FailNow, t.Skip, testify's require or another " +

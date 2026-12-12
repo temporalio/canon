@@ -11,8 +11,8 @@ import (
 	"github.com/temporalio/lintx/internal/rule"
 )
 
-var parsedboundsInfo = rule.Info{
-	ID: "parsedbounds", Source: "general Go correctness and hygiene", Summary: "guard fixed indexes into parsed input with a length check",
+var parsedBoundsInfo = rule.Info{
+	ID: "slice-parsed-bounds", Family: "slice", Source: "general Go correctness and hygiene", Summary: "guard fixed indexes into parsed input with a length check",
 	Class: rule.Bug,
 }
 

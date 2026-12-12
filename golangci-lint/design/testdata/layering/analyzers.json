@@ -1,13 +1,13 @@
 [
   {
-    "rule": "types-minimal-imports",
+    "rule": "import-types-minimal",
     "packages": [
       "project/typesimports",
       "server/app/fc"
     ]
   },
   {
-    "rule": "no-component-cycles",
+    "rule": "import-component-cycles",
     "packages": [
       "project/svc/server",
       "project/plainpkg"

@@ -236,7 +236,7 @@ func (p *poolSettings) constructorPath() string {
 func goroutineLifecycleCtxRule() syntax.ConfiguredRule {
 	ctxPool := defaultPool()
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "goroutine-lifecycle-ctx", Source: syncsyntax.ConventionSource, Class: rule.Risk, Summary: "a goroutine owned by a lifecycle component receives its lifecycleCtx"},
+		Info: rule.Info{ID: "goroutine-lifecycle-ctx", Family: "goroutine", Source: syncsyntax.ConventionSource, Class: rule.Risk, Summary: "a goroutine owned by a lifecycle component receives its lifecycleCtx"},
 		Details: "In a method whose receiver has a lifecycleCtx field, flags a go statement or pool Submit call " +
 			"that mentions neither lifecycleCtx nor a variable the method derives from it, unless the function " +
 			"it starts is declared in the package and its body uses lifecycleCtx or calls lifecycleCancel (it " +
@@ -254,7 +254,7 @@ func goroutineLifecycleCtxRule() syntax.ConfiguredRule {
 func goroutineOwnerHasLifecycleRule() syntax.ConfiguredRule {
 	ownerPool := defaultPool()
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "goroutine-owner-has-lifecycle", Source: syncsyntax.ConventionSource, Class: rule.Risk, Summary: "a type that starts goroutines holds a lifecycleCtx"},
+		Info: rule.Info{ID: "goroutine-owner-has-lifecycle", Family: "goroutine", Source: syncsyntax.ConventionSource, Class: rule.Risk, Summary: "a type that starts goroutines holds a lifecycleCtx"},
 		Details: "Flags a go statement or pool Submit call in a method whose receiver has no lifecycleCtx field " +
 			"and is a component with a defined lifecycle, the convention's subject: its method set has a Start, " +
 			"Stop, Close or Shutdown method, or it holds a context.Context. Not flagged: a goroutine the " +
@@ -276,7 +276,7 @@ func goroutineOwnerHasLifecycleRule() syntax.ConfiguredRule {
 // noBareGoRule describes the rule that goroutines are not created without bound; use the bounded goroutine pool.
 func noBareGoRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "no-bare-go", Source: syncsyntax.ConventionSource, Class: rule.Risk, Summary: "no unbounded goroutine creation; use the bounded goroutine pool"},
+		Info: rule.Info{ID: "goroutine-bare", Family: "goroutine", Source: syncsyntax.ConventionSource, Class: rule.Risk, Summary: "no unbounded goroutine creation; use the bounded goroutine pool"},
 		Details: "Flags a go statement, outside test files and test-support packages (those whose non-test " +
 			"files import testing, gomock or testify), inside the body of a for or range loop of the same " +
 			"function: one goroutine per iteration is unbounded creation. Not flagged: a goroutine started " +
@@ -295,7 +295,7 @@ func noBareGoRule() syntax.ConfiguredRule {
 func goroPoolArgumentsRule() syntax.ConfiguredRule {
 	argsPool := defaultPool()
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "goroutine-pool-arguments", Source: syncsyntax.ConventionSource, Class: rule.Risk, Summary: "a goroutine pool's constructor gets a bounded concurrency, a constant name and a metrics handler"},
+		Info: rule.Info{ID: "goroutine-pool-arguments", Family: "goroutine", Source: syncsyntax.ConventionSource, Class: rule.Risk, Summary: "a goroutine pool's constructor gets a bounded concurrency, a constant name and a metrics handler"},
 		Details: "Flags a pool constructor call whose concurrency is a constant below 1, whose name is not a " +
 			"constant, or whose metrics handler is nil. Settings: the pool's package and constructor; with no " +
 			"package set, it checks nothing.",

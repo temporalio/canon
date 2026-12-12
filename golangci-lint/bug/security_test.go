@@ -22,15 +22,15 @@ func TestValsorda(t *testing.T) {
 func (s *valsordaSuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesIn(t, filepath.Join(analysistest.TestData(), "security"), bug.NewAnalyzers,
-		ruletest.Case{Rule: "constant-time-compare", Patterns: []string{"compare"}},
-		ruletest.Case{Rule: "no-homemade-crypto", Patterns: []string{"homemade"}},
-		ruletest.Case{Rule: "no-hand-seeded-rng", Patterns: []string{"seeded"}},
+		ruletest.Case{Rule: "crypto-constant-time", Patterns: []string{"compare"}},
+		ruletest.Case{Rule: "crypto-homemade", Patterns: []string{"homemade"}},
+		ruletest.Case{Rule: "crypto-manual-seed", Patterns: []string{"seeded"}},
 	)
 }
 
 func (s *valsordaSuite) TestHomemadeCryptoFlag() {
 	t := s.T()
-	analyzer := ruletest.Analyzer(t, bug.NewAnalyzers, "", "no-homemade-crypto")
+	analyzer := ruletest.Analyzer(t, bug.NewAnalyzers, "", "crypto-homemade")
 	if got := analyzer.Flags.Lookup("allowed").DefValue; got != "filippo.io/**" {
 		t.Errorf("allowed flag default = %q, want filippo.io/**", got)
 	}

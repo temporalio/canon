@@ -22,7 +22,7 @@ func TestRyerHttp(t *testing.T) {
 func (s *ryerHttpSuite) TestAnalyzers() {
 	t := s.T()
 	ruletest.RunCasesIn(t, filepath.Join(analysistest.TestData(), "http"), design.NewAnalyzers,
-		ruletest.Case{Rule: "new-server", Patterns: []string{"newserver/ok", "newserver/bad", "newserver/nohttp", "newserver/grpc", "newserver/foreign"}},
-		ruletest.Case{Rule: "valid-method", Patterns: []string{"valid/app"}},
+		ruletest.Case{Rule: "http-server-constructor", Patterns: []string{"newserver/ok", "newserver/bad", "newserver/nohttp", "newserver/grpc", "newserver/foreign"}},
+		ruletest.Case{Rule: "http-valid-method", Patterns: []string{"valid/app"}},
 	)
 }

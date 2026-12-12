@@ -1,10 +1,10 @@
 package style
 
-const routesFileID = "routes-file"
+const routesFileID = "http-routes-file"
 
-const middlewareShapeID = "middleware-shape"
+const middlewareShapeID = "http-middleware-shape"
 
-const jsonHelpersID = "json-helpers"
+const jsonHelpersID = "http-json-helpers"
 
 const defaultRoutes = "routes.go"
 

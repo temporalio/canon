@@ -14,7 +14,7 @@ import (
 // muEmbeddedMutexRule describes the rule that a struct's mutex is embedded, unnamed, in a field named mu of anonymous struct type.
 func muEmbeddedMutexRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info:    rule.Info{ID: "mutex-embedded-in-mu", Source: syncsyntax.ConventionSource, Class: rule.Style, Summary: "a struct's mutex is embedded, unnamed, in a field named mu of anonymous struct type"},
+		Info:    rule.Info{ID: "mutex-embedded-in-mu", Family: "mutex", Source: syncsyntax.ConventionSource, Class: rule.Style, Summary: "a struct's mutex is embedded, unnamed, in a field named mu of anonymous struct type"},
 		Details: "Flags an embedded sync.Mutex or sync.RWMutex in any struct that is not the anonymous struct type of a field named mu.",
 		Check:   checkEmbeddedMutex,
 	}
@@ -23,7 +23,7 @@ func muEmbeddedMutexRule() syntax.ConfiguredRule {
 // muNamedMutexRule describes the rule that no named mutex fields.
 func muNamedMutexRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info:    rule.Info{ID: "no-named-mutex", Source: syncsyntax.ConventionSource, Class: rule.Style, Summary: "no named mutex fields"},
+		Info:    rule.Info{ID: "lock-named-mutex", Family: "lock", Source: syncsyntax.ConventionSource, Class: rule.Style, Summary: "no named mutex fields"},
 		Details: "Flags every named struct field of type sync.Mutex, sync.RWMutex, or a pointer to either.",
 		Check:   checkNamedMutex,
 	}
@@ -32,7 +32,7 @@ func muNamedMutexRule() syntax.ConfiguredRule {
 // muUnguardedOutsideRule describes the rule that unguarded, immutable fields are outside mu.
 func muUnguardedOutsideRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "unguarded-fields-outside-mu", Source: syncsyntax.ConventionSource, Class: rule.Style, Summary: "unguarded, immutable fields are outside mu"},
+		Info: rule.Info{ID: "lock-unguarded-fields", Family: "lock", Source: syncsyntax.ConventionSource, Class: rule.Style, Summary: "unguarded, immutable fields are outside mu"},
 		Details: "Flags a field of basic type inside mu that the package never writes outside functions named " +
 			"New or new, alone or followed by an upper-case letter. Writes are assignments, increments and taking the field's address.",
 		Check: checkUnguardedOutside,
@@ -42,7 +42,7 @@ func muUnguardedOutsideRule() syntax.ConfiguredRule {
 // lockedSuffixEarnedRule describes the rule that a function with the Locked or RLocked suffix touches fields inside mu.
 func lockedSuffixEarnedRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "locked-suffix-earned", Source: syncsyntax.ConventionSource, Class: rule.Style, Summary: "a function with the Locked or RLocked suffix touches fields inside mu"},
+		Info: rule.Info{ID: "locked-suffix-earned", Family: "locked", Source: syncsyntax.ConventionSource, Class: rule.Style, Summary: "a function with the Locked or RLocked suffix touches fields inside mu"},
 		Details: "Flags a *Locked or *RLocked function that neither accesses an x.mu.<field>, nor accesses a field of " +
 			"a struct that holds a sync.Mutex or sync.RWMutex directly and has no mu field (its fields beside " +
 			"the mutex are the guarded ones), nor calls another *Locked or *RLocked function. Test, Benchmark " +

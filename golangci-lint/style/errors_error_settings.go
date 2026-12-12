@@ -1,8 +1,8 @@
 package style
 
-const idHandleOnce = "handle-errors-once"
+const idHandleOnce = "error-handle-once"
 
-const idWrapErrors = "wrap-errors"
+const idWrapErrors = "error-wrap"
 
 // wrapSettings configures the wrap errors rule, as wrapcheck's settings of
 // the same names do.

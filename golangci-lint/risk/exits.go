@@ -26,7 +26,7 @@ const exitName = "Exit"
 
 const fatalPrefix = "Fatal"
 
-// exitSettings configures only-main-exits.
+// exitSettings configures func-main-exits.
 type exitSettings struct {
 	// Logging lists import paths and path prefixes of logging packages,
 	// including module-relative paths for the module's own packages.
@@ -83,7 +83,7 @@ func newOnlyMainExits() *analysis.Analyzer {
 		Name: rule.AnalyzerName(onlyMainExitsID),
 		Doc: syntax.Cite("only func main shuts the program down\n\n"+
 			"Flags calls of os.Exit, syscall.Exit, and package-level functions whose name starts with "+
-			"Fatal in packages listed in the \"logging\" setting (as for foundation-no-logging). "+
+			"Fatal in packages listed in the \"logging\" setting (as for log-foundation). "+
 			"The default list includes the standard log package, so log.Fatal, log.Fatalf, and log.Fatalln are flagged. "+
 			"Fatal methods are exempt, including those on *log.Logger. "+
 			"Calls inside func main of package main, func init, and, in test files, TestMain and testable "+

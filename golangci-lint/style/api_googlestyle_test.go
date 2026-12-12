@@ -32,7 +32,7 @@ func (s *apiGooglestyleSuite) TestAnalyzers() {
 	var patterns []string
 	for _, id := range []string{
 		"constructor-name",
-		"unexported-default",
+		"package-unexported-default",
 	} {
 		a := ruletest.Analyzer(t, style.NewAnalyzers, "", id)
 		byName[a.Name] = a

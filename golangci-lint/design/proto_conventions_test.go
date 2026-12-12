@@ -21,7 +21,7 @@ func TestProtoConventionsRules(t *testing.T) {
 
 func (s *protoConventionsSuite) TestAnalyzers() {
 	ruletest.RunConventionsCases(s.T(), filepath.Join(analysistest.TestData(), "proto"), design.NewAnalyzers,
-		"core-api-no-proto",
+		"proto-core-api",
 		"proto-conversion-error",
 		"proto-import-edge",
 	)

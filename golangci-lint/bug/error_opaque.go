@@ -14,8 +14,8 @@ import (
 	"github.com/temporalio/lintx/internal/rule"
 )
 
-var opaqueerrorsInfo = rule.Info{
-	ID: "opaqueerrors", Source: "general Go correctness and hygiene", Summary: "report replacement errors that may hide context cancellation",
+var opaqueErrorInfo = rule.Info{
+	ID: "error-opaque", Family: "error", Source: "general Go correctness and hygiene", Summary: "report replacement errors that may hide context cancellation",
 	Class: rule.Bug,
 }
 

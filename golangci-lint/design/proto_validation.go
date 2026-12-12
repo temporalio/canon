@@ -11,7 +11,7 @@ import (
 // protoConversionErrorRule describes the rule that converting from proto to POGO returns an error.
 func protoConversionErrorRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "proto-conversion-error", Source: protosyntax.ConventionSource, Class: rule.Design, Summary: "converting from proto to POGO returns an error"},
+		Info: rule.Info{ID: "proto-conversion-error", Family: "proto", Source: protosyntax.ConventionSource, Class: rule.Design, Summary: "converting from proto to POGO returns an error"},
 		Details: "Flags a function or method converting a proto message, whose first result is a non-proto " +
 			"struct of this package and whose last result is not error. The message converted is the first " +
 			"parameter after a context.Context, or the receiver of a method without parameters, and the " +

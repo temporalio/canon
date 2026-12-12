@@ -16,7 +16,7 @@ type assertionLibrarySettings struct {
 
 func assertionLibraryRule() syntax.Definition {
 	info := rule.Info{
-		ID: "testify-assertions-only", Class: rule.Style,
+		ID: "testify-assertions-only", Family: "testify", Class: rule.Style,
 		Source:  testsyntax.ConventionSource,
 		Summary: "assertions use testify/require and testify/assert only",
 	}

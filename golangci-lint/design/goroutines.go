@@ -16,7 +16,7 @@ const lifecycleCtx = "lifecycleCtx"
 // lifecycleConstructorCtxRule describes the rule that a lifecycle component's constructor takes lifecycleCtx context.Context first.
 func lifecycleConstructorCtxRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info:    rule.Info{ID: "lifecycle-constructor-ctx", Source: contextsyntax.ConventionSource, Class: rule.Design, Summary: "a lifecycle component's constructor takes lifecycleCtx context.Context first"},
+		Info:    rule.Info{ID: "constructor-lifecycle-ctx", Family: "constructor", Source: contextsyntax.ConventionSource, Class: rule.Design, Summary: "a lifecycle component's constructor takes lifecycleCtx context.Context first"},
 		Details: "Flags a New* function returning a struct with a lifecycleCtx field whose first parameter is not lifecycleCtx context.Context.",
 		Check:   checkLifecycleConstructor,
 	}

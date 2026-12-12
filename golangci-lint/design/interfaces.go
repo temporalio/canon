@@ -358,7 +358,7 @@ func declaredIn(pkg *types.Package, t types.Type) bool {
 	return ok && named.Obj().Pkg() == pkg && !types.IsInterface(named)
 }
 
-// returnConcreteHow explains what return-concrete-type flags.
+// returnConcreteHow explains what func-concrete-result flags.
 const returnConcreteHow = "Flags an exported function whose interface result (other than error or an empty interface) is, in every " +
 	"return statement, the same concrete type declared in the package. Not flagged: a type that exists only " +
 	"to implement the interface, an unexported type none of whose exported methods, other than those promoted from an " +

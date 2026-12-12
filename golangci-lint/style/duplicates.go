@@ -35,7 +35,7 @@ Example functions are not helpers, and helpers with fewer than
 
 func duplicatedHelpersRule() syntax.Definition {
 	info := rule.Info{
-		ID: "duplicated-test-helpers", Class: rule.Style,
+		ID: "test-duplicate-helpers", Family: "test", Class: rule.Style,
 		Source:  testsyntax.ConventionSource,
 		Summary: "test helpers duplicated across a package's test files become a method on the relevant type",
 	}

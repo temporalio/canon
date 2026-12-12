@@ -10,7 +10,7 @@ import (
 	"github.com/temporalio/lintx/internal/syntax"
 )
 
-// unexportedDefaultDoc explains what unexported-default flags.
+// unexportedDefaultDoc explains what package-unexported-default flags.
 const unexportedDefaultDoc = "Flags exported package-level names (other than methods) in non-test files of package main, which no " +
 	"package can import, and exported functions that are not Test, Benchmark, Fuzz or Example functions in " +
 	"_test.go files of package main or of an external test package (package x_test). An in-package test file of " +

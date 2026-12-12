@@ -24,7 +24,7 @@ func TestApiConventionsRules(t *testing.T) {
 
 func (s *apiConventionsSuite) TestAnalyzers() {
 	ruletest.RunConventionsCases(s.T(), filepath.Join(analysistest.TestData(), "api"), risk.NewAnalyzers,
-		"field-accessors-only",
+		"struct-field-accessors",
 	)
 }
 
@@ -35,8 +35,8 @@ func (s *apiConventionsSuite) TestSettingsErrors() {
 		raw  string
 		want string
 	}{
-		{rule: "field-accessors-only", raw: `{"types": [{"bogus": 1}]}`, want: "flag field_accessors_only.types: "},
-		{rule: "field-accessors-only", raw: `{"types": "not a list"}`, want: "flag field_accessors_only.types: "},
+		{rule: "struct-field-accessors", raw: `{"types": [{"bogus": 1}]}`, want: "flag struct_field_accessors.types: "},
+		{rule: "struct-field-accessors", raw: `{"types": "not a list"}`, want: "flag struct_field_accessors.types: "},
 	}
 	loaded := ruletest.LoadConventionsTestdata(t, filepath.Join(analysistest.TestData(), "api"), "project/plainpkg")
 	for _, test := range tests {
@@ -64,7 +64,7 @@ func (s *apiConventionsSuite) TestInertByDefault() {
 		rule     string
 		packages []string
 	}{
-		{rule: "field-accessors-only", packages: []string{"project/booking"}},
+		{rule: "struct-field-accessors", packages: []string{"project/booking"}},
 	}
 	var patterns []string
 	for _, test := range tests {

@@ -6,7 +6,7 @@
     ]
   },
   {
-    "rule": "core-api-no-proto",
+    "rule": "proto-core-api",
     "packages": [
       "project/coreapi",
       "project/coreapi/activities",
@@ -17,13 +17,13 @@
     ]
   },
   {
-    "rule": "core-api-no-proto",
+    "rule": "proto-core-api",
     "packages": [
       "project/networkedge/handler",
       "project/networkedge/apicore"
     ],
     "settings": {
-      "core-api-no-proto": {
+      "proto-core-api": {
         "edge": [
           "**/v[0-9]*",
           "**/v[0-9]*/**",

@@ -6,7 +6,7 @@
     ]
   },
   {
-    "rule": "validated-constructor-error",
+    "rule": "constructor-validation-error",
     "packages": [
       "project/validatedctor"
     ]
@@ -18,7 +18,7 @@
     ]
   },
   {
-    "rule": "validate-method",
+    "rule": "constructor-validate-method",
     "packages": [
       "project/validateexposed"
     ]
@@ -30,23 +30,23 @@
     ]
   },
   {
-    "rule": "critical-private-fields",
+    "rule": "struct-critical-fields",
     "packages": [
       "project/critical"
     ],
     "settings": {
-      "critical-private-fields": {
+      "struct-critical-fields": {
         "marker": "lint:critical"
       }
     }
   },
   {
-    "rule": "critical-private-fields",
+    "rule": "struct-critical-fields",
     "packages": [
       "project/criticalsettings"
     ],
     "settings": {
-      "critical-private-fields": {
+      "struct-critical-fields": {
         "types": [
           "Named"
         ]

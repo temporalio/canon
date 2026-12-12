@@ -1,5 +1,5 @@
 package design
 
-const idReturnConcrete = "return-concrete-type"
+const idReturnConcrete = "func-concrete-result"
 
 const idInterfaceForMock = "interface-for-mock"

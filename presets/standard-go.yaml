@@ -67,7 +67,7 @@ linters:
           channel_direction: true
           errorf_wrap_last: true
           format_quote_verb: true
-          generic_package_name: true
+          package_generic_name: true
           signature_layout: true
       nilerr: true
       revive:

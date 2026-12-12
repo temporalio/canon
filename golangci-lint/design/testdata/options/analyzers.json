@@ -1,6 +1,6 @@
 [
   {
-    "rule": "required-params-positional",
+    "rule": "option-required-params",
     "packages": [
       "project/requiredpositional"
     ]

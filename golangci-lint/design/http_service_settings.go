@@ -1,5 +1,5 @@
 package design
 
-const newServerID = "new-server"
+const newServerID = "http-server-constructor"
 
-const validMethodID = "valid-method"
+const validMethodID = "http-valid-method"

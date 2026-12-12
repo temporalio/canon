@@ -24,9 +24,9 @@ func (s *apiConventionsSuite) TestAnalyzers() {
 		"constructor-calls-validate",
 		"constructor-rejects-malformed",
 		"constructor-required",
-		"critical-private-fields",
-		"validate-method",
-		"validated-constructor-error",
+		"struct-critical-fields",
+		"constructor-validate-method",
+		"constructor-validation-error",
 	)
 }
 
@@ -38,7 +38,7 @@ func (s *apiConventionsSuite) TestInertByDefault() {
 		rule     string
 		packages []string
 	}{
-		{rule: "critical-private-fields", packages: []string{"project/critical"}},
+		{rule: "struct-critical-fields", packages: []string{"project/critical"}},
 	}
 	var patterns []string
 	for _, test := range tests {

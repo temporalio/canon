@@ -1,6 +1,6 @@
 package style
 
-const lineOfSightID = "line-of-sight"
+const lineOfSightID = "func-line-of-sight"
 
 const sightSource = `Mat Ryer, "Code: Align the happy path to the left edge"`
 

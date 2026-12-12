@@ -1,3 +1,3 @@
 package style
 
-const idNoSelfWait = "no-self-wait"
+const idNoSelfWait = "goroutine-self-wait"

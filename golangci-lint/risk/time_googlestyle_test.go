@@ -31,7 +31,7 @@ func (s *timeGooglestyleSuite) TestAnalyzers() {
 	var facts []analysis.Fact
 	var patterns []string
 	for _, id := range []string{
-		"duration-type",
+		"time-duration-type",
 	} {
 		a := ruletest.Analyzer(t, risk.NewAnalyzers, "", id)
 		byName[a.Name] = a
@@ -59,8 +59,8 @@ func (s *timeGooglestyleSuite) TestAnalyzers() {
 
 func (s *timeGooglestyleSuite) TestTupleCalls() {
 	for _, tc := range []struct{ name, rule, pattern string }{
-		{"assert method", "duration-type", "tuple-duration/method"},
-		{"require function", "duration-type", "tuple-duration/function"},
+		{"assert method", "time-duration-type", "tuple-duration/method"},
+		{"require function", "time-duration-type", "tuple-duration/function"},
 	} {
 		s.Run(tc.name, func(s *timeGooglestyleSuite) {
 			t := s.T()

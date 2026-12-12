@@ -37,8 +37,8 @@ func (s *johnsonSuite) TestAnalyzers() {
 		root     string
 		patterns []string
 	}{
-		{ruleID: "root-stdlib-only", root: "example.com/app", patterns: []string{"example.com/app/..."}},
-		{ruleID: "no-dependency-types-in-domain", root: "example.com/domain", patterns: []string{"example.com/domain/..."}},
+		{ruleID: "import-root-stdlib", root: "example.com/app", patterns: []string{"example.com/app/..."}},
+		{ruleID: "package-domain-types", root: "example.com/domain", patterns: []string{"example.com/domain/..."}},
 	}
 	for _, test := range tests {
 		s.Run(test.ruleID, func(s *johnsonSuite) {
@@ -77,12 +77,12 @@ func (s *johnsonSuite) TestBadFlag() {
 	}
 }
 
-var johnsonRules = []string{"root-stdlib-only", "no-dependency-types-in-domain"}
+var johnsonRules = []string{"import-root-stdlib", "package-domain-types"}
 
 // TestModuleRoot checks that, without the root flag, the package at the
 // module path is the root domain package, and only it is checked.
 func (s *johnsonSuite) TestModuleRoot() {
-	for ruleID, module := range map[string]string{"root-stdlib-only": "stdlibmod", "no-dependency-types-in-domain": "typesmod"} {
+	for ruleID, module := range map[string]string{"import-root-stdlib": "stdlibmod", "package-domain-types": "typesmod"} {
 		s.Run(ruleID, func(s *johnsonSuite) {
 			t := s.T()
 			analysistest.Run(t, filepath.Join(filepath.Join(analysistest.TestData(), "layering"), module), ruletest.Analyzer(t, design.NewAnalyzers, "", ruleID), "./...")

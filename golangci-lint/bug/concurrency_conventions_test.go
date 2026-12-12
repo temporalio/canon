@@ -21,12 +21,12 @@ func TestConcurrencyConventionsRules(t *testing.T) {
 
 func (s *concurrencyConventionsSuite) TestAnalyzers() {
 	ruletest.RunConventionsCases(s.T(), filepath.Join(analysistest.TestData(), "concurrency"), bug.NewAnalyzers,
-		"guarded-fields-in-mu",
+		"lock-guarded-fields",
 		"lock-unlock-paired",
 		"locked-caller-holds-lock",
 		"locked-no-relock",
-		"mu-read-needs-lock",
-		"mu-write-needs-lock",
+		"lock-mu-read",
+		"lock-mu-write",
 		"rlocked-caller-holds-lock",
 	)
 }

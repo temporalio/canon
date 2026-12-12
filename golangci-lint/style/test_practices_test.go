@@ -47,7 +47,7 @@ func testConventionFailpointCases() []ruletest.TaggedCase {
 // testConventionStructureCases covers the rules about helpers and waits.
 func testConventionStructureCases() []ruletest.TaggedCase {
 	return []ruletest.TaggedCase{
-		{ID: "duplicated-test-helpers", Packages: []string{"project/duplicates"}},
+		{ID: "test-duplicate-helpers", Packages: []string{"project/duplicates"}},
 	}
 }
 
@@ -102,7 +102,7 @@ func (s *testConventionsTestingSuite) TestBadSettingsAreRejected() {
 		raw  string
 		flag string
 	}{
-		{id: "duplicated-test-helpers", raw: `{"minStatements": "two"}`, flag: "duplicated_test_helpers.minStatements"},
+		{id: "test-duplicate-helpers", raw: `{"minStatements": "two"}`, flag: "test_duplicate_helpers.minStatements"},
 	}
 	for _, test := range tests {
 		s.Run(test.id+" "+test.raw, func(s *testConventionsTestingSuite) {

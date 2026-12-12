@@ -1,9 +1,9 @@
 package design
 
-const layerDirectionID = "layer-direction"
+const layerDirectionID = "import-layer-direction"
 
-const sameLayerID = "no-same-layer-imports"
+const sameLayerID = "import-same-layer"
 
-const foundationLoggingID = "foundation-no-logging"
+const foundationLoggingID = "log-foundation"
 
 const layeringKennedySource = "Bill Kennedy, Ardan Labs (Ultimate Go, Service)"

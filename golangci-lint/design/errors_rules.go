@@ -1,3 +1,3 @@
 package design
 
-const idInBandError = "in-band-error"
+const idInBandError = "error-in-band"

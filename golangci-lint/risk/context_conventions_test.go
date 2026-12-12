@@ -21,6 +21,6 @@ func TestContextConventionsRules(t *testing.T) {
 
 func (s *contextConventionsSuite) TestAnalyzers() {
 	ruletest.RunConventionsCases(s.T(), filepath.Join(analysistest.TestData(), "context"), risk.NewAnalyzers,
-		"pebble-iter-context",
+		"context-pebble-iter",
 	)
 }

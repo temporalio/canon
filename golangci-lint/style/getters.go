@@ -18,7 +18,7 @@ const getPrefix = "Get"
 // protoReflect is the method every protocol buffer message has.
 const protoReflect = "ProtoReflect"
 
-// getterDoc explains what no-get-prefix flags.
+// getterDoc explains what name-no-get-prefix flags.
 const getterDoc = "Flags, in non-generated files, a method named Get followed by an upper-case letter that takes no " +
 	"parameters and returns at least one result: a method declared in an interface type, where the name is chosen, " +
 	"and a method declared on a concrete type. It skips a concrete method that implements a method of the same name " +

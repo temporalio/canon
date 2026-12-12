@@ -21,6 +21,6 @@ func TestOptionsConventionsRules(t *testing.T) {
 
 func (s *optionsConventionsSuite) TestAnalyzers() {
 	ruletest.RunConventionsCases(s.T(), filepath.Join(analysistest.TestData(), "options"), risk.NewAnalyzers,
-		"ensure-defaults-first",
+		"option-defaults-first",
 	)
 }

@@ -16,7 +16,7 @@ import (
 // requiredParamsPositionalRule describes the rule that required parameters are positional, never fields of an Options struct.
 func requiredParamsPositionalRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "required-params-positional", Source: optionsyntax.ConventionSource, Class: rule.Design, Summary: "required parameters are positional, never fields of an Options struct"},
+		Info: rule.Info{ID: "option-required-params", Family: "option", Source: optionsyntax.ConventionSource, Class: rule.Design, Summary: "required parameters are positional, never fields of an Options struct"},
 		Details: "Flags `if opts.F == nil|\"\"|0` in a function taking a *Options parameter when the branch " +
 			"itself, at its top level, returns a non-nil error or panics: F is required, so it belongs in the " +
 			"signature. A branch that fills F in and fails only in a nested statement, such as a switch's " +
@@ -28,7 +28,7 @@ func requiredParamsPositionalRule() syntax.ConfiguredRule {
 // optionsEnsureDefaultsRule describes the rule that every Options struct has a private ensureDefaults().
 func optionsEnsureDefaultsRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "options-ensure-defaults", Source: optionsyntax.ConventionSource, Class: rule.Design, Summary: "every Options struct has a private ensureDefaults()"},
+		Info: rule.Info{ID: "options-ensure-defaults", Family: "options", Source: optionsyntax.ConventionSource, Class: rule.Design, Summary: "every Options struct has a private ensureDefaults()"},
 		Details: "Flags a struct ending in Options, that a constructor of the package takes or a function " +
 			"Default<Name> returns (as for options-file), whose pointer method set has no ensureDefaults " +
 			"method, when two functions of the package give one of its fields that can be nil (its own or " +

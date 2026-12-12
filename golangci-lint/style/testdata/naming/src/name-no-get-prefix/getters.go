@@ -1,8 +1,8 @@
 package getters
 
 import (
-	"no-get-prefix/lib"
-	"no-get-prefix/mid"
+	"name-no-get-prefix/lib"
+	"name-no-get-prefix/mid"
 )
 
 type T struct{}

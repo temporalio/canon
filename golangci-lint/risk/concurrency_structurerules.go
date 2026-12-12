@@ -12,7 +12,7 @@ import (
 
 const concurrencyInitName = "init"
 
-// noConstructorGoroutineDoc explains what no-constructor-goroutine flags.
+// noConstructorGoroutineDoc explains what goroutine-constructor flags.
 const noConstructorGoroutineDoc = "Flags go statements directly in the body of init or of a constructor: a function or method whose name " +
 	"starts with New or new and that returns a result. A New function that returns nothing constructs nothing and " +
 	"is not flagged. Function literals in the body are not followed, since they may run later. Nor is a goroutine " +

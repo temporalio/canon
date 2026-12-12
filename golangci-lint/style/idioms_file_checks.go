@@ -4,6 +4,6 @@ package style
 const idiomsHygieneSource = "general Go hygiene"
 
 // The IDs of the package's rules.
-const gotoID = "no-goto"
+const gotoID = "func-goto"
 
-const repeatedStringsID = "repeated-strings"
+const repeatedStringsID = "string-repeated-literals"

@@ -14,6 +14,6 @@ func TestErrorsCodereviewRules(t *testing.T) {
 	t.Parallel()
 	dir := filepath.Join(filepath.Join(analysistest.TestData(), "errors"), "codereview", "src")
 	ruletest.RunCodereviewCases(t, design.NewAnalyzers, dir,
-		ruletest.Case{Rule: "in-band-error", Patterns: []string{"inband"}},
+		ruletest.Case{Rule: "error-in-band", Patterns: []string{"inband"}},
 	)
 }

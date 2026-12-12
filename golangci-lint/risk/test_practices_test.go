@@ -17,9 +17,9 @@ import (
 // and loggers.
 func testConventionAssertionCases() []ruletest.TaggedCase {
 	return []ruletest.TaggedCase{
-		{ID: "require-in-setup", Packages: []string{"project/requiresetup"}},
+		{ID: "test-require-setup", Packages: []string{"project/requiresetup"}},
 		{
-			Name: "with a configured clock", ID: "advance-mock-clock", Packages: []string{"project/mockclock"},
+			Name: "with a configured clock", ID: "test-mock-clock-advance", Packages: []string{"project/mockclock"},
 			Settings: (`{"mockClocks": ["github.com/coder/quartz.Mock", "example.com/testkit.Clock"]}`),
 		},
 	}
@@ -95,7 +95,7 @@ func (s *testConventionsTestingSuite) TestBadSettingsAreRejected() {
 		raw  string
 		flag string
 	}{
-		{id: "require-in-setup", raw: `{"setup": "("}`, flag: "require_in_setup.setup"},
+		{id: "test-require-setup", raw: `{"setup": "("}`, flag: "test_require_setup.setup"},
 		{id: "test-max-wait", raw: `{"max": "soon"}`, flag: "test_max_wait.max"},
 	}
 	for _, test := range tests {

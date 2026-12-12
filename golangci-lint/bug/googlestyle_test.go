@@ -33,7 +33,7 @@ func (s *errorsGooglestyleSuite) TestAnalyzers() {
 	for _, id := range []string{
 		"error-compare-is",
 		"error-typed-nil",
-		"must-functions",
+		"func-must-prefix",
 	} {
 		a := ruletest.Analyzer(t, bug.NewAnalyzers, "", id)
 		byName[a.Name] = a

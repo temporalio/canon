@@ -21,7 +21,7 @@ const unexportedNew = "new"
 // optionsStructNameRule describes the rule that the Options struct is named {Component}Options.
 func optionsStructNameRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "options-struct-name", Source: optionsyntax.ConventionSource, Class: rule.Style, Summary: "the Options struct is named {Component}Options"},
+		Info: rule.Info{ID: "options-struct-name", Family: "options", Source: optionsyntax.ConventionSource, Class: rule.Style, Summary: "the Options struct is named {Component}Options"},
 		Details: "Flags a struct type named Options or ending in Opts, and a struct <X>Options that a constructor " +
 			"(New or new, alone or followed by an upper-case letter) of the package takes when the package " +
 			"declares neither a type <X> nor a function New<X> or new<X>, and no constructor taking it is named " +
@@ -36,7 +36,7 @@ func optionsStructNameRule() syntax.ConfiguredRule {
 // optionsFileRule describes the rule that the Options struct lives in {component}_options.go.
 func optionsFileRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "options-file", Source: optionsyntax.ConventionSource, Class: rule.Style, Summary: "the Options struct lives in {component}_options.go"},
+		Info: rule.Info{ID: "options-file", Family: "options", Source: optionsyntax.ConventionSource, Class: rule.Style, Summary: "the Options struct lives in {component}_options.go"},
 		Details: "Flags a struct <X>Options, that a constructor (New or new, alone or followed by an upper-case " +
 			"letter) of the package takes or a function Default<X>Options returns, declared in a file other " +
 			"than <x>_options.go, ignoring case and underscores. A struct named just Options names no " +
@@ -51,7 +51,7 @@ func optionsFileRule() syntax.ConfiguredRule {
 // optionsFieldDocRule describes the rule that every Options field has a doc comment.
 func optionsFieldDocRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "options-field-doc", Source: optionsyntax.ConventionSource, Class: rule.Style, Summary: "every Options field has a doc comment"},
+		Info: rule.Info{ID: "options-field-doc", Family: "options", Source: optionsyntax.ConventionSource, Class: rule.Style, Summary: "every Options field has a doc comment"},
 		Details: "Flags every field, with neither a doc comment nor a line comment, of a struct ending in Options " +
 			"that a constructor of the package takes or a function Default<Name> returns, as for options-file. " +
 			"Structs embedding fx.In (dig.In) are dependency bundles, not options. In the target of functional " +
@@ -66,7 +66,7 @@ func optionsFieldDocRule() syntax.ConfiguredRule {
 // optionsPointerTristateRule describes the rule that a pointer field in Options is only for a genuine three-state value.
 func optionsPointerTristateRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info:    rule.Info{ID: "options-pointer-tristate", Source: optionsyntax.ConventionSource, Class: rule.Style, Summary: "a pointer field in Options is only for a genuine three-state value"},
+		Info:    rule.Info{ID: "options-pointer-tristate", Family: "options", Source: optionsyntax.ConventionSource, Class: rule.Style, Summary: "a pointer field in Options is only for a genuine three-state value"},
 		Details: "Flags `if o.F == nil` inside ensureDefaults when F is a pointer to a basic type: a field always filled in is not three-state.",
 		Check:   checkPointerTristate,
 	}

@@ -51,7 +51,7 @@ func (s *accessorSettings) entry(named *types.Named) *accessorType {
 func fieldAccessorsRule() syntax.ConfiguredRule {
 	accessors := &accessorSettings{}
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "field-accessors-only", Source: apisyntax.ConventionSource, Class: rule.Risk, Summary: "fields that have accessors are read through them, not directly"},
+		Info: rule.Info{ID: "struct-field-accessors", Family: "struct", Source: apisyntax.ConventionSource, Class: rule.Risk, Summary: "fields that have accessors are read through them, not directly"},
 		Details: "The types setting lists types, each with its type (written import/path.Name, so a type of the " +
 			"same name in another package does not count), fields and accessorPrefix. Flags reading one of a " +
 			"type's fields, directly or through its Get method, except inside the type's methods whose names start " +

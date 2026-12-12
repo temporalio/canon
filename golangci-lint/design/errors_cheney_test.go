@@ -22,7 +22,7 @@ func TestErrorsCheneyRules(t *testing.T) {
 func (s *errorsCheneySuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "errors"), design.NewAnalyzers,
-		ruletest.Case{Rule: "no-exported-sentinel-errors", Patterns: []string{"exportedsentinels"}},
-		ruletest.Case{Rule: "assert-error-behaviour", Patterns: []string{"assertbehaviour"}},
+		ruletest.Case{Rule: "error-exported-sentinels", Patterns: []string{"exportedsentinels"}},
+		ruletest.Case{Rule: "error-assert-behaviour", Patterns: []string{"assertbehaviour"}},
 	)
 }

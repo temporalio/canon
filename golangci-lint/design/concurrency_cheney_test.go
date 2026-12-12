@@ -22,6 +22,6 @@ func TestConcurrencyCheneyRules(t *testing.T) {
 func (s *concurrencyCheneySuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "concurrency"), design.NewAnalyzers,
-		ruletest.Case{Rule: "synchronous-api", Patterns: []string{"synchronousapi"}},
+		ruletest.Case{Rule: "func-synchronous-api", Patterns: []string{"synchronousapi"}},
 	)
 }

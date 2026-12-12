@@ -15,7 +15,7 @@ func TestContextCodereviewRules(t *testing.T) {
 	dir := filepath.Join(filepath.Join(analysistest.TestData(), "context"), "codereview", "src")
 	ruletest.RunCodereviewCases(t, design.NewAnalyzers, dir,
 		ruletest.Case{Rule: "context-in-struct", Patterns: []string{"contextstruct", "contextstructnone"}},
-		ruletest.Case{Rule: "custom-context-type", Patterns: []string{"customcontext", "customcontextnone"}},
+		ruletest.Case{Rule: "context-custom-type", Patterns: []string{"customcontext", "customcontextnone"}},
 		ruletest.Case{Rule: "context-in-struct", Settings: `{"exemptFields": ["custom"]}`, Patterns: []string{"contextstructcustom"}},
 	)
 }

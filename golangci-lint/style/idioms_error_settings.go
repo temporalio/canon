@@ -2,4 +2,4 @@ package style
 
 const idiomsCheneySource = "Dave Cheney"
 
-const idEarlyReturn = "return-early"
+const idEarlyReturn = "func-return-early"

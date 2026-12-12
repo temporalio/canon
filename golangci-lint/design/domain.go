@@ -15,9 +15,9 @@ import (
 )
 
 // The rule IDs.
-const rootStdlibID = "root-stdlib-only"
+const rootStdlibID = "import-root-stdlib"
 
-const domainTypesID = "no-dependency-types-in-domain"
+const domainTypesID = "package-domain-types"
 
 const source = "Ben Johnson, Standard Package Layout"
 

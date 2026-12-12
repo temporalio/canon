@@ -22,6 +22,6 @@ func TestTestingBourgonRules(t *testing.T) {
 func (s *testingBourgonSuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(filepath.Join(analysistest.TestData(), "testing"), "bourgon"), style.NewAnalyzers,
-		ruletest.Case{Rule: "no-test-frameworks", Patterns: []string{"notestframeworks"}},
+		ruletest.Case{Rule: "test-frameworks", Patterns: []string{"notestframeworks"}},
 	)
 }

@@ -16,7 +16,7 @@ import (
 // muGuardedInsideRule describes the rule that every field the mutex guards is inside mu.
 func muGuardedInsideRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "guarded-fields-in-mu", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "every field the mutex guards is inside mu"},
+		Info: rule.Info{ID: "lock-guarded-fields", Family: "lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "every field the mutex guards is inside mu"},
 		Details: "Flags a write to a field of the receiver outside mu, in a method that locks the receiver's mu " +
 			"and writes after the Lock call: a field written under the lock is guarded by it.",
 		Check: checkGuardedInside,
@@ -26,7 +26,7 @@ func muGuardedInsideRule() syntax.ConfiguredRule {
 // muReadNeedsLockRule describes the rule that a function that reads x.mu.<field> locks x.mu or ends in Locked or RLocked.
 func muReadNeedsLockRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "mu-read-needs-lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a function that reads x.mu.<field> locks x.mu or ends in Locked or RLocked"},
+		Info: rule.Info{ID: "lock-mu-read", Family: "lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a function that reads x.mu.<field> locks x.mu or ends in Locked or RLocked"},
 		Details: "Flags the first read of a field x.mu.<field> in a function that neither calls x.mu.Lock() or " +
 			"x.mu.RLock() nor has a Locked or RLocked suffix. Methods of a mu that is the mutex itself, such as " +
 			"x.mu.TryLock(), are not reads. Constructors (New or new, alone or followed by an upper-case letter) are " +
@@ -38,7 +38,7 @@ func muReadNeedsLockRule() syntax.ConfiguredRule {
 // muWriteNeedsLockRule describes the rule that a function that writes x.mu.<field> calls x.mu.Lock() or ends in Locked.
 func muWriteNeedsLockRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "mu-write-needs-lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a function that writes x.mu.<field> calls x.mu.Lock() or ends in Locked"},
+		Info: rule.Info{ID: "lock-mu-write", Family: "lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a function that writes x.mu.<field> calls x.mu.Lock() or ends in Locked"},
 		Details: "Flags the first write to x.mu.<field> in a function that neither calls x.mu.Lock() nor has a Locked " +
 			"suffix. RLocked is not enough. Constructors (New or new, alone or followed by an upper-case letter) are " +
 			"exempt: they set up an object no other goroutine can see yet.",
@@ -49,7 +49,7 @@ func muWriteNeedsLockRule() syntax.ConfiguredRule {
 // lockedCallerRule describes the rule that a *Locked function is called only while holding the write lock.
 func lockedCallerRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "locked-caller-holds-lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a *Locked function is called only while holding the write lock"},
+		Info: rule.Info{ID: "locked-caller-holds-lock", Family: "locked", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a *Locked function is called only while holding the write lock"},
 		Details: "Flags a call to a function or method whose name ends in Locked but not RLocked, from a function that " +
 			"neither takes a write lock (x.mu.Lock(), Lock on any sync.Mutex, sync.RWMutex or sync.Locker, " +
 			"embedded or not, or a call of a lock helper of the package, such as a wLock that locks and returns " +
@@ -71,7 +71,7 @@ func lockedCallerRule() syntax.ConfiguredRule {
 // rlockedCallerRule describes the rule that a *RLocked function is called only while holding either lock.
 func rlockedCallerRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "rlocked-caller-holds-lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a *RLocked function is called only while holding either lock"},
+		Info: rule.Info{ID: "rlocked-caller-holds-lock", Family: "rlocked", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a *RLocked function is called only while holding either lock"},
 		Details: "Flags a call to a function or method whose name ends in RLocked, from a function that takes no lock " +
 			"(x.mu.Lock() or x.mu.RLock(), Lock or RLock on any sync mutex or sync.Locker, or a lock helper of " +
 			"the package as for locked-caller) and is neither *Locked nor *RLocked. Callees with no mutex in " +
@@ -84,7 +84,7 @@ func rlockedCallerRule() syntax.ConfiguredRule {
 // lockedNoRelockRule describes the rule that a *Locked or *RLocked method does not lock or unlock its own receiver's mu.
 func lockedNoRelockRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info:    rule.Info{ID: "locked-no-relock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a *Locked or *RLocked method does not lock or unlock its own receiver's mu"},
+		Info:    rule.Info{ID: "locked-no-relock", Family: "locked", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "a *Locked or *RLocked method does not lock or unlock its own receiver's mu"},
 		Details: "Flags r.mu.Lock, RLock, Unlock and RUnlock calls inside a method named *Locked or *RLocked whose receiver is r.",
 		Check:   checkNoRelock,
 	}
@@ -93,7 +93,7 @@ func lockedNoRelockRule() syntax.ConfiguredRule {
 // lockUnlockPairedRule describes the rule that every Lock() or RLock() has a matching Unlock() or RUnlock().
 func lockUnlockPairedRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info:    rule.Info{ID: "lock-unlock-paired", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "every Lock() or RLock() has a matching Unlock() or RUnlock()"},
+		Info:    rule.Info{ID: "lock-unlock-paired", Family: "lock", Source: syncsyntax.ConventionSource, Class: rule.Bug, Summary: "every Lock() or RLock() has a matching Unlock() or RUnlock()"},
 		Details: "Flags x.mu.Lock() or x.mu.RLock() in a function that has no x.mu.Unlock() or x.mu.RUnlock() call, deferred or not, for the same x.",
 		Check:   checkLockPaired,
 	}

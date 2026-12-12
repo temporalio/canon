@@ -22,6 +22,6 @@ func TestApiCheneyRules(t *testing.T) {
 func (s *apiCheneySuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "api"), style.NewAnalyzers,
-		ruletest.Case{Rule: "variadic-parameters", Patterns: []string{"variadic", "variadicmain", "variadictested"}},
+		ruletest.Case{Rule: "func-variadic-params", Patterns: []string{"variadic", "variadicmain", "variadictested"}},
 	)
 }

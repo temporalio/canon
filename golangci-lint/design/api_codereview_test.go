@@ -14,7 +14,7 @@ func TestApiCodereviewRules(t *testing.T) {
 	t.Parallel()
 	dir := filepath.Join(filepath.Join(analysistest.TestData(), "api"), "codereview", "src")
 	ruletest.RunCodereviewCases(t, design.NewAnalyzers, dir,
-		ruletest.Case{Rule: "return-concrete-type", Patterns: []string{"returnconcrete"}},
+		ruletest.Case{Rule: "func-concrete-result", Patterns: []string{"returnconcrete"}},
 		ruletest.Case{Rule: "interface-for-mock", Patterns: []string{"interfacemock"}},
 	)
 }

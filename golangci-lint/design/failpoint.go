@@ -23,7 +23,7 @@ type failpointsOverInterfacesSettings struct {
 
 func failpointsOverInterfacesRule() syntax.Definition {
 	info := rule.Info{
-		ID: "failpoints-over-interfaces", Class: rule.Design,
+		ID: "failpoints-over-interfaces", Family: "failpoints", Class: rule.Design,
 		Source:  testsyntax.ConventionSource,
 		Summary: "inject faults with failpoints, not ad-hoc test-only interfaces",
 	}

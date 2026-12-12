@@ -1,12 +1,12 @@
 [
   {
-    "rule": "field-accessors-only",
+    "rule": "struct-field-accessors",
     "packages": [
       "project/booking",
       "project/booking/elsewhere"
     ],
     "settings": {
-      "field-accessors-only": {
+      "struct-field-accessors": {
         "types": [
           {
             "type": "project/booking.Booking",

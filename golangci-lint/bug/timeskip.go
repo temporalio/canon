@@ -237,7 +237,7 @@ func outermostFunctions(file *ast.File, visit func(body *ast.BlockStmt)) {
 	})
 }
 
-// shardAddTasksDoc documents shard-addtasks-converted.
+// shardAddTasksDoc documents time-shard-addtasks.
 const shardAddTasksDoc = "ShardContext.AddTasks needs an explicit logical-to-physical conversion\n\n" +
 	"Flags a call to the settings.addTasks method on a value of one of " +
 	"settings.physicalTypes inside a function declaration, or a function " +
@@ -692,7 +692,7 @@ func operands(exprs []ast.Expr, sign int) []operand {
 	return result
 }
 
-// skippedOnceDoc documents skipped-duration-once.
+// skippedOnceDoc documents time-skipped-duration-once.
 const skippedOnceDoc = "subtract AccumulatedSkippedDuration exactly once per value\n\n" +
 	"The offset is subtracted where one of settings.offsets is negated, as in " +
 	"t.Add(-offset), or is the right operand of - or -=, and where one of " +
@@ -913,7 +913,7 @@ func usesObject(info *types.Info, exprs []ast.Expr, object types.Object) bool {
 	})
 }
 
-// historicalOffsetDoc documents historical-offset.
+// historicalOffsetDoc documents time-historical-offset.
 const historicalOffsetDoc = "convert a historical timestamp with the offset recorded at that time\n\n" +
 	"Flags one of settings.historicalFields (or its Get-prefixed getter) that a " +
 	"statement or header expression converts with the current offset: inside an " +
@@ -923,7 +923,7 @@ const historicalOffsetDoc = "convert a historical timestamp with the offset reco
 	"field beside the offset is not converting it. Converting with the offset " +
 	"recorded when the field was set, as Temporal's CreateTime does with the " +
 	"initial skipped duration, is what the rule asks for. The header expressions " +
-	"are those of skipped-duration-once. Function literals are checked as " +
+	"are those of time-skipped-duration-once. Function literals are checked as " +
 	"functions of their own."
 
 // historicalOffset flags historical timestamps converted with the current

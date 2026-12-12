@@ -21,6 +21,6 @@ func TestErrorsConventionsRules(t *testing.T) {
 
 func (s *errorsConventionsSuite) TestAnalyzers() {
 	ruletest.RunConventionsCases(s.T(), filepath.Join(analysistest.TestData(), "errors"), risk.NewAnalyzers,
-		"no-panic-with-logger",
+		"panic-with-logger",
 	)
 }

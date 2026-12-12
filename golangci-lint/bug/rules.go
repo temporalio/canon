@@ -1,3 +1,3 @@
 package bug
 
-const idCopyLock = "copy-lock"
+const idCopyLock = "lock-copy"

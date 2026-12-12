@@ -21,7 +21,7 @@ var versionPattern = regexp.MustCompile(`^v[0-9]+$`)
 // convertLocationRule describes the rule that proto-to-POGO conversion functions live in <component>/v1/convert.go.
 func convertLocationRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "proto-convert-location", Source: protosyntax.ConventionSource, Class: rule.Style, Summary: "proto-to-POGO conversion functions live in <component>/v1/convert.go"},
+		Info: rule.Info{ID: "proto-convert-location", Family: "proto", Source: protosyntax.ConventionSource, Class: rule.Style, Summary: "proto-to-POGO conversion functions live in <component>/v1/convert.go"},
 		Details: "Flags a function converting between a proto message and a data type of this package, in " +
 			"either direction, that is not in convert.go of a package whose last path element is v<N>, when " +
 			"the message is the component's own: its package is <component>/v<N> and the data type's package, " +

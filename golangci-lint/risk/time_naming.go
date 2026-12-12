@@ -12,10 +12,10 @@ import (
 	"github.com/temporalio/lintx/internal/syntax"
 )
 
-// durationTypeDoc explains what duration-type flags.
+// durationTypeDoc explains what time-duration-type flags.
 const durationTypeDoc = durationTypeFlagged + " " + durationTypeAccepted
 
-// durationTypeFlagged says what duration-type flags.
+// durationTypeFlagged says what time-duration-type flags.
 const durationTypeFlagged = "Flags a variable, parameter, result or field of integer or floating-point type that holds a " +
 	"span of time. Its name says it may: the last word is a time unit (secs, seconds, ms, millis, minutes, hours, " +
 	"nanos, ns, micros, us and similar) or a duration word (timeout, delay, interval, duration, period, ttl, backoff, " +
@@ -34,7 +34,7 @@ const durationTypeFlagged = "Flags a variable, parameter, result or field of int
 	"time.Duration(RetentionHour) * time.Hour, is flagged, and so is one ending in ns or us, such as numNs, " +
 	"which may count namespaces, while timeoutNs, converted with time.Duration(timeoutNs), is flagged."
 
-// durationTypeAccepted says what duration-type does not flag.
+// durationTypeAccepted says what time-duration-type does not flag.
 const durationTypeAccepted = "Not flagged: a count of days, such as lookbackDays, since time.Duration has no day unit on purpose and " +
 	"a number of calendar days is what time.Time.AddDate takes; " +
 	"names containing a word for an instant (now, unix, epoch, timestamp), such as nowNanos; values that hold an " +

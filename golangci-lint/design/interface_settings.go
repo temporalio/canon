@@ -2,7 +2,7 @@ package design
 
 const bourgonSource = "Peter Bourgon"
 
-const idSmallInterfaces = "small-consumer-interfaces"
+const idSmallInterfaces = "interface-small-consumer"
 
 const defaultMaxMethods = 5
 

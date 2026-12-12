@@ -273,7 +273,7 @@ func reportsFailure(info *types.Info, block *ast.BlockStmt) bool {
 	return len(block.List) > 0
 }
 
-// indentErrorFlowHow explains what indent-error-flow flags.
+// indentErrorFlowHow explains what error-flow-indent flags.
 const indentErrorFlowHow = "Flags `if err == nil { ... }`, an error variable or call result compared with nil using ==, whose block " +
 	"does not end in return, break, continue, goto or panic, or in a call that never returns: the Fatal, Fatalf, " +
 	"FailNow, Skip, Skipf and SkipNow methods of the testing and pgregory.net/rapid packages, os.Exit, " +

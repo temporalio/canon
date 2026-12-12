@@ -82,14 +82,14 @@ func (c buildRepoDirectoryCase) findings(t *testing.T) []string {
 func (s *repoConventionsBuildSuite) TestBuildTagRules() {
 	const integration = "only test files may use the integration build tag"
 	tests := []buildRepoDirectoryCase{
-		{rule: "integration-tag-tests-only", packages: []string{"buildtags"}, want: []string{
+		{rule: "build-integration-tests", packages: []string{"buildtags"}, want: []string{
 			"buildtags/afterblock.go:5: " + integration,
 			"buildtags/integ.go:3: " + integration,
 			"buildtags/neg.go:3: " + integration,
 			"buildtags/oldmulti.go:4: " + integration,
 			"buildtags/oldsingle.go:3: " + integration,
 		}},
-		{rule: "integration-tag-tests-only", settings: `{"tag": "linux"}`, packages: []string{"buildtags"}, want: []string{
+		{rule: "build-integration-tests", settings: `{"tag": "linux"}`, packages: []string{"buildtags"}, want: []string{
 			"buildtags/integ.go:3: only test files may use the linux build tag",
 			"buildtags/oldmulti.go:4: only test files may use the linux build tag",
 			"buildtags/other.go:3: only test files may use the linux build tag",

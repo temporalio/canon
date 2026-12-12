@@ -1,18 +1,18 @@
 [
   {
-    "rule": "guarded-fields-in-mu",
+    "rule": "lock-guarded-fields",
     "packages": [
       "project/guardedinside"
     ]
   },
   {
-    "rule": "mu-read-needs-lock",
+    "rule": "lock-mu-read",
     "packages": [
       "project/readlock"
     ]
   },
   {
-    "rule": "mu-write-needs-lock",
+    "rule": "lock-mu-write",
     "packages": [
       "project/writelock"
     ]

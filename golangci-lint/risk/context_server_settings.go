@@ -1,6 +1,6 @@
 package risk
 
-const dbContextID = "db-context"
+const dbContextID = "context-db"
 
 // The books the rules come from.
 const letsGo = `Alex Edwards, "Let's Go"`

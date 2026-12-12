@@ -13,8 +13,8 @@ import (
 
 // correctnessRules are the rules covered by the original correctness fixtures.
 var concurrencyCorrectnessRules = []string{
-	"empty-select",
-	"spin-loop",
+	"select-empty",
+	"loop-spin",
 }
 
 type concurrencyCorrectnessSuite struct {

@@ -26,7 +26,7 @@ func (s *concurrencyConventionsSuite) TestAnalyzers() {
 		"goroutine-lifecycle-ctx",
 		"goroutine-owner-has-lifecycle",
 		"goroutine-pool-arguments",
-		"no-bare-go",
+		"goroutine-bare",
 	)
 }
 

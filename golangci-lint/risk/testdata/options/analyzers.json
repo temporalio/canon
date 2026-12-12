@@ -1,6 +1,6 @@
 [
   {
-    "rule": "ensure-defaults-first",
+    "rule": "option-defaults-first",
     "packages": [
       "project/ensuredefaultsfirst"
     ]

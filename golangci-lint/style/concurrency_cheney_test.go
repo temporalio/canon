@@ -22,6 +22,6 @@ func TestConcurrencyCheneyRules(t *testing.T) {
 func (s *concurrencyCheneySuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "concurrency"), style.NewAnalyzers,
-		ruletest.Case{Rule: "no-self-wait", Patterns: []string{"selfwait"}},
+		ruletest.Case{Rule: "goroutine-self-wait", Patterns: []string{"selfwait"}},
 	)
 }

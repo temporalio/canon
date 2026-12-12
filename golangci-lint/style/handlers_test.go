@@ -22,15 +22,15 @@ func TestRyerHttp(t *testing.T) {
 func (s *ryerHttpSuite) TestAnalyzers() {
 	t := s.T()
 	ruletest.RunCasesIn(t, filepath.Join(analysistest.TestData(), "http"), style.NewAnalyzers,
-		ruletest.Case{Rule: "routes-file", Patterns: []string{"routes/app", "routes/single", "routes/pair"}},
-		ruletest.Case{Rule: "middleware-shape", Patterns: []string{"middleware/app"}},
-		ruletest.Case{Rule: "json-helpers", Patterns: []string{"jsonhelpers/app", "jsonhelpers/single", "jsonhelpers/pair"}},
+		ruletest.Case{Rule: "http-routes-file", Patterns: []string{"routes/app", "routes/single", "routes/pair"}},
+		ruletest.Case{Rule: "http-middleware-shape", Patterns: []string{"middleware/app"}},
+		ruletest.Case{Rule: "http-json-helpers", Patterns: []string{"jsonhelpers/app", "jsonhelpers/single", "jsonhelpers/pair"}},
 	)
 }
 
 func (s *ryerHttpSuite) TestSettings() {
 	t := s.T()
 	ruletest.RunCasesIn(t, filepath.Join(analysistest.TestData(), "http"), style.NewAnalyzers,
-		ruletest.Case{Rule: "routes-file", Settings: `{"file": "routing.go"}`, Patterns: []string{"routes/custom"}},
+		ruletest.Case{Rule: "http-routes-file", Settings: `{"file": "routing.go"}`, Patterns: []string{"routes/custom"}},
 	)
 }

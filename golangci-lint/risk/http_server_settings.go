@@ -8,19 +8,19 @@ import (
 )
 
 // The rule IDs.
-const serverTimeoutsID = "server-timeouts"
+const serverTimeoutsID = "http-server-timeouts"
 
-const listenAndServeID = "no-listen-and-serve"
+const listenAndServeID = "http-listen-and-serve"
 
-const clientTimeoutID = "client-timeout"
+const clientTimeoutID = "http-client-timeout"
 
-const defaultMuxID = "no-default-mux"
+const defaultMuxID = "http-default-mux"
 
-const unknownFieldsID = "disallow-unknown-fields"
+const unknownFieldsID = "http-json-unknown-fields"
 
-const trailingDataID = "trailing-json"
+const trailingDataID = "http-json-trailing"
 
-const errorHelperID = "server-error-helper"
+const errorHelperID = "http-server-error-helper"
 
 const letsGoFurther = `Alex Edwards, "Let's Go Further"`
 
@@ -32,12 +32,12 @@ const encodingJSON = "encoding/json"
 // errorName is the name of http.Error.
 const errorName = "Error"
 
-// defaultTimeouts are the http.Server fields server-timeouts requires.
+// defaultTimeouts are the http.Server fields http-server-timeouts requires.
 func defaultTimeouts() []string {
 	return []string{"ReadTimeout", "ReadHeaderTimeout", "WriteTimeout", "IdleTimeout"}
 }
 
-// timeoutSettings configures server-timeouts.
+// timeoutSettings configures http-server-timeouts.
 type timeoutSettings struct {
 	Fields []string `json:"fields"`
 }

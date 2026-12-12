@@ -22,7 +22,7 @@
     }
   },
   {
-    "rule": "no-bare-go",
+    "rule": "goroutine-bare",
     "packages": [
       "project/barego",
       "other/gostatement",

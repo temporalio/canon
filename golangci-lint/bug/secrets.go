@@ -14,11 +14,11 @@ import (
 )
 
 // The rule IDs.
-const constantTimeID = "constant-time-compare"
+const constantTimeID = "crypto-constant-time"
 
-const homemadeCryptoID = "no-homemade-crypto"
+const homemadeCryptoID = "crypto-homemade"
 
-const seededRandID = "no-hand-seeded-rng"
+const seededRandID = "crypto-manual-seed"
 
 const source = "Filippo Valsorda"
 
@@ -26,7 +26,7 @@ const mathRand = "math/rand"
 
 const mathRandV2 = "math/rand/v2"
 
-// cryptoSettings configures no-homemade-crypto.
+// cryptoSettings configures crypto-homemade.
 type cryptoSettings struct {
 	// Allowed matches import paths of approved third-party cryptography.
 	Allowed []rule.Glob `json:"allowed"`

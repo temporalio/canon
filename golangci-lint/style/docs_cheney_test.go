@@ -23,6 +23,6 @@ func (s *docsCheneySuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "docs"), style.NewAnalyzers,
 		ruletest.Case{Rule: "comment-why-not-what", Patterns: []string{"commentwhy"}},
-		ruletest.Case{Rule: "rewrite-not-apologize", Patterns: []string{"apology"}},
+		ruletest.Case{Rule: "comment-rewrite", Patterns: []string{"apology"}},
 	)
 }

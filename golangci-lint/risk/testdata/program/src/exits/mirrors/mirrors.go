@@ -1,5 +1,5 @@
 // Package mirrors exits outside main, under revive's deep-exit, which
-// only-main-exits mirrors.
+// func-main-exits mirrors.
 package mirrors
 
 import "os"

@@ -49,7 +49,7 @@ variable used only that way.`
 
 func clockInjectedRule() syntax.Definition {
 	info := rule.Info{
-		ID: "clock-injected", Class: rule.Design,
+		ID: "time-clock-injected", Family: "time", Class: rule.Design,
 		Source:  timeConventionSource,
 		Summary: "production code takes time from an injected clock, such as a quartz.Clock",
 	}

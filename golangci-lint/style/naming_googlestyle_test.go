@@ -35,7 +35,7 @@ func (s *namingGooglestyleSuite) TestAnalyzers() {
 	var facts []analysis.Fact
 	var patterns []string
 	for _, id := range []string{
-		"no-get-prefix",
+		"name-no-get-prefix",
 	} {
 		a := ruletest.Analyzer(t, style.NewAnalyzers, "", id)
 		byName[a.Name] = a
@@ -61,7 +61,7 @@ func (s *namingGooglestyleSuite) TestAnalyzers() {
 	analysistest.Run(t, filepath.Join(analysistest.TestData(), "naming"), router, patterns...)
 }
 
-const genericID = "generic-package-name"
+const genericID = "package-generic-name"
 
 func (s *namingGooglestyleSuite) TestGenericName() {
 	t := s.T()
@@ -91,7 +91,7 @@ func (s *namingGooglestyleSuite) TestFlags() {
 func (s *namingGooglestyleSuite) TestMalformedExemptPath() {
 	t := s.T()
 	for value, want := range map[string]string{
-		"generic/[models": `flag generic_package_name.exemptPaths: glob "generic/[models": segment "[models" is malformed`,
+		"generic/[models": `flag package_generic_name.exemptPaths: glob "generic/[models": segment "[models" is malformed`,
 		"generic/models":  "",
 	} {
 		analyzer := ruletest.Analyzer(t, style.NewAnalyzers, "", genericID)

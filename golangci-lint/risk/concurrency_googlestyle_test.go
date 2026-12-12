@@ -31,7 +31,7 @@ func (s *concurrencyGooglestyleSuite) TestAnalyzers() {
 	var facts []analysis.Fact
 	var patterns []string
 	for _, id := range []string{
-		"no-constructor-goroutine",
+		"goroutine-constructor",
 	} {
 		a := ruletest.Analyzer(t, risk.NewAnalyzers, "", id)
 		byName[a.Name] = a

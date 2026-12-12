@@ -1,7 +1,7 @@
 package style
 
 // complexityID is the rule ID.
-const complexityID = "nesting-weighted-length"
+const complexityID = "func-weighted-length"
 
 const idiomsSource = "moshez/stolid's weighted line length"
 
@@ -12,13 +12,13 @@ const idiomsSource = "moshez/stolid's weighted line length"
 // corresponds to its 30.
 const defaultBudget = 50
 
-// complexitySettings configures nesting-weighted-length.
+// complexitySettings configures func-weighted-length.
 type complexitySettings struct {
 	// Budget is the largest weighted length a function may have.
 	Budget float64 `json:"budget"`
 }
 
-// complexityDoc documents nesting-weighted-length.
+// complexityDoc documents func-weighted-length.
 const complexityDoc = "every function fits a weighted-line budget in which nested lines cost more\n\n" +
 	"Follows the weighted line length of moshez/stolid. Each line from a function's first statement to the end of its last " +
 	"costs 1.3^(indent + max(0, brackets - 1)), where indent counts levels of indentation past the " +

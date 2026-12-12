@@ -22,9 +22,9 @@ func TestApiCheneyRules(t *testing.T) {
 func (s *apiCheneySuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "api"), design.NewAnalyzers,
-		ruletest.Case{Rule: "distinct-adjacent-parameters", Patterns: []string{"distinctparams", "distinctdep"}},
-		ruletest.Case{Rule: "no-nil-arguments", Patterns: []string{"nilargs"}},
-		ruletest.Case{Rule: "narrow-parameters", Patterns: []string{"narrowparams"}},
-		ruletest.Case{Rule: "useful-zero-value", Patterns: []string{"zerovalue"}},
+		ruletest.Case{Rule: "func-distinct-params", Patterns: []string{"distinctparams", "distinctdep"}},
+		ruletest.Case{Rule: "func-nil-arguments", Patterns: []string{"nilargs"}},
+		ruletest.Case{Rule: "interface-narrow-params", Patterns: []string{"narrowparams"}},
+		ruletest.Case{Rule: "type-useful-zero-value", Patterns: []string{"zerovalue"}},
 	)
 }

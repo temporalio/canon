@@ -19,7 +19,7 @@ type failpointWaitContextSettings struct {
 
 func failpointWaitContextRule() syntax.Definition {
 	info := rule.Info{
-		ID: "failpoint-wait-context", Class: rule.Risk,
+		ID: "failpoint-wait-context", Family: "failpoint", Class: rule.Risk,
 		Source:  testsyntax.ConventionSource,
 		Summary: "a failpoint's Wait gets t.Context()",
 	}

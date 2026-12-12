@@ -24,7 +24,7 @@ const getPrefix = "Get"
 // timeUnixNanosRule describes the rule that proto time fields convert only with time.Unix(0, ns) and t.UnixNano().
 func timeUnixNanosRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "proto-time-unix-nanos", Source: protosyntax.ConventionSource, Class: rule.Bug, Summary: "proto time fields convert only with time.Unix(0, ns) and t.UnixNano()"},
+		Info: rule.Info{ID: "proto-time-unix-nanos", Family: "proto", Source: protosyntax.ConventionSource, Class: rule.Bug, Summary: "proto time fields convert only with time.Unix(0, ns) and t.UnixNano()"},
 		Details: "A proto time field is an int64 field of a proto message whose name ends in Time, Timestamp, " +
 			"Started or At, or its Get method. Flags such a field as time.Unix's seconds, as its nanoseconds " +
 			"with non-zero seconds, or as the argument of time.UnixMilli or time.UnixMicro, and flags " +

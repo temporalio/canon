@@ -24,8 +24,8 @@ func TestDocsConventionsRules(t *testing.T) {
 
 func (s *docsConventionsSuite) TestAnalyzers() {
 	ruletest.RunConventionsCases(s.T(), filepath.Join(analysistest.TestData(), "docs"), style.NewAnalyzers,
-		"consider-format",
-		"todo-format",
+		"comment-consider-format",
+		"comment-todo-format",
 	)
 }
 
@@ -36,7 +36,7 @@ func (s *docsConventionsSuite) TestSettingsErrors() {
 		raw  string
 		want string
 	}{
-		{rule: "todo-format", raw: `{"pattern": "["}`, want: "flag todo_format.pattern: error parsing regexp: missing closing ]"},
+		{rule: "comment-todo-format", raw: `{"pattern": "["}`, want: "flag comment_todo_format.pattern: error parsing regexp: missing closing ]"},
 	}
 	loaded := ruletest.LoadConventionsTestdata(t, filepath.Join(analysistest.TestData(), "docs"), "project/plainpkg")
 	for _, test := range tests {
@@ -59,7 +59,7 @@ func (s *docsConventionsSuite) TestSettingsErrors() {
 func (s *docsConventionsSuite) TestSettingsApply() {
 	t := s.T()
 	loaded := ruletest.LoadConventionsTestdata(t, filepath.Join(analysistest.TestData(), "docs"), "project/plainpkg")
-	analyzer := ruletest.Analyzer(t, style.NewAnalyzers, `{"pattern": "https://example.com/[0-9]+"}`, "todo-format")
+	analyzer := ruletest.Analyzer(t, style.NewAnalyzers, `{"pattern": "https://example.com/[0-9]+"}`, "comment-todo-format")
 	graph, err := checker.Analyze([]*analysis.Analyzer{analyzer}, ruletest.SelectConventionsPackages(loaded, "project/plainpkg"), &checker.Options{Sequential: true})
 	if err != nil {
 		t.Fatalf("analyzing: %v", err)

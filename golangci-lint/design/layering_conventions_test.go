@@ -22,8 +22,8 @@ func TestLayeringConventionsRules(t *testing.T) {
 func (s *layeringConventionsSuite) TestAnalyzers() {
 	ruletest.RunConventionsCases(s.T(), filepath.Join(analysistest.TestData(), "layering"), design.NewAnalyzers,
 		"import-boundary",
-		"no-component-cycles",
-		"types-minimal-imports",
+		"import-component-cycles",
+		"import-types-minimal",
 	)
 }
 

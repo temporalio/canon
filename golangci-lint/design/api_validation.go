@@ -30,7 +30,7 @@ type criticalSettings struct {
 // validatedConstructorErrorRule describes the rule that a constructor of a type with invariants returns (T, error).
 func validatedConstructorErrorRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info:    rule.Info{ID: "validated-constructor-error", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "a constructor of a type with invariants returns (T, error)"},
+		Info:    rule.Info{ID: "constructor-validation-error", Family: "constructor", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "a constructor of a type with invariants returns (T, error)"},
 		Details: "Flags a New... constructor of a type with a Validate() error method whose last result is not error.",
 		Check:   checkValidatedReturnsError,
 	}
@@ -39,7 +39,7 @@ func validatedConstructorErrorRule() syntax.ConfiguredRule {
 // constructorRejectsMalformedRule describes the rule that a constructor's non-nil error means the value is unusable.
 func constructorRejectsMalformedRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "constructor-rejects-malformed", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "a constructor's non-nil error means the value is unusable"},
+		Info: rule.Info{ID: "constructor-rejects-malformed", Family: "constructor", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "a constructor's non-nil error means the value is unusable"},
 		Details: "In a constructor whose last result is error, flags a return of a non-nil, non-empty value " +
 			"together with an error that is not the literal nil.",
 		Check: checkRejectsMalformed,
@@ -49,7 +49,7 @@ func constructorRejectsMalformedRule() syntax.ConfiguredRule {
 // validateMethodRule describes the rule that a type validated at construction exposes Validate() error.
 func validateMethodRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "validate-method", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "a type validated at construction exposes Validate() error"},
+		Info: rule.Info{ID: "constructor-validate-method", Family: "constructor", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "a type validated at construction exposes Validate() error"},
 		Details: "Flags a constructor that returns an error built by errors.New or by fmt.Errorf without %w, " +
 			"which marks it as validating, when its type has no Validate() error method and has a field " +
 			"code outside the package can set (an exported field, its own or promoted from an embedded " +
@@ -64,7 +64,7 @@ func validateMethodRule() syntax.ConfiguredRule {
 // constructorCallsValidateRule describes the rule that the constructor calls Validate() or shares its code.
 func constructorCallsValidateRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "constructor-calls-validate", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "the constructor calls Validate() or shares its code"},
+		Info: rule.Info{ID: "constructor-calls-validate", Family: "constructor", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "the constructor calls Validate() or shares its code"},
 		Details: "Flags a constructor returning an error, for a type with a Validate method, that calls neither " +
 			"Validate nor any function Validate calls.",
 		Check: checkConstructorValidates,
@@ -75,7 +75,7 @@ func constructorCallsValidateRule() syntax.ConfiguredRule {
 func criticalPrivateFieldsRule() syntax.ConfiguredRule {
 	critical := &criticalSettings{}
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "critical-private-fields", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "a critical type has private fields with accessors that keep it valid"},
+		Info: rule.Info{ID: "struct-critical-fields", Family: "struct", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "a critical type has private fields with accessors that keep it valid"},
 		Details: "Flags exported fields of critical types: those named in the types setting, and, when the marker " +
 			"setting is set, those whose doc comment has a line reading the marker. With neither set, it checks " +
 			"nothing.",

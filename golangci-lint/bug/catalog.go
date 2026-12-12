@@ -5,8 +5,8 @@ const sourceGuide = "Temporal convention"
 
 const idTimeDomains = "time-domain-mixing"
 
-const idShardAddTasks = "shard-addtasks-converted"
+const idShardAddTasks = "time-shard-addtasks"
 
-const idSkippedOnce = "skipped-duration-once"
+const idSkippedOnce = "time-skipped-duration-once"
 
-const idHistoricalOffset = "historical-offset"
+const idHistoricalOffset = "time-historical-offset"

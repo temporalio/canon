@@ -22,7 +22,7 @@ func TestConcurrencyCheneyRules(t *testing.T) {
 func (s *concurrencyCheneySuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "concurrency"), bug.NewAnalyzers,
-		ruletest.Case{Rule: "no-nil-channel", Patterns: []string{"nilchannel"}},
-		ruletest.Case{Rule: "sender-closes", Patterns: []string{"sendercloses"}},
+		ruletest.Case{Rule: "channel-nil", Patterns: []string{"nilchannel"}},
+		ruletest.Case{Rule: "channel-sender-closes", Patterns: []string{"sendercloses"}},
 	)
 }

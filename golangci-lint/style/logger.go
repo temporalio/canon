@@ -29,7 +29,7 @@ type testLoggerSettings struct {
 
 func testLoggerRule() syntax.Definition {
 	info := rule.Info{
-		ID: "test-logger", Class: rule.Style,
+		ID: "test-logger", Family: "test", Class: rule.Style,
 		Source:  testsyntax.ConventionSource,
 		Summary: "tests use the test logger, never a no-op or standard logger",
 	}
@@ -75,7 +75,7 @@ type optOutCommentSettings struct {
 
 func optOutCommentRule() syntax.Definition {
 	info := rule.Info{
-		ID: "error-log-opt-out-comment", Class: rule.Style,
+		ID: "error-log-opt-out-comment", Family: "error", Class: rule.Style,
 		Source:  testsyntax.ConventionSource,
 		Summary: "a test logger option that tolerates error logs needs a comment naming the expected log",
 	}

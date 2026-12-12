@@ -13,7 +13,7 @@ import (
 	"github.com/temporalio/lintx/internal/syntax"
 )
 
-// errorBranchLogDetail explains the second half of handle-errors-once:
+// errorBranchLogDetail explains the second half of error-handle-once:
 // Kennedy's reading of the same advice.
 const errorBranchLogDetail = "Kennedy gives the same advice, and the rule also flags what his reading does: in the " +
 	"body of an \"if err != nil\" statement, where err has type error, each logging call that passes err when " +

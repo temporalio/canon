@@ -22,6 +22,6 @@ func TestRyerIdioms(t *testing.T) {
 func (s *ryerIdiomsSuite) TestAnalyzers() {
 	t := s.T()
 	ruletest.RunCasesIn(t, filepath.Join(analysistest.TestData(), "idioms"), style.NewAnalyzers,
-		ruletest.Case{Rule: "line-of-sight", Patterns: []string{"sight/lib"}},
+		ruletest.Case{Rule: "func-line-of-sight", Patterns: []string{"sight/lib"}},
 	)
 }

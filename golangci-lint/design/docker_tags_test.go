@@ -81,7 +81,7 @@ func (c testingRepoDirectoryCase) findings(t *testing.T) []string {
 
 func (s *repoConventionsTestingSuite) TestBuildTagRules() {
 	tests := []testingRepoDirectoryCase{
-		{rule: "docker-tests-tagged", packages: []string{"buildtags"}, want: []string{
+		{rule: "test-docker-tag", packages: []string{"buildtags"}, want: []string{
 			"buildtags/a_test.go:1: this test imports github.com/testcontainers/testcontainers-go, so it needs Docker and must build only with //go:build integration",
 			"buildtags/c_test.go:3: this test imports github.com/docker/docker/client, so it needs Docker and must build only with //go:build integration",
 			"buildtags/e_test.go:3: this test imports github.com/testcontainers/testcontainers-go, so it needs Docker and must build only with //go:build integration",
@@ -89,7 +89,7 @@ func (s *repoConventionsTestingSuite) TestBuildTagRules() {
 			"buildtags/oldor_test.go:3: this test imports github.com/testcontainers/testcontainers-go, so it needs Docker and must build only with //go:build integration",
 			"buildtags/x_test.go:1: this test imports github.com/testcontainers/testcontainers-go, so it needs Docker and must build only with //go:build integration",
 		}},
-		{rule: "docker-tests-tagged", settings: `{"imports": ["strings"]}`, packages: []string{"buildtags"}, want: []string{
+		{rule: "test-docker-tag", settings: `{"imports": ["strings"]}`, packages: []string{"buildtags"}, want: []string{
 			"buildtags/d_test.go:1: this test imports strings, so it needs Docker and must build only with //go:build integration",
 		}},
 	}

@@ -16,15 +16,15 @@ import (
 	"github.com/temporalio/lintx/internal/ruletest"
 )
 
-type dircyclesSuite struct {
-	parallelsuite.Suite[*dircyclesSuite]
+type directoryCyclesSuite struct {
+	parallelsuite.Suite[*directoryCyclesSuite]
 }
 
 func TestDirCycles(t *testing.T) {
-	parallelsuite.Run(t, &dircyclesSuite{})
+	parallelsuite.Run(t, &directoryCyclesSuite{})
 }
 
-func (s *dircyclesSuite) TestCheckFindsSiblingCyclesFromSubdirectory() {
+func (s *directoryCyclesSuite) TestCheckFindsSiblingCyclesFromSubdirectory() {
 	want := []Finding{
 		{From: "hidden/a", To: "hidden/b", Importer: "hidden/a/worker", Imported: "hidden/b/_support/client"},
 		{From: "hidden/b", To: "hidden/a", Importer: "hidden/b/server", Imported: "hidden/a/_support/model"},
@@ -40,7 +40,7 @@ func (s *dircyclesSuite) TestCheckFindsSiblingCyclesFromSubdirectory() {
 		{name: "default module file"},
 		{name: "alternate module file", flags: "-modfile=../../../alternate.mod"},
 	} {
-		s.Run(test.name, func(s *dircyclesSuite) {
+		s.Run(test.name, func(s *directoryCyclesSuite) {
 			root := s.T().TempDir()
 			writeCycleFixture(s.T(), root)
 
@@ -58,7 +58,7 @@ func TestDirCyclesReportsAtImports(t *testing.T) {
 	root := t.TempDir()
 	writeCycleFixture(t, root)
 	pkgs := ruletest.LoadModule(t, root)
-	analyzer := ruletest.Analyzer(t, newAnalyzers, "", "dircycles")
+	analyzer := ruletest.Analyzer(t, newAnalyzers, "", "import-directory-cycles")
 	want := []string{
 		"hidden/a/worker/worker.go:3:10",
 		"hidden/b/server/server.go:3:10",

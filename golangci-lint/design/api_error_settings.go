@@ -1,9 +1,9 @@
 package design
 
-const idDistinctParams = "distinct-adjacent-parameters"
+const idDistinctParams = "func-distinct-params"
 
-const idNoNilArgs = "no-nil-arguments"
+const idNoNilArgs = "func-nil-arguments"
 
-const idNarrowParams = "narrow-parameters"
+const idNarrowParams = "interface-narrow-params"
 
-const idUsefulZeroValue = "useful-zero-value"
+const idUsefulZeroValue = "type-useful-zero-value"

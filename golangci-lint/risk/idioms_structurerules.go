@@ -10,7 +10,7 @@ import (
 	"github.com/temporalio/lintx/internal/syntax"
 )
 
-// mutableGlobalsDoc explains what mutable-globals flags.
+// mutableGlobalsDoc explains what global-mutable flags.
 const mutableGlobalsDoc = "Flags a package-level variable, declared in a non-generated file, that some function or function " +
 	"literal assigns to, increments, decrements or takes the address of, directly or through a field, index or " +
 	"dereference. Package initialization runs once and is not a run-time change: package-level initializers, such " +

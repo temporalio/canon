@@ -7,7 +7,7 @@ import (
 // The rule IDs.
 const mainCallsRunID = "main-calls-run"
 
-const noOSGlobalsID = "no-os-globals"
+const noOSGlobalsID = "global-os"
 
 const programTestThroughRunID = "test-through-run"
 

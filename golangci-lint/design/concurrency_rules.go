@@ -1,3 +1,3 @@
 package design
 
-const idSynchronous = "synchronous-functions"
+const idSynchronous = "func-synchronous"

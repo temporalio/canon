@@ -4,14 +4,14 @@ import (
 	"github.com/temporalio/lintx/internal/httpsyntax"
 )
 
-const globalDepsID = "no-global-dependencies"
+const globalDepsID = "global-dependencies"
 
 const fxPath = "go.uber.org/fx"
 
 // blankName is the blank identifier.
 const blankName = "_"
 
-// globalDependenciesDoc documents no-global-dependencies.
+// globalDependenciesDoc documents global-dependencies.
 const globalDependenciesDoc = httpsyntax.HttpScope + "Flags package-level variables whose type is a pointer, interface, channel or " +
 	"function, or a map or slice whose elements are (recursively) of such a type, except blank " +
 	"variables, errors, and variables initialized by a direct call to one of the immutableInitializers " +
@@ -29,7 +29,7 @@ const globalDependenciesDoc = httpsyntax.HttpScope + "Flags package-level variab
 	"`var re = regexp.MustCompile(...)` at package level is the idiomatic form in the standard library and the " +
 	"Google Go style guide. An fx option declares how the injector wires dependencies; it is not one."
 
-// dependencySettings configures no-global-dependencies.
+// dependencySettings configures global-dependencies.
 type dependencySettings struct {
 	// ImmutableInitializers lists, as "importpath.Func", the functions whose
 	// result is effectively a constant rather than a dependency.

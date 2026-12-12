@@ -15,7 +15,7 @@ const channelDirectionDoc = "Flags a bidirectional channel parameter of a functi
 	"closes it), or only receives from it (including range). A parameter used any other way, such as passed to " +
 	"another function, is not flagged. A function whose signature is not its own to choose is skipped: a method " +
 	"that implements a method of the same name of an interface declared in the package or a package it imports " +
-	"directly (as no-get-prefix decides), and a function or method the package uses as a value rather than " +
+	"directly (as name-no-get-prefix decides), and a function or method the package uses as a value rather than " +
 	"calling it, such as one returned as a Handler func(out chan string), since a function type fixes its " +
 	"parameters."
 

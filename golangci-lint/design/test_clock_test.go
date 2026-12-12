@@ -14,7 +14,7 @@ import (
 // testConventionAssertionCases covers the rule about injected clocks.
 func testConventionAssertionCases() []ruletest.TaggedCase {
 	return []ruletest.TaggedCase{
-		{ID: "clock-injected", Packages: []string{"project/clockinjected", "elsewhere/clockinjected", "project/tagged/clockinjected"}, Extra: []string{
+		{ID: "time-clock-injected", Packages: []string{"project/clockinjected", "elsewhere/clockinjected", "project/tagged/clockinjected"}, Extra: []string{
 			"project/tagged/clockinjected/now.go:14: take time from the injected clock instead of time.Now",
 		}},
 	}
@@ -49,7 +49,7 @@ func (s *testConventionsTimeSuite) TestRules() {
 func (s *testConventionsTimeSuite) TestInertByDefault() {
 	t := s.T()
 	tests := []ruletest.TaggedCase{
-		{ID: "clock-injected", Packages: []string{"project/clockinjected"}, Settings: `{"packages": ["project/maxwait"]}`},
+		{ID: "time-clock-injected", Packages: []string{"project/clockinjected"}, Settings: `{"packages": ["project/maxwait"]}`},
 	}
 	pkgs := ruletest.LoadTagged(t, filepath.Join(analysistest.TestData(), "time"), "test_dep,integration", tests...)
 	for _, test := range tests {

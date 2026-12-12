@@ -14,7 +14,7 @@ onelint init
 ```
 
 Keep the `version` that `onelint init` writes to `.onelint.yaml`. Pin lintx
-under `sources`. This example for a Go-only repository enables `specificerror`,
+under `sources`. This example for a Go-only repository enables `test_specific_error`,
 which checks tests that assert only the presence of an error. Replace
 `<version>` with the lintx release tag you want, including its leading `v`.
 
@@ -30,9 +30,9 @@ formatters:
 linters:
   golangci-lint:
     checks:
-      lintx/testing:
+      lintx/risk:
         analyzers:
-          specificerror: true
+          test_specific_error: true
 ```
 
 Run `onelint config` to see the effective configuration and `onelint check`
@@ -89,8 +89,8 @@ extends:
 
 | Preset | What it configures |
 | --- | --- |
-| [`lintx/standard-go`](presets/standard-go.yaml) | Go formatting with gci and gofumpt. Selected golangci-lint checks, errortype, workflowcheck, and the lintx rules `channel_direction`, `errorf_wrap_last`, `format_quote_verb`, `generic_package_name`, and `signature_layout`. |
-| [`lintx/standard`](presets/standard.yaml) | Everything in `standard-go`, plus `historical_offset`, `skipped_duration_once`, and `time_domain_mixing`, all lintx tool adapters, and onelint's gofix and gomodtidy adapters. It offers NilAway as an opt-in. |
+| [`lintx/standard-go`](presets/standard-go.yaml) | Go formatting with gci and gofumpt. Selected golangci-lint checks, errortype, workflowcheck, and the lintx rules `channel_direction`, `errorf_wrap_last`, `format_quote_verb`, `package_generic_name`, and `signature_layout`. |
+| [`lintx/standard`](presets/standard.yaml) | Everything in `standard-go`, plus `time_historical_offset`, `time_skipped_duration_once`, and `time_domain_mixing`, all lintx tool adapters, and onelint's gofix and gomodtidy adapters. It offers NilAway as an opt-in. |
 | [`lintx/strict`](presets/strict.yaml) | Inherits `standard` with the same checks and settings. |
 
 `standard` and `strict` fail to load with section-directory lookup.
@@ -115,10 +115,11 @@ value, name the preset in an override comment. Find its name in
 linters:
   golangci-lint:
     checks:
-      lintx/errors:
+      lintx/style:
         analyzers:
           errorf_wrap_last: false # onelint:override lintx/standard-go
-      lintx/idioms: false # onelint:override lintx/standard-go
+          format_quote_verb: false # onelint:override lintx/standard-go
+          signature_layout: false # onelint:override lintx/standard-go
 ```
 
 ## Tool adapters
@@ -153,9 +154,9 @@ JSON. Use a quoted JSON string for a flag that expects a JSON array of scalars.
 linters:
   golangci-lint:
     checks:
-      lintx/layering:
+      lintx/design:
         analyzers:
-          layer_direction:
+          import_layer_direction:
             settings:
               layers:
                 - name: analyze
@@ -186,7 +187,7 @@ finding, use the lintx analyzer name.
 
 This release changes Go import paths and onelint keys. Move each rule
 from `lintx/<old-package>` to `lintx/<topic>` under
-`linters.golangci-lint.checks`. Keep its analyzer name and settings. For Go
+`linters.golangci-lint.checks`. Use its current analyzer name and existing settings. For Go
 imports, replace `github.com/temporalio/lintx/<old-package>` with
 `github.com/temporalio/lintx/golangci-lint/<topic>`. The package moves
 have no migration entries.
@@ -218,9 +219,11 @@ Use `lintx/standard` and `lintx/strict` for the other two presets.
 | `testconventions` | build, docs, testing, time |
 | `valsorda` | security |
 
-The topic moves preserve existing analyzer names, flags, and defaults.
+Some rule names changed. Use the rename table in the release notes. Rule
+flag defaults are unchanged.
 The former `dircycles` package's Go check moved to `layering`, which also
-exports a new `dircycles` analyzer. If you are upgrading from v1.6.0, remove
+exports the `import_directory_cycles` analyzer. If you are upgrading
+from v1.6.0, remove
 `functional_options`, `info_debug_only`, `interface_in_consumer`, and
 `no_assertion_library` if configured. The default `todo_format` pattern now
 accepts any HTTPS ticket URL.

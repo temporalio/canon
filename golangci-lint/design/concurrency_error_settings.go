@@ -1,3 +1,3 @@
 package design
 
-const idSynchronousAPI = "synchronous-api"
+const idSynchronousAPI = "func-synchronous-api"

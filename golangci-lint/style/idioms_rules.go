@@ -1,5 +1,5 @@
 package style
 
-const idEmptySlice = "empty-slice-literal"
+const idEmptySlice = "slice-empty-literal"
 
-const idIndentErrorFlow = "indent-error-flow"
+const idIndentErrorFlow = "error-flow-indent"

@@ -22,6 +22,6 @@ func TestIdiomsCheneyRules(t *testing.T) {
 func (s *idiomsCheneySuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "idioms"), style.NewAnalyzers,
-		ruletest.Case{Rule: "return-early", Patterns: []string{"earlyreturn"}},
+		ruletest.Case{Rule: "func-return-early", Patterns: []string{"earlyreturn"}},
 	)
 }

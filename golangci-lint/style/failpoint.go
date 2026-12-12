@@ -21,7 +21,7 @@ type failpointKeySettings struct {
 
 func failpointKeyRule() syntax.Definition {
 	info := rule.Info{
-		ID: "failpoint-key-enum", Class: rule.Style,
+		ID: "failpoint-key-enum", Family: "failpoint", Class: rule.Style,
 		Source:  testsyntax.ConventionSource,
 		Summary: "failpoint keys are constants of the failpoint key enum",
 	}

@@ -26,10 +26,10 @@ func (s *repoConventionsTimeSuite) TestSourceRules() {
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "time"), bug.NewAnalyzers,
 		ruletest.Case{Rule: "time-domain-mixing", Patterns: []string{"timedomains"}},
 		ruletest.Case{Rule: "time-domain-mixing", Patterns: []string{"timeinterfaces"}},
-		ruletest.Case{Rule: "shard-addtasks-converted", Patterns: []string{"addtasks"}},
-		ruletest.Case{Rule: "shard-addtasks-converted", Patterns: []string{"addtasksreq"}},
-		ruletest.Case{Rule: "skipped-duration-once", Patterns: []string{"skippedonce"}},
-		ruletest.Case{Rule: "historical-offset", Patterns: []string{"historical"}},
+		ruletest.Case{Rule: "time-shard-addtasks", Patterns: []string{"addtasks"}},
+		ruletest.Case{Rule: "time-shard-addtasks", Patterns: []string{"addtasksreq"}},
+		ruletest.Case{Rule: "time-skipped-duration-once", Patterns: []string{"skippedonce"}},
+		ruletest.Case{Rule: "time-historical-offset", Patterns: []string{"historical"}},
 		ruletest.Case{Rule: "time-domain-mixing", Settings: `{"toPhysical": ["ToPhysical"]}`, Patterns: []string{"timeconverted"}},
 	)
 }
@@ -37,10 +37,10 @@ func (s *repoConventionsTimeSuite) TestSourceRules() {
 func (s *repoConventionsTimeSuite) TestTimeRuleFlags() {
 	t := s.T()
 	want := map[string][]string{
-		"time_domain_mixing":       {"logicalTypes", "physicalTypes", "toLogical", "toPhysical"},
-		"shard_addtasks_converted": {"addTasks", "convertedTasks", "immediateCategories", "logicalTypes", "offsets", "physicalTypes", "tasksField", "toLogical", "toPhysical"},
-		"skipped_duration_once":    {"offsets", "toLogical", "toPhysical"},
-		"historical_offset":        {"historicalFields", "offsets", "toLogical", "toPhysical"},
+		"time_domain_mixing":         {"logicalTypes", "physicalTypes", "toLogical", "toPhysical"},
+		"time_shard_addtasks":        {"addTasks", "convertedTasks", "immediateCategories", "logicalTypes", "offsets", "physicalTypes", "tasksField", "toLogical", "toPhysical"},
+		"time_skipped_duration_once": {"offsets", "toLogical", "toPhysical"},
+		"time_historical_offset":     {"historicalFields", "offsets", "toLogical", "toPhysical"},
 	}
 	for _, analyzer := range bug.Analyzers {
 		names, ok := want[analyzer.Name]

@@ -1,3 +1,3 @@
 package design
 
-const blackBoxTestsID = "black-box-tests"
+const blackBoxTestsID = "test-black-box"

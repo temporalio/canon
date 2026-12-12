@@ -22,6 +22,6 @@ func TestKennedyAPI(t *testing.T) {
 func (s *kennedyAPISuite) TestAnalyzers() {
 	t := s.T()
 	ruletest.RunCasesIn(t, filepath.Join(analysistest.TestData(), "api"), design.NewAnalyzers,
-		ruletest.Case{Rule: "consistent-semantics", Patterns: []string{"semantics"}},
+		ruletest.Case{Rule: "type-consistent-semantics", Patterns: []string{"semantics"}},
 	)
 }

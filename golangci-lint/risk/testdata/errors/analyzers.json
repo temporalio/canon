@@ -1,6 +1,6 @@
 [
   {
-    "rule": "no-panic-with-logger",
+    "rule": "panic-with-logger",
     "packages": [
       "project/panicwithlogger",
       "project/panicsupport",

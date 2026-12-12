@@ -22,6 +22,6 @@ func TestLoggingBourgonRules(t *testing.T) {
 func (s *loggingBourgonSuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(filepath.Join(analysistest.TestData(), "logging"), "bourgon"), style.NewAnalyzers,
-		ruletest.Case{Rule: "actionable-logs", Patterns: []string{"actionablelogs", "actionablelogscli", "actionablelogsargs", "actionablelogsflag", "actionablelogsname", "actionablelogsindex"}},
+		ruletest.Case{Rule: "log-actionable", Patterns: []string{"actionablelogs", "actionablelogscli", "actionablelogsargs", "actionablelogsflag", "actionablelogsname", "actionablelogsindex"}},
 	)
 }

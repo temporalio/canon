@@ -1,7 +1,7 @@
 package style
 
-const idUnusedInterface = "unused-interface"
+const idUnusedInterface = "interface-unused"
 
-const idNamedResults = "named-results"
+const idNamedResults = "func-named-results"
 
-const idSmallPointer = "pointer-to-small-value"
+const idSmallPointer = "func-small-pointer-param"

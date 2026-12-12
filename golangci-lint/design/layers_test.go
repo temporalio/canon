@@ -24,18 +24,18 @@ func TestKennedyLayering(t *testing.T) {
 func (s *kennedyLayeringSuite) TestAnalyzers() {
 	t := s.T()
 	ruletest.RunCasesIn(t, filepath.Join(analysistest.TestData(), "layering"), design.NewAnalyzers,
-		ruletest.Case{Rule: "layer-direction", Patterns: []string{
+		ruletest.Case{Rule: "import-layer-direction", Patterns: []string{
 			"api/...", "app/...", "business/core", "business/data", "foundation/base", "foundation/web", "unlayered",
 		}},
-		ruletest.Case{Rule: "no-same-layer-imports", Patterns: []string{"business/sdk/...", "business/domain/..."}},
-		ruletest.Case{Rule: "foundation-no-logging", Patterns: []string{"foundation/logger", "foundation/noisy"}},
+		ruletest.Case{Rule: "import-same-layer", Patterns: []string{"business/sdk/...", "business/domain/..."}},
+		ruletest.Case{Rule: "log-foundation", Patterns: []string{"foundation/logger", "foundation/noisy"}},
 		ruletest.Case{
-			Rule:     "no-same-layer-imports",
+			Rule:     "import-same-layer",
 			Settings: `{"layers":[{"name":"svc","paths":["same/**"]}]}`,
 			Patterns: []string{"same/..."},
 		},
 		ruletest.Case{
-			Rule:     "foundation-no-logging",
+			Rule:     "log-foundation",
 			Settings: `{"layers":[{"name":"top","paths":["top/**"]},{"name":"base","paths":["base/**"]}],"foundation":"base"}`,
 			Patterns: []string{"base/...", "top/..."},
 		},
@@ -46,11 +46,11 @@ func (s *kennedyLayeringSuite) TestRejectedSettings() {
 	tests := []struct {
 		rule, settings, want string
 	}{
-		{"layer-direction", `{"layers": null}`, "flag layer_direction.layers: lists no layer"},
-		{"layer-direction", `{"layers": [{"name": "x", "paths": ["a/["]}]}`, "flag layer_direction.layers: glob"},
-		{"layer-direction", `{"layers": [{"paths": ["a/**"]}]}`, "flag layer_direction.layers: layer"},
-		{"no-same-layer-imports", `{"shared": ["a/["]}`, "flag no_same_layer_imports.shared: glob"},
-		{"foundation-no-logging", `{"foundation": "base"}`, "flag foundation_no_logging.foundation: names no layer"},
+		{"import-layer-direction", `{"layers": null}`, "flag import_layer_direction.layers: lists no layer"},
+		{"import-layer-direction", `{"layers": [{"name": "x", "paths": ["a/["]}]}`, "flag import_layer_direction.layers: glob"},
+		{"import-layer-direction", `{"layers": [{"paths": ["a/**"]}]}`, "flag import_layer_direction.layers: layer"},
+		{"import-same-layer", `{"shared": ["a/["]}`, "flag import_same_layer.shared: glob"},
+		{"log-foundation", `{"foundation": "base"}`, "flag log_foundation.foundation: names no layer"},
 	}
 	for _, test := range tests {
 		s.Run(test.rule+" "+test.settings, func(s *kennedyLayeringSuite) {
@@ -66,9 +66,9 @@ func (s *kennedyLayeringSuite) TestRejectedSettings() {
 
 func (s *kennedyLayeringSuite) TestBadFlags() {
 	for _, ruleID := range []string{
-		"layer-direction",
-		"no-same-layer-imports",
-		"foundation-no-logging",
+		"import-layer-direction",
+		"import-same-layer",
+		"log-foundation",
 	} {
 		s.Run(ruleID, func(s *kennedyLayeringSuite) {
 			t := s.T()

@@ -1,5 +1,5 @@
 package bug
 
-const idNoNilChannel = "no-nil-channel"
+const idNoNilChannel = "channel-nil"
 
-const idSenderCloses = "sender-closes"
+const idSenderCloses = "channel-sender-closes"

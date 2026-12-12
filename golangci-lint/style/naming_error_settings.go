@@ -3,8 +3,8 @@ package style
 const namingSource = "Dave Cheney"
 
 // The rule IDs.
-const idTypeInName = "no-type-in-name"
+const idTypeInName = "name-no-type"
 
-const idConsistentNames = "consistent-parameter-names"
+const idConsistentNames = "name-consistent-params"
 
 const idLongVarComment = "name-not-comment"

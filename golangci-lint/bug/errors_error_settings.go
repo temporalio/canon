@@ -1,3 +1,3 @@
 package bug
 
-const idNoErrorText = "no-error-text-inspection"
+const idNoErrorText = "error-text-inspection"

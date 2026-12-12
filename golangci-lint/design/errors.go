@@ -411,12 +411,12 @@ func hasErrorOrBool(info *types.Info, results *ast.FieldList) bool {
 	return false
 }
 
-// inBandErrorHow explains what in-band-error flags.
+// inBandErrorHow explains what error-in-band flags.
 const inBandErrorHow = "In functions with no error or bool result, flags returning -1, \"\" or nil from inside an `if x != nil` " +
 	"check of an error or an `if !ok` check of a bool variable. A bool parameter is an option the caller chose, " +
 	"not the outcome of something the function tried, so `if !enabled { return nil }` is not flagged. Nil returned as a slice or map is an empty collection, " +
 	"not a sentinel, and is not flagged. Nor is a return that follows a call that never returns (see " +
-	"indent-error-flow, plus panic): it is unreachable, so no caller sees its value. Nor is a return inside " +
+	"error-flow-indent, plus panic): it is unreachable, so no caller sees its value. Nor is a return inside " +
 	"`if err != nil` that hands err to the caller in another result, one that uses err or a variable the block " +
 	"assigned from err before the return, as in `result.Error = err.Error(); return result, nil`: that result " +
 	"is the additional value the guidance asks for."

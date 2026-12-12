@@ -23,7 +23,7 @@ func (s *concurrencyConventionsSuite) TestAnalyzers() {
 	ruletest.RunConventionsCases(s.T(), filepath.Join(analysistest.TestData(), "concurrency"), style.NewAnalyzers,
 		"locked-suffix-earned",
 		"mutex-embedded-in-mu",
-		"no-named-mutex",
-		"unguarded-fields-outside-mu",
+		"lock-named-mutex",
+		"lock-unguarded-fields",
 	)
 }

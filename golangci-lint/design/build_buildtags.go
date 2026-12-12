@@ -22,7 +22,7 @@ type helperBuildTagSettings struct {
 
 func helperBuildTagRule() syntax.Definition {
 	info := rule.Info{
-		ID: "test-helper-build-tag", Class: rule.Design,
+		ID: "test-helper-build-tag", Family: "test", Class: rule.Design,
 		Source:  buildConventionSource,
 		Summary: "a test helper file that isn't _test.go has //go:build test_dep",
 	}

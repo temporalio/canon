@@ -1,6 +1,6 @@
 [
   {
-    "rule": "todo-format",
+    "rule": "comment-todo-format",
     "packages": [
       "project/todoname",
       "project/todoticket",
@@ -10,19 +10,19 @@
     ]
   },
   {
-    "rule": "todo-format",
+    "rule": "comment-todo-format",
     "packages": [
       "project/todoticketpattern",
       "project/todoticketgenerated"
     ],
     "settings": {
-      "todo-format": {
+      "comment-todo-format": {
         "pattern": "https://example\\.com/issues/[0-9]+"
       }
     }
   },
   {
-    "rule": "consider-format",
+    "rule": "comment-consider-format",
     "packages": [
       "project/considerformat",
       "project/considerlines"

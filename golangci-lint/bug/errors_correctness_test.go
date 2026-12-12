@@ -13,8 +13,8 @@ import (
 
 // correctnessRules are the rules covered by the original correctness fixtures.
 var errorsCorrectnessRules = []string{
-	"strconv-error",
-	"unchecked-close",
+	"error-strconv",
+	"error-unchecked-close",
 	"error-string-concat",
 }
 

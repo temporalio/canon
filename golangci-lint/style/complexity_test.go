@@ -17,7 +17,7 @@ import (
 	"github.com/temporalio/lintx/internal/ruletest"
 )
 
-const structureComplexityID = "nesting-weighted-length"
+const structureComplexityID = "func-weighted-length"
 
 type structureSuite struct {
 	parallelsuite.Suite[*structureSuite]
@@ -36,7 +36,7 @@ func (s *structureSuite) TestBadFlag() {
 	t := s.T()
 	analyzer := ruletest.Analyzer(t, style.NewAnalyzers, `{"budget": "large"}`, structureComplexityID)
 	results := analysistest.Run(&structureIgnoreErrors{T: t}, filepath.Join(analysistest.TestData(), "idioms"), analyzer, "complexity")
-	if len(results) == 0 || results[0].Err == nil || !strings.Contains(results[0].Err.Error(), "flag nesting_weighted_length.budget") {
+	if len(results) == 0 || results[0].Err == nil || !strings.Contains(results[0].Err.Error(), "flag func_weighted_length.budget") {
 		t.Errorf("results %v, want an error naming the flag", results)
 	}
 }

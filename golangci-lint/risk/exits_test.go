@@ -22,7 +22,7 @@ func TestKennedyProgram(t *testing.T) {
 func (s *kennedyProgramSuite) TestAnalyzers() {
 	t := s.T()
 	ruletest.RunCasesIn(t, filepath.Join(analysistest.TestData(), "program"), risk.NewAnalyzers,
-		ruletest.Case{Rule: "only-main-exits", Patterns: []string{"exits/...", "exitsdefault"}},
-		ruletest.Case{Rule: "only-main-exits", Settings: `{"logging": ["customlog"]}`, Patterns: []string{"exitslog"}},
+		ruletest.Case{Rule: "func-main-exits", Patterns: []string{"exits/...", "exitsdefault"}},
+		ruletest.Case{Rule: "func-main-exits", Settings: `{"logging": ["customlog"]}`, Patterns: []string{"exitslog"}},
 	)
 }

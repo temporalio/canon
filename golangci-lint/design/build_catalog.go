@@ -4,4 +4,4 @@ package design
 const buildSourceGuide = "Temporal convention"
 
 // The rule IDs.
-const idIntegrationTag = "integration-tag-tests-only"
+const idIntegrationTag = "build-integration-tests"

@@ -31,7 +31,7 @@ func (s *errorsGooglestyleSuite) TestAnalyzers() {
 	var facts []analysis.Fact
 	var patterns []string
 	for _, id := range []string{
-		"no-library-panic",
+		"panic-library",
 	} {
 		a := ruletest.Analyzer(t, risk.NewAnalyzers, "", id)
 		byName[a.Name] = a

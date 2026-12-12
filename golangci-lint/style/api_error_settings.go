@@ -1,3 +1,3 @@
 package style
 
-const idVariadic = "variadic-parameters"
+const idVariadic = "func-variadic-params"

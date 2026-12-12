@@ -22,7 +22,7 @@ func TestHttpEdwardsRules(t *testing.T) {
 func (s *httpEdwardsSuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "http"), design.NewAnalyzers,
-		ruletest.Case{Rule: "no-global-dependencies", Patterns: []string{"globals/app"}},
-		ruletest.Case{Rule: "no-global-dependencies", Settings: `{"immutableInitializers": ["globals/custom.newHandlers"]}`, Patterns: []string{"globals/custom"}},
+		ruletest.Case{Rule: "global-dependencies", Patterns: []string{"globals/app"}},
+		ruletest.Case{Rule: "global-dependencies", Settings: `{"immutableInitializers": ["globals/custom.newHandlers"]}`, Patterns: []string{"globals/custom"}},
 	)
 }

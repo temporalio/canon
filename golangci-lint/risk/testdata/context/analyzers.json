@@ -1,6 +1,6 @@
 [
   {
-    "rule": "pebble-iter-context",
+    "rule": "context-pebble-iter",
     "packages": [
       "project/pebbleiter"
     ]

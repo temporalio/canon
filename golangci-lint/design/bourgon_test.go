@@ -23,16 +23,16 @@ func TestBourgonRules(t *testing.T) {
 func (s *bourgonSuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "api"), design.NewAnalyzers,
-		ruletest.Case{Rule: "small-consumer-interfaces", Patterns: []string{"smallinterfaces"}},
-		ruletest.Case{Rule: "small-consumer-interfaces", Settings: `{"maxMethods": 1}`, Patterns: []string{"smallinterfacesconfig"}},
+		ruletest.Case{Rule: "interface-small-consumer", Patterns: []string{"smallinterfaces"}},
+		ruletest.Case{Rule: "interface-small-consumer", Settings: `{"maxMethods": 1}`, Patterns: []string{"smallinterfacesconfig"}},
 	)
 }
 
 func (s *bourgonSuite) TestBadFlag() {
 	t := s.T()
-	analyzer := ruletest.Analyzer(t, design.NewAnalyzers, `{"maxMethods": "many"}`, "small-consumer-interfaces")
+	analyzer := ruletest.Analyzer(t, design.NewAnalyzers, `{"maxMethods": "many"}`, "interface-small-consumer")
 	results := analysistest.Run(&bourgonIgnoreErrors{T: t}, filepath.Join(analysistest.TestData(), "api"), analyzer, "smallinterfacesconfig")
-	if len(results) == 0 || results[0].Err == nil || !strings.Contains(results[0].Err.Error(), "flag small_consumer_interfaces.maxMethods") {
+	if len(results) == 0 || results[0].Err == nil || !strings.Contains(results[0].Err.Error(), "flag interface_small_consumer.maxMethods") {
 		t.Errorf("results %v, want an error naming the flag", results)
 	}
 }

@@ -41,7 +41,7 @@ checks, and are not flagged.`
 
 func requireInSetupRule() syntax.Definition {
 	info := rule.Info{
-		ID: "require-in-setup", Class: rule.Risk,
+		ID: "test-require-setup", Family: "test", Class: rule.Risk,
 		Source:  testsyntax.ConventionSource,
 		Summary: "use require for preconditions and setup checks",
 	}

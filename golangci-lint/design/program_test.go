@@ -27,7 +27,7 @@ func (s *ryerProgramSuite) TestAnalyzers() {
 			"mainrun/noparams", "mainrun/tworesults", "mainrun/wrongresult",
 			"mainrun/conv", "mainrun/logfatal", "mainrun/print", "mainrun/delegates", "mainrun/delegatesapp", "mainrun/delegateschain", "mainrun/delegatesconversion", "mainrun/delegatesindex", "mainrun/nodelegate/...",
 		}},
-		ruletest.Case{Rule: "no-os-globals", Patterns: []string{"osglobals/lib", "osglobals/cmd"}},
+		ruletest.Case{Rule: "global-os", Patterns: []string{"osglobals/lib", "osglobals/cmd"}},
 	)
 }
 

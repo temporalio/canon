@@ -22,6 +22,6 @@ func TestContextEdwardsRules(t *testing.T) {
 func (s *contextEdwardsSuite) TestRules() {
 	t := s.T()
 	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "context"), risk.NewAnalyzers,
-		ruletest.Case{Rule: "db-context", Patterns: []string{"dbctx/app"}},
+		ruletest.Case{Rule: "context-db", Patterns: []string{"dbctx/app"}},
 	)
 }

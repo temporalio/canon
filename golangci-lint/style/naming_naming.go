@@ -11,11 +11,11 @@ import (
 	"github.com/temporalio/lintx/internal/setting"
 )
 
-const genericNameID = "generic-package-name"
+const genericNameID = "package-generic-name"
 
 const namingTestSuffix = "_test"
 
-// genericConfig holds the settings of the generic-package-name rule.
+// genericConfig holds the settings of the package-generic-name rule.
 type genericConfig struct {
 	// Names are the package names that say nothing about their contents.
 	Names []string `json:"names"`

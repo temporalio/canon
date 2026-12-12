@@ -1,5 +1,5 @@
 package design
 
-const idNoSentinels = "no-exported-sentinel-errors"
+const idNoSentinels = "error-exported-sentinels"
 
-const idAssertBehaviour = "assert-error-behaviour"
+const idAssertBehaviour = "error-assert-behaviour"

@@ -17,7 +17,7 @@ const newPrefix = "New"
 // constructorRequiredRule describes the rule that a struct that isn't simple data has a New constructor.
 func constructorRequiredRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "constructor-required", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "a struct that isn't simple data has a New constructor"},
+		Info: rule.Info{ID: "constructor-required", Family: "constructor", Source: apisyntax.ConventionSource, Class: rule.Design, Summary: "a struct that isn't simple data has a New constructor"},
 		Details: "Flags an exported struct type with methods and an unexported field, and no more exported fields " +
 			"than unexported ones, when the package has no " +
 			"constructor for it, whatever its name: a function, or a method of another type (a factory), whose " +
@@ -27,7 +27,7 @@ func constructorRequiredRule() syntax.ConfiguredRule {
 			"data-only structs, which the convention exempts: those with more exported fields than unexported " +
 			"ones (a configuration decoded from YAML, a test double built from handler fields). Nor are types " +
 			"whose zero value is useful, which have nothing required to construct them with, and whose " +
-			"constructor taking nothing useful-zero-value would flag: those whose doc comment declares " +
+			"constructor taking nothing type-useful-zero-value would flag: those whose doc comment declares " +
 			"the zero value valid, usable, ready or useful (as sync.WaitGroup's does), and those no code of the " +
 			"package uses in a way that fails while a field is nil (writing to a map, using a channel, calling " +
 			"a function, reaching through a pointer or interface, including an embedded one, or asserting the " +
@@ -107,7 +107,7 @@ func checkNeedsConstructor(pass *analysis.Pass, spec *ast.TypeSpec, production [
 		return
 	}
 	// A useful zero value has nothing to construct: Cheney's
-	// useful-zero-value rule objects to a constructor that takes nothing.
+	// type-useful-zero-value rule objects to a constructor that takes nothing.
 	if syntax.ZeroValueUseful(pass.TypesInfo, production, syntax.NamedOf(typeName.Type())) {
 		return
 	}

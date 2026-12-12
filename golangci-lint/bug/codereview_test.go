@@ -14,6 +14,6 @@ func TestConcurrencyCodereviewRules(t *testing.T) {
 	t.Parallel()
 	dir := filepath.Join(filepath.Join(analysistest.TestData(), "concurrency"), "codereview", "src")
 	ruletest.RunCodereviewCases(t, bug.NewAnalyzers, dir,
-		ruletest.Case{Rule: "copy-lock", Patterns: []string{"copylock"}},
+		ruletest.Case{Rule: "lock-copy", Patterns: []string{"copylock"}},
 	)
 }

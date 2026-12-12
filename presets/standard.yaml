@@ -21,9 +21,9 @@ linters:
     checks:
       lintx/bug:
         analyzers:
-          historical_offset: true
-          skipped_duration_once: true
           time_domain_mixing: true
+          time_historical_offset: true
+          time_skipped_duration_once: true
       # NilAway reports many findings in an existing code base, so it is
       # offered, not enabled. Opt in with true, ideally together with
       # onelint's new-only setting.

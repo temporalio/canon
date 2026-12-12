@@ -16,7 +16,7 @@ import (
 // ensureDefaultsFirstRule describes the rule that ensureDefaults() is called at the start of the constructor.
 func ensureDefaultsFirstRule() syntax.ConfiguredRule {
 	return syntax.ConfiguredRule{
-		Info: rule.Info{ID: "ensure-defaults-first", Source: optionsyntax.ConventionSource, Class: rule.Risk, Summary: "ensureDefaults() is called at the start of the constructor"},
+		Info: rule.Info{ID: "option-defaults-first", Family: "option", Source: optionsyntax.ConventionSource, Class: rule.Risk, Summary: "ensureDefaults() is called at the start of the constructor"},
 		Details: "In a New* function taking an Options parameter whose type the package declares (another " +
 			"package's Options, such as an SDK's, cannot have this package's private ensureDefaults) that has an " +
 			"ensureDefaults method (a missing one is options-ensure-defaults' finding), flags the parameter when " +
