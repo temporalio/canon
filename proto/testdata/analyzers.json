@@ -1,0 +1,81 @@
+[
+  {
+    "rule": "proto-conversion-error",
+    "packages": [
+      "project/conversionerror"
+    ]
+  },
+  {
+    "rule": "core-api-no-proto",
+    "packages": [
+      "project/coreapi",
+      "project/coreapi/activities",
+      "project/coreapi/server",
+      "project/coreapisupport",
+      "project/coreapiwire",
+      "project/coreapiconvert"
+    ]
+  },
+  {
+    "rule": "core-api-no-proto",
+    "packages": [
+      "project/networkedge/handler",
+      "project/networkedge/apicore"
+    ],
+    "settings": {
+      "core-api-no-proto": {
+        "edge": [
+          "**/v[0-9]*",
+          "**/v[0-9]*/**",
+          "**/server",
+          "**/server/**",
+          "**/client",
+          "**/client/**",
+          "project/networkedge/handler"
+        ]
+      }
+    }
+  },
+  {
+    "rule": "proto-import-edge",
+    "packages": [
+      "project/protoimport",
+      "project/protoimport/client",
+      "project/protoimportsupport",
+      "project/protoimportwire"
+    ]
+  },
+  {
+    "rule": "proto-import-edge",
+    "packages": [
+      "project/networkedge/handler",
+      "project/networkedge/importcore"
+    ],
+    "settings": {
+      "proto-import-edge": {
+        "edge": [
+          "**/v[0-9]*",
+          "**/v[0-9]*/**",
+          "**/server",
+          "**/server/**",
+          "**/client",
+          "**/client/**",
+          "project/networkedge/handler"
+        ]
+      }
+    }
+  },
+  {
+    "rule": "proto-convert-location",
+    "packages": [
+      "project/convertloc",
+      "project/convertloc/v1"
+    ]
+  },
+  {
+    "rule": "proto-time-unix-nanos",
+    "packages": [
+      "project/unixnanos"
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "rule": "lifecycle-constructor-ctx",
+    "packages": [
+      "project/lifecyclector"
+    ]
+  },
+  {
+    "rule": "pebble-iter-context",
+    "packages": [
+      "project/pebbleiter"
+    ]
+  },
+  {
+    "rule": "pebble-no-context-wrapper",
+    "packages": [
+      "project/pebblewrapper"
+    ]
+  }
+]

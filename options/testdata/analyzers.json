@@ -1,0 +1,44 @@
+[
+  {
+    "rule": "required-params-positional",
+    "packages": [
+      "project/requiredpositional"
+    ]
+  },
+  {
+    "rule": "options-struct-name",
+    "packages": [
+      "project/optionsname"
+    ]
+  },
+  {
+    "rule": "options-file",
+    "packages": [
+      "project/optionsfile"
+    ]
+  },
+  {
+    "rule": "options-field-doc",
+    "packages": [
+      "project/optionsfielddoc"
+    ]
+  },
+  {
+    "rule": "options-ensure-defaults",
+    "packages": [
+      "project/ensuredefaults"
+    ]
+  },
+  {
+    "rule": "ensure-defaults-first",
+    "packages": [
+      "project/ensuredefaultsfirst"
+    ]
+  },
+  {
+    "rule": "options-pointer-tristate",
+    "packages": [
+      "project/pointertristate"
+    ]
+  }
+]

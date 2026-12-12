@@ -16,7 +16,7 @@ formatters:
 linters:
   golangci-lint:
     checks:
-      lintx/repoconventions:
+      lintx/time:
         analyzers:
           historical_offset: true
           skipped_duration_once: true

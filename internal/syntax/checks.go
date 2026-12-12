@@ -1,8 +1,11 @@
 package syntax
 
 import (
-	"github.com/temporalio/lintx/internal/rule"
+	"go/ast"
+
 	"golang.org/x/tools/go/analysis"
+
+	"github.com/temporalio/lintx/internal/rule"
 )
 
 // docSeparator separates a rule's summary from the rest of its analyzer's
@@ -66,4 +69,39 @@ func ModulePath(pass *analysis.Pass) string {
 		return ""
 	}
 	return pass.Module.Path
+}
+
+// RuleInfo returns the catalog entry for id.
+func RuleInfo(catalog []rule.Info, id string) rule.Info {
+	for _, entry := range catalog {
+		if entry.ID == id {
+			return entry
+		}
+	}
+	panic("missing rule metadata for " + id)
+}
+
+// NewAnalyzer builds an analyzer whose documentation starts with the rule's summary.
+func NewAnalyzer(info rule.Info, details string, run func(*analysis.Pass) (any, error)) *analysis.Analyzer {
+	return &analysis.Analyzer{
+		Name: rule.AnalyzerName(info.ID),
+		Doc:  AnalyzerDoc(info, details),
+		Run:  run,
+	}
+}
+
+// SourceAnalyzer builds an analyzer for a rule that inspects each non-generated file.
+func SourceAnalyzer(info rule.Info, doc string, check func(*analysis.Pass, *ast.File)) *analysis.Analyzer {
+	return &analysis.Analyzer{
+		Name: rule.AnalyzerName(info.ID),
+		Doc:  doc + docSeparator + citation(info),
+		Run: func(pass *analysis.Pass) (any, error) {
+			for _, file := range pass.Files {
+				if !IsGenerated(file) {
+					check(pass, file)
+				}
+			}
+			return nil, nil
+		},
+	}
 }

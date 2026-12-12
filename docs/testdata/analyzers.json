@@ -1,0 +1,31 @@
+[
+  {
+    "rule": "todo-format",
+    "packages": [
+      "project/todoname",
+      "project/todoticket",
+      "project/todocommentary",
+      "project/todoneedsticket",
+      "project/todoindent"
+    ]
+  },
+  {
+    "rule": "todo-format",
+    "packages": [
+      "project/todoticketpattern",
+      "project/todoticketgenerated"
+    ],
+    "settings": {
+      "todo-format": {
+        "pattern": "https://example\\.com/issues/[0-9]+"
+      }
+    }
+  },
+  {
+    "rule": "consider-format",
+    "packages": [
+      "project/considerformat",
+      "project/considerlines"
+    ]
+  }
+]

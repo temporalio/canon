@@ -1,0 +1,20 @@
+package testing_test
+
+import (
+	"path/filepath"
+	"testing"
+
+	"golang.org/x/tools/go/analysis/analysistest"
+
+	"github.com/temporalio/lintx/internal/ruletest"
+	topic "github.com/temporalio/lintx/testing"
+)
+
+func TestCodereviewRules(t *testing.T) {
+	t.Parallel()
+	dir := filepath.Join(analysistest.TestData(), "codereview", "src")
+	ruletest.RunCodereviewCases(t, topic.NewAnalyzers, dir,
+		ruletest.Case{Rule: "test-failure-message", Patterns: []string{"failuremessage"}},
+		ruletest.Case{Rule: "got-before-want", Patterns: []string{"gotbeforewant"}},
+	)
+}

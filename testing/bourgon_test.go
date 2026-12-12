@@ -1,0 +1,27 @@
+package testing_test
+
+import (
+	"path/filepath"
+	"testing"
+
+	"go.temporal.io/testx/parallelsuite"
+	"golang.org/x/tools/go/analysis/analysistest"
+
+	"github.com/temporalio/lintx/internal/ruletest"
+	topic "github.com/temporalio/lintx/testing"
+)
+
+type bourgonSuite struct {
+	parallelsuite.Suite[*bourgonSuite]
+}
+
+func TestBourgonRules(t *testing.T) {
+	parallelsuite.Run(t, &bourgonSuite{})
+}
+
+func (s *bourgonSuite) TestRules() {
+	t := s.T()
+	ruletest.RunCasesOnceIn(t, filepath.Join(analysistest.TestData(), "bourgon"), topic.NewAnalyzers,
+		ruletest.Case{Rule: "no-test-frameworks", Patterns: []string{"notestframeworks"}},
+	)
+}

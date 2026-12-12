@@ -1,0 +1,42 @@
+[
+  {
+    "rule": "types-minimal-imports",
+    "packages": [
+      "project/typesimports",
+      "server/app/fc"
+    ]
+  },
+  {
+    "rule": "no-component-cycles",
+    "packages": [
+      "project/svc/server",
+      "project/plainpkg"
+    ]
+  },
+  {
+    "rule": "import-boundary",
+    "packages": [
+      "project/api/thing",
+      "project/notapi",
+      "project/apiextra"
+    ],
+    "settings": {
+      "import-boundary": {
+        "inner": "project/api",
+        "outer": "project"
+      }
+    }
+  },
+  {
+    "rule": "import-boundary",
+    "packages": [
+      "project/customapi/inner"
+    ],
+    "settings": {
+      "import-boundary": {
+        "inner": "project/customapi",
+        "outer": "project"
+      }
+    }
+  }
+]

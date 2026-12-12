@@ -1,0 +1,17 @@
+[
+  {
+    "rule": "recoverable-error-returned",
+    "packages": [
+      "project/recoverable"
+    ]
+  },
+  {
+    "rule": "no-panic-with-logger",
+    "packages": [
+      "project/panicwithlogger",
+      "project/panicsupport",
+      "project/panicprefix",
+      "project/panicnotsupport"
+    ]
+  }
+]

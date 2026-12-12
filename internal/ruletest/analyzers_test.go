@@ -87,40 +87,40 @@ func (s *ruletestSuite) TestAnalyzerFailures() {
 // rules returns two rules with analyzers that match them.
 func rules() ([]rule.Info, []*analysis.Analyzer) {
 	infos := []rule.Info{
-		{ID: "test-a", Source: "Test Author, a book", Summary: "first"},
-		{ID: "test-b", Source: "Test Author, a talk", Summary: "second"},
+		{ID: "test-a", Source: "Test Author, a book", Summary: "first", Class: rule.Bug, Family: "api"},
+		{ID: "test-b", Source: "Test Author, a talk", Summary: "second", Class: rule.Risk, Family: "api"},
 	}
 	run := func(*analysis.Pass) (any, error) { return nil, nil }
 	analyzers := []*analysis.Analyzer{
-		{Name: "test_a", Doc: "first\n\nmore\nSource: Test Author, a book.", Run: run},
-		{Name: "test_b", Doc: "second\n\nmore\nSource: Test Author, a talk.", Run: run},
+		{Name: "test_a", Doc: "first\n\nmore\n\nClass: bug.\nSource: Test Author, a book.", Run: run},
+		{Name: "test_b", Doc: "second\n\nmore\n\nClass: risk.\nSource: Test Author, a talk.", Run: run},
 	}
 	return infos, analyzers
 }
 
-func (s *ruletestSuite) TestCheckAnalyzers() {
+func (s *ruletestSuite) TestCheckMetadata() {
 	t := s.T()
 	infos, analyzers := rules()
-	CheckAnalyzers(t, infos, analyzers, "Test Author")
-	wrong := record(func(r Reporter) { CheckAnalyzers(r, infos, analyzers, "Other Author") })
-	if missing := contains(wrong.errors, `rule test-a source "Test Author, a book" does not start with "Other Author"`); len(missing) > 0 {
+	CheckMetadata(t, "api", infos, analyzers)
+	wrong := record(func(r Reporter) { CheckMetadata(r, "http", infos, analyzers) })
+	if missing := contains(wrong.errors, `rule test-a family = "api", want "http"`); len(missing) > 0 {
 		t.Errorf("errors %q lack %q", wrong.errors, missing)
 	}
 	analyzers[1] = &analysis.Analyzer{Name: "test_c", Doc: "unrelated", Run: analyzers[0].Run}
-	mismatched := record(func(r Reporter) { CheckAnalyzers(r, infos, analyzers, "Test Author") })
+	mismatched := record(func(r Reporter) { CheckMetadata(r, "api", infos, analyzers) })
 	if missing := contains(mismatched.errors,
 		`analyzer 1 name = "test_c", want "test_b"`,
 		`analyzer test_c doc "unrelated" does not start with the summary`,
-		`analyzer test_c doc "unrelated" does not end citing "Test Author, a talk"`,
+		`analyzer test_c doc lacks its class and source`,
 	); len(missing) > 0 {
 		t.Errorf("errors %q lack %q", mismatched.errors, missing)
 	}
-	short := record(func(r Reporter) { CheckAnalyzers(r, infos, analyzers[:1], "Test Author") })
+	short := record(func(r Reporter) { CheckMetadata(r, "api", infos, analyzers[:1]) })
 	if !short.fatal {
 		t.Errorf("more rules than analyzers: errors %q, want a fatal failure", short.errors)
 	}
 	invalid := record(func(r Reporter) {
-		CheckAnalyzers(r, infos[:1], []*analysis.Analyzer{{Name: "test-a", Doc: "first\nSource: Test Author, a book."}}, "Test Author")
+		CheckMetadata(r, "api", infos[:1], []*analysis.Analyzer{{Name: "test-a", Doc: "first\nSource: Test Author, a book."}})
 	})
 	if len(invalid.errors) == 0 {
 		t.Errorf("an invalid analyzer: no errors")
