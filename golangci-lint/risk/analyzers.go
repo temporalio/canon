@@ -151,6 +151,16 @@ func definitions() []syntax.Definition {
 		},
 		{Info: rule.Info{ID: lockBlockingID, Family: "lock", Source: hygieneSource, Class: rule.Risk, Summary: "no lock held across a blocking call"}, Build: lockBlocking},
 		{Info: rule.Info{ID: lockOrderID, Family: "lock", Source: hygieneSource, Class: rule.Risk, Summary: "functions taking several locks document the lock order"}, Build: lockOrder},
+		{
+			Info: rule.Info{ID: "map-keys-sorted", Family: "map", Class: rule.Risk, Source: "Temporal workflow determinism guidance", Summary: "sort maps.Keys directly to ensure deterministic iteration"},
+			Details: "In handwritten production Go files, flags references to the standard library's maps.Keys, including " +
+				"function values, unless the reference calls maps.Keys directly as the first argument to slices.Sorted, " +
+				"slices.SortedFunc or slices.SortedStableFunc. Parentheses, explicit type arguments, import aliases and " +
+				"dot imports are allowed in those calls. Collecting keys and sorting the slice later, or passing the iterator " +
+				"to a helper, still triggers a finding. Generated files and _test.go files are skipped. " +
+				"The check applies to packages at any import path. It only checks maps.Keys.",
+			Check: checkMapKeysSorted,
+		},
 		syntax.Configured(ensureDefaultsFirstRule),
 		{
 			Info:    rule.Info{ID: "panic-library", Family: "panic", Source: effectiveGo, Class: rule.Risk, Summary: "keep panic out of library code; return errors"},
