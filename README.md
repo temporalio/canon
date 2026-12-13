@@ -94,10 +94,10 @@ linters:
 Enable adapters directly under `linters` or `formatters`. Install the
 programs they run on `PATH`.
 
-- Linters in [`linters/`](linters) report findings from actionlint,
-  buf lint, hadolint, and shellcheck.
-- Formatters in [`formatters/`](formatters) run buf format,
-  buildifier, and shfmt.
+- Linters in [`linters/`](linters) report findings from tools such as
+  actionlint and shellcheck.
+- Formatters in [`formatters/`](formatters) run tools such as shfmt and
+  buildifier.
 
 ```yaml
 formatters:
