@@ -239,6 +239,23 @@ Run `make validate` with a development build of onelint to check that
 the presets and adapters resolve. Run `make test-adapters` to test
 adapters with recorded tool output.
 
+### Survey analyzers
+
+The [rule survey harness](internal/rulesurvey) runs all canon Go analyzers
+with their default settings. Pass the path to a Git checkout and an output
+directory outside this repository.
+
+```sh
+go run ./internal/rulesurvey/cmd/rulesurvey run -root /path/to/checkout -label sample -out /path/to/output
+go run ./internal/rulesurvey/cmd/rulesurvey aggregate -out /path/to/output
+```
+
+Use `-modules` to survey multiple Go modules and `-tags` or `-module-tags`
+to set build tags. Each run writes `findings.jsonl`, `errors.jsonl`, and
+`run.json` under its label. Aggregation writes `summary.csv`, `zero.txt`,
+and `cofiring.csv` for per-rule counts and rates, rules with zero findings,
+and pairs of rules that report the same line.
+
 ### Release
 
 Run the [Release workflow](.github/workflows/release.yml) from the
