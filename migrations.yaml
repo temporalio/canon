@@ -3,8 +3,3 @@
   to: temporal-testx
   since: v1.2.0
   note: the analyzer keeps its name; list specificerror under analyzers
-- type: package-moved
-  from: presets/go
-  to: presets/default-go
-  since: v1.7.0
-  note: the preset is named canon/default-go, so override comments name canon/default-go
