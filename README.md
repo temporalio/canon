@@ -45,7 +45,7 @@ extends:
 
 | Preset | What it configures |
 | --- | --- |
-| [`canon/standard`](presets/standard.yaml) | Go formatting with gci and gofumpt, selected golangci-lint checks, errortype, workflowcheck, and selected canon bug and style rules, plus the canon tool adapters and onelint's gofix and gomodtidy adapters. |
+| [`canon/standard`](presets/standard.yaml) | Go formatting, a vetted set of linters and analyzers, selected canon rules, and the canon tool adapters. |
 | [`canon/strict`](presets/strict.yaml) | The stricter set, aimed at projects with a lot of AI-generated code. It inherits `standard` today and is where stricter rules will be added first. |
 
 ## Go analyzers
