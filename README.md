@@ -40,14 +40,13 @@ Add a preset to `extends` in `.onelint.yaml`.
 
 ```yaml
 extends:
-  - canon/standard-go
+  - canon/standard
 ```
 
 | Preset | What it configures |
 | --- | --- |
-| [`canon/standard-go`](presets/standard-go.yaml) | Go formatting with gci and gofumpt. Selected golangci-lint checks, errortype, workflowcheck, and selected canon style rules. |
-| [`canon/standard`](presets/standard.yaml) | Everything in `standard-go`, plus selected canon bug rules, the canon tool adapters, and onelint's gofix and gomodtidy adapters. It offers NilAway as an opt-in. |
-| [`canon/strict`](presets/strict.yaml) | Inherits `standard` with the same checks and settings. |
+| [`canon/standard`](presets/standard.yaml) | Go formatting with gci and gofumpt, selected golangci-lint checks, errortype, workflowcheck, and selected canon bug and style rules, plus the canon tool adapters and onelint's gofix and gomodtidy adapters. |
+| [`canon/strict`](presets/strict.yaml) | The stricter set, aimed at projects with a lot of AI-generated code. It inherits `standard` today and is where stricter rules will be added first. |
 
 ## Go analyzers
 
@@ -87,9 +86,9 @@ preset value, name the preset in an override comment. Find its name in
 linters:
   golangci-lint:
     checks:
-      canon/style:
+      canon/bug:
         analyzers:
-          errorf_wrap_last: false # onelint:override canon/standard-go
+          time_domain_mixing: false # onelint:override canon/standard
 ```
 
 ### Settings
