@@ -26,6 +26,7 @@
 //   - http_server_timeouts: every http.Server sets ReadTimeout, ReadHeaderTimeout, WriteTimeout and IdleTimeout
 //   - lock_blocking: no lock held across a blocking call
 //   - lock_order: functions taking several locks document the lock order
+//   - map_keys_sorted: sort maps.Keys directly to ensure deterministic iteration
 //   - option_defaults_first: ensureDefaults() is called at the start of the constructor
 //   - panic_library: keep panic out of library code; return errors
 //   - panic_with_logger: no panic() in production code where a logger is available
