@@ -103,6 +103,7 @@ func definitions() []syntax.Definition {
 			Check:   checkWrapLast,
 		},
 		failpointKeyRule(),
+		fileNameCatchAllRule(),
 		{
 			Info:    rule.Info{ID: "file-place-method", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "methods live with their receiver type"},
 			Details: filePlaceMethodDoc,
