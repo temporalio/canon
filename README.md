@@ -52,12 +52,7 @@ From a module that includes canon, run
 Use the other package names to list their rules.
 
 Rule names start with their subject, such as `test_table_driven`,
-`goroutine_exit`, or `error_wrap`. Subject prefixes include `test`,
-`goroutine`, `lock`, `channel`, `context`, `error`, `time`, `proto`,
-`option`, `constructor`, `interface`, `import`, `package`, `log`, `http`,
-`comment`, `doc`, `name`, `build`, `panic`, `global`, `struct`, and `func`.
-Some rules use more specific subjects, such as `benchmark`, `crypto`, and
-`failpoint`.
+`goroutine_exit`, or `error_wrap`.
 
 ## Presets
 
