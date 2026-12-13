@@ -4,7 +4,7 @@
 
 canon provides Go analyzers and Starlark adapters for [onelint](https://github.com/temporalio/onelint).
 
-## Install and pin
+## Install
 
 Use onelint 0.31 or later. Run `onelint init` in your Git repository and
 keep the `version` it writes to `.onelint.yaml`. Pin canon under
