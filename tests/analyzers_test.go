@@ -70,7 +70,7 @@ func (s *analyzerExportsSuite) TestTotalCount() {
 func (s *analyzerExportsSuite) TestClassPackages() {
 	inventory, err := discoveredAnalyzers()
 	s.Require().NoError(err)
-	prefix := canonModulePath + "/golangci-lint/"
+	prefix := canonModulePath + "/linters/golangci-lint/"
 	counts := make(map[string]int)
 	for pkg, analyzers := range inventory.ByPackage {
 		if strings.HasPrefix(pkg, prefix) {

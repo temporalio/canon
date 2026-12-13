@@ -132,7 +132,7 @@ func (s *presetsSuite) requirePackageAnalyzers(key, source, relative string, val
 	s.Require().NoError(err)
 	module, pin, _ := strings.Cut(source, "@")
 	if module == canonModulePath {
-		relative = path.Join("golangci-lint", relative)
+		relative = path.Join("linters", "golangci-lint", relative)
 	} else {
 		version := inventory.Versions[module]
 		s.Require().NotEmpty(version, "%s has no enumerated version for %s", key, module)

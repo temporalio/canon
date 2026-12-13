@@ -30,7 +30,7 @@ func (s *surveySuite) TestRegistryHasUniqueAnalyzers() {
 
 func (s *surveySuite) TestRegistryIncludesEveryRuleClass() {
 	t := s.T()
-	entries, err := os.ReadDir("../../golangci-lint")
+	entries, err := os.ReadDir("../../linters/golangci-lint")
 	require.NoError(t, err)
 	var want []string
 	for _, entry := range entries {

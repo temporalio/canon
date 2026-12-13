@@ -1,7 +1,7 @@
 name: canon/default-go
 
 requires:
-  onelint: ">= 0.31"
+  onelint: ">= 0.33"
 
 sources:
   canon: github.com/temporalio/canon
