@@ -32,7 +32,31 @@ linters:
 Run `onelint config` to see the effective configuration and
 `onelint check` to check your repository.
 
-## Analyzer classes
+## Presets
+
+Add a preset to `extends` in `.onelint.yaml`.
+
+```yaml
+extends:
+  - canon/standard-go
+```
+
+| Preset | What it configures |
+| --- | --- |
+| [`canon/standard-go`](presets/standard-go.yaml) | Go formatting with gci and gofumpt. Selected golangci-lint checks, errortype, workflowcheck, and selected canon style rules. |
+| [`canon/standard`](presets/standard.yaml) | Everything in `standard-go`, plus selected canon bug rules, the canon tool adapters, and onelint's gofix and gomodtidy adapters. It offers NilAway as an opt-in. |
+| [`canon/strict`](presets/strict.yaml) | Inherits `standard` with the same checks and settings. |
+
+To opt in to NilAway, set `nilaway/.` to `true` under
+`linters.golangci-lint.checks`. Set `new-only: true` under
+`linters.golangci-lint` to limit findings to changed code.
+
+## Go analyzers
+
+The analyzers run through golangci-lint. Configure them under
+`linters.golangci-lint.checks`.
+
+### Classes
 
 The four Go analyzer packages live under `golangci-lint/`. Class describes
 the consequence of breaking a rule.
@@ -54,26 +78,7 @@ Use the other package names to list their rules.
 Rule names start with their subject, such as `test_table_driven`,
 `goroutine_exit`, or `error_wrap`.
 
-## Presets
-
-Add a preset to `extends` in `.onelint.yaml`.
-
-```yaml
-extends:
-  - canon/standard-go
-```
-
-| Preset | What it configures |
-| --- | --- |
-| [`canon/standard-go`](presets/standard-go.yaml) | Go formatting with gci and gofumpt. Selected golangci-lint checks, errortype, workflowcheck, and selected canon style rules. |
-| [`canon/standard`](presets/standard.yaml) | Everything in `standard-go`, plus selected canon bug rules, the canon tool adapters, and onelint's gofix and gomodtidy adapters. It offers NilAway as an opt-in. |
-| [`canon/strict`](presets/strict.yaml) | Inherits `standard` with the same checks and settings. |
-
-To opt in to NilAway, set `nilaway/.` to `true` under
-`linters.golangci-lint.checks`. Set `new-only: true` under
-`linters.golangci-lint` to limit findings to changed code.
-
-## Enable or disable analyzers
+### Enable or disable
 
 Under `linters.golangci-lint.checks`, use the class key and list rules by
 name under `analyzers`. Set each rule to `true` or `false`. To change a
@@ -89,25 +94,7 @@ linters:
           errorf_wrap_last: false # onelint:override canon/standard-go
 ```
 
-## Tool adapters
-
-Enable adapters directly under `linters` or `formatters`. Install the
-programs they run on `PATH`.
-
-- Linters in [`linters/`](linters) report findings from tools such as
-  actionlint and shellcheck.
-- Formatters in [`formatters/`](formatters) run tools such as shfmt and
-  buildifier.
-
-```yaml
-formatters:
-  canon/shfmt: true
-
-linters:
-  canon/shellcheck: true
-```
-
-## Settings
+### Settings
 
 Put settings under the analyzer's `settings` key. Each setting key is the
 name of an analyzer flag. A rule's settings are read when the rule first
@@ -133,7 +120,7 @@ linters:
 For preset overrides, `exclude`, and `new-only`, see the
 [onelint configuration docs](https://github.com/temporalio/onelint#configuration).
 
-## Suppression comments
+### Suppression comments
 
 onelint registers each enabled analyzer as a golangci-lint linter using its
 analyzer name. Use `//nolint:errorf_wrap_last` to suppress that rule.
@@ -147,6 +134,24 @@ example, `context_key_type` honors `//nolint:revive`,
 mirrored finding before golangci-lint sees it. Use one linter name for the
 finding so `nolintlint` sees a used directive. If only canon reports the
 finding, use the canon analyzer name.
+
+## Other tools
+
+Enable adapters directly under `linters` or `formatters`. Install the
+programs they run on `PATH`.
+
+- Linters in [`linters/`](linters) report findings from tools such as
+  actionlint and shellcheck.
+- Formatters in [`formatters/`](formatters) run tools such as shfmt and
+  buildifier.
+
+```yaml
+formatters:
+  canon/shfmt: true
+
+linters:
+  canon/shellcheck: true
+```
 
 ## Writing for canon
 
