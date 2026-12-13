@@ -7,6 +7,7 @@ import (
 	"go/types"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
@@ -90,7 +91,7 @@ func checkVariadic(pass *analysis.Pass) {
 // testedElsewhere reports whether this pass sees a package without its test
 // files while its directory has test files in the same package: the test
 // variant of the package sees every call, so only it is checked.
-func testedElsewhere(pass *analysis.Pass) bool {
+func testedElsewhere(pass *analysis.Pass, inactiveFiles ...string) bool {
 	for _, file := range pass.Files {
 		if syntax.IsTest(pass.Fset, file) {
 			return false
@@ -104,7 +105,11 @@ func testedElsewhere(pass *analysis.Pass) bool {
 		if !strings.HasSuffix(entry.Name(), apiTestFileSuffix) {
 			continue
 		}
-		clause, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, entry.Name()), nil, parser.PackageClauseOnly)
+		name := filepath.Join(dir, entry.Name())
+		if slices.Contains(inactiveFiles, name) {
+			continue
+		}
+		clause, err := parser.ParseFile(token.NewFileSet(), name, nil, parser.PackageClauseOnly)
 		if err == nil && clause.Name.Name == pass.Pkg.Name() {
 			return true
 		}

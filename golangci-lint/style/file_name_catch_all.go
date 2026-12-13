@@ -1,0 +1,45 @@
+package style
+
+import (
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"golang.org/x/tools/go/analysis"
+
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/setting"
+	"github.com/temporalio/canon/internal/syntax"
+)
+
+type catchAllFileSettings struct {
+	// Names are the catch-all file stems to flag.
+	Names []string `json:"names"`
+}
+
+func fileNameCatchAllRule() syntax.Definition {
+	return syntax.Definition{
+		Info: rule.Info{ID: "file-name-catch-all", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "name files after their concern"},
+		Details: `Flags Go files with a catch-all name, including test and generated files.
+Matching is case-sensitive on the whole filename stem after removing .go
+and an optional trailing _test. The "names" setting replaces the defaults
+(util, utils, helpers, common, misc, shared). Package names are checked by
+package_generic_name.`,
+		Configure: func(analyzer *analysis.Analyzer) {
+			settings := setting.Plain(analyzer, catchAllFileSettings{
+				Names: []string{"util", "utils", "helpers", "common", "misc", "shared"},
+			})
+			analyzer.Run = setting.Run(settings, checkFileNameCatchAll)
+		},
+	}
+}
+
+func checkFileNameCatchAll(pass *analysis.Pass, config catchAllFileSettings) {
+	for _, file := range pass.Files {
+		name := filepath.Base(pass.Fset.File(file.Package).Name())
+		stem := strings.TrimSuffix(strings.TrimSuffix(name, ".go"), "_test")
+		if slices.Contains(config.Names, stem) {
+			pass.Reportf(file.Package, "file %s is named after a catch-all. Name it after its concern", name)
+		}
+	}
+}
