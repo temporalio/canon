@@ -153,7 +153,7 @@ linters:
   canon/shellcheck: true
 ```
 
-## Writing for canon
+## Contributing
 
 ### Add an analyzer
 
