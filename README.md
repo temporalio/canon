@@ -2,6 +2,23 @@
 
 canon provides Go analyzers and Starlark adapters for [onelint](https://github.com/temporalio/onelint).
 
+The project was called lintx through v1.7.0. The [old repository URL](https://github.com/temporalio/lintx)
+redirects to the canon repository. The Go module path is now
+`github.com/temporalio/canon`.
+
+In `.onelint.yaml`, rename the source alias to `canon` and change
+`lintx/...` keys and references to `canon/...`. Pin a release published
+under the new module path with `canon: github.com/temporalio/canon@<version>`.
+
+| Configuration | Before | After |
+| --- | --- | --- |
+| `sources` | `lintx: github.com/temporalio/lintx@<version>` | `canon: github.com/temporalio/canon@<version>` |
+| `extends` | `- lintx/standard-go` | `- canon/standard-go` |
+| Class key | `lintx/style:` | `canon/style:` |
+
+The preset names are now `canon/standard`, `canon/standard-go`, and
+`canon/strict`. Use the new names in override comments as well.
+
 ## Install and pin
 
 Use onelint 0.31 or later. Run `onelint init` in your Git repository and
