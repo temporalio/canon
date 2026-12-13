@@ -49,10 +49,6 @@ extends:
 | [`canon/standard`](presets/standard.yaml) | Everything in `standard-go`, plus selected canon bug rules, the canon tool adapters, and onelint's gofix and gomodtidy adapters. It offers NilAway as an opt-in. |
 | [`canon/strict`](presets/strict.yaml) | Inherits `standard` with the same checks and settings. |
 
-To opt in to NilAway, set `nilaway/.` to `true` under
-`linters.golangci-lint.checks`. Set `new-only: true` under
-`linters.golangci-lint` to limit findings to changed code.
-
 ## Go analyzers
 
 The analyzers run through golangci-lint. Configure them under
