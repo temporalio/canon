@@ -43,10 +43,10 @@ extends:
   - canon/standard
 ```
 
-| Preset | What it configures |
+| Preset | When to use it |
 | --- | --- |
-| [`canon/standard`](presets/standard.yaml) | Go formatting, a vetted set of linters and analyzers, selected canon rules, and the canon tool adapters. |
-| [`canon/strict`](presets/strict.yaml) | The stricter set, aimed at projects with a lot of AI-generated code. It inherits `standard` today and is where stricter rules will be added first. |
+| [`canon/standard`](presets/standard.yaml) | The default for Go projects: formatting, a baseline of linters and analyzers, selected canon rules, and the tool adapters. |
+| [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It inherits `standard` today, and stricter rules will be added here first. |
 
 ## Go analyzers
 
