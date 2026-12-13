@@ -104,6 +104,11 @@ func definitions() []syntax.Definition {
 		},
 		failpointKeyRule(),
 		{
+			Info:    rule.Info{ID: "file-place-method", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "methods live with their receiver type"},
+			Details: filePlaceMethodDoc,
+			Check:   checkFilePlaceMethod,
+		},
+		{
 			Info:    rule.Info{ID: "format-quote-verb", Family: "format", Source: rule.GoogleStyle, Class: rule.Style, Summary: "use %q for strings that need quoting"},
 			Details: formatQuoteVerbDoc,
 			Configure: func(analyzer *analysis.Analyzer) {

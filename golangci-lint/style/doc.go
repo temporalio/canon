@@ -17,6 +17,7 @@
 //   - error_wrap: wrap errors with context when returning them up a layer
 //   - errorf_wrap_last: put %w at the end: "...: %w"
 //   - failpoint_key_enum: failpoint keys are constants of the failpoint key enum
+//   - file_place_method: methods live with their receiver type
 //   - format_quote_verb: use %q for strings that need quoting
 //   - func_goto: no goto
 //   - func_line_of_sight: line of sight: the happy path stays at the left margin
