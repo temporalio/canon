@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/temporalio/canon)](https://github.com/temporalio/canon/releases)
 
-canon provides Go analyzers and Starlark adapters for [onelint](https://github.com/temporalio/onelint).
+Go analyzers, tool adapters and presets for [onelint](https://github.com/temporalio/onelint).
 
 ## Install
 
