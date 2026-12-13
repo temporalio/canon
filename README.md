@@ -148,25 +148,6 @@ mirrored finding before golangci-lint sees it. Use one linter name for the
 finding so `nolintlint` sees a used directive. If only canon reports the
 finding, use the canon analyzer name.
 
-## Upgrading from 1.x
-
-Rules were regrouped by class, and some were renamed. Use each rule's
-class to choose its `canon/<class>` key under
-`linters.golangci-lint.checks` and its Go import path,
-`github.com/temporalio/canon/golangci-lint/<class>`. Under `analyzers`,
-use the current rule name. Update any `//nolint` comments that name a
-renamed rule. See the rename table in the
-[release notes](https://github.com/temporalio/canon/releases).
-
-Replace the former `presets/go` entry in `extends` with `canon/standard-go` and
-use `# onelint:override canon/standard-go` for overrides of that preset.
-Use `canon/standard` for the preset that includes adapters and
-`canon/strict` for the preset that inherits it. Adapter keys such as
-`canon/shellcheck` and `canon/shfmt` go directly under `linters` and
-`formatters`, respectively.
-
-Update the canon pin, then run `onelint config` and `onelint check`.
-
 ## Writing for canon
 
 ### Add an analyzer
