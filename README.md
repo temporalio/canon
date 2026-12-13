@@ -92,7 +92,7 @@ linters:
 ## Tool adapters
 
 Enable adapters directly under `linters` or `formatters`. Install the
-programs they run on `PATH`. Both Buf adapters run `buf`.
+programs they run on `PATH`.
 
 - Linters in [`linters/`](linters) report findings from actionlint,
   buf lint, hadolint, and shellcheck.
