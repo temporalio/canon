@@ -5,6 +5,6 @@
   note: the analyzer keeps its name; list specificerror under analyzers
 - type: package-moved
   from: presets/go
-  to: presets/standard-go
+  to: presets/default-go
   since: v1.7.0
-  note: the preset is named canon/standard-go, so override comments name canon/standard-go
+  note: the preset is named canon/default-go, so override comments name canon/default-go

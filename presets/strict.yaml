@@ -4,6 +4,6 @@ requires:
   onelint: ">= 0.31"
 
 # A placeholder for the strictest set of rules. It adds nothing to
-# the class selections inherited from canon/standard yet.
+# the class selections inherited from canon/default yet.
 extends:
-  - ./standard.yaml
+  - ./default.yaml

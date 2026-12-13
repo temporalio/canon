@@ -1,10 +1,10 @@
-name: canon/standard
+name: canon/default
 
 requires:
   onelint: ">= 0.31"
 
 extends:
-  - ./standard-go.yaml
+  - ./default-go.yaml
 
 sources:
   canon: github.com/temporalio/canon

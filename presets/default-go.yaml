@@ -1,4 +1,4 @@
-name: canon/standard-go
+name: canon/default-go
 
 requires:
   onelint: ">= 0.31"

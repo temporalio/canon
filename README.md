@@ -40,13 +40,13 @@ Add a preset to `extends` in `.onelint.yaml`.
 
 ```yaml
 extends:
-  - canon/standard
+  - canon/default
 ```
 
 | Preset | When to use it |
 | --- | --- |
-| [`canon/standard`](presets/standard.yaml) | The default for Go projects: formatting, a baseline of linters and analyzers, selected canon rules, and the tool adapters. |
-| [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It inherits `standard` today, and stricter rules will be added here first. |
+| [`canon/default`](presets/default.yaml) | The default: formatting, a baseline of linters and analyzers, selected canon rules, and the tool adapters. |
+| [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It inherits `default` today, and stricter rules will be added here first. |
 
 ## Go analyzers
 
@@ -88,7 +88,7 @@ linters:
     checks:
       canon/bug:
         analyzers:
-          time_domain_mixing: false # onelint:override canon/standard
+          time_domain_mixing: false # onelint:override canon/default
 ```
 
 ### Settings

@@ -26,15 +26,15 @@ func (s *presetsSuite) TestDefinitions() {
 	paths, err := fs.Glob(os.DirFS(presetsDir), "*.yaml")
 	s.NoError(err)
 	layers := map[string][]string{
-		"standard-go.yaml": nil,
-		"standard.yaml":    {"./standard-go.yaml"},
-		"strict.yaml":      {"./standard.yaml"},
+		"default-go.yaml": nil,
+		"default.yaml":    {"./default-go.yaml"},
+		"strict.yaml":     {"./default.yaml"},
 	}
 	classSelections := map[string]map[string][]string{
-		"standard-go.yaml": {
+		"default-go.yaml": {
 			"canon/style": {"channel_direction", "errorf_wrap_last", "format_quote_verb", "package_generic_name", "signature_layout"},
 		},
-		"standard.yaml": {
+		"default.yaml": {
 			"canon/bug": {"time_domain_mixing", "time_historical_offset", "time_skipped_duration_once"},
 		},
 		"strict.yaml": {},
