@@ -116,18 +116,9 @@ For preset overrides, `exclude`, and `new-only`, see the
 
 ### Suppression comments
 
-onelint registers each enabled analyzer as a golangci-lint linter using its
-analyzer name. Use `//nolint:errorf_wrap_last` to suppress that rule.
-golangci-lint also handles `//nolint` and `//nolint:all`.
-
-A rule that mirrors another check honors that check's directives. For
-example, `context_key_type` honors `//nolint:revive`,
-`//revive:disable-next-line:context-keys-type`, and
-`//lint:ignore SA1029 reason`. Staticcheck also accepts
-`//lint:file-ignore` with the check name and a reason. canon drops the
-mirrored finding before golangci-lint sees it. Use one linter name for the
-finding so `nolintlint` sees a used directive. If only canon reports the
-finding, use the canon analyzer name.
+Suppress a rule with `//nolint:<rule>`, as for any golangci-lint linter. A rule
+that mirrors another linter's check also honors that linter's directives, so
+existing suppressions keep working.
 
 ## Other tools
 
