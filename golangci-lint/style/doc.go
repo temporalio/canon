@@ -18,6 +18,7 @@
 //   - errorf_wrap_last: put %w at the end: "...: %w"
 //   - failpoint_key_enum: failpoint keys are constants of the failpoint key enum
 //   - file_name_catch_all: name files after their concern
+//   - file_place_helper: a helper used in one file lives in that file
 //   - file_place_method: methods live with their receiver type
 //   - file_place_type: one type with methods per file, named after the type
 //   - format_quote_verb: use %q for strings that need quoting

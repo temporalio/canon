@@ -105,6 +105,11 @@ func definitions() []syntax.Definition {
 		failpointKeyRule(),
 		fileNameCatchAllRule(),
 		{
+			Info:    rule.Info{ID: "file-place-helper", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "a helper used in one file lives in that file"},
+			Details: filePlaceHelperDoc,
+			Check:   checkFilePlaceHelper,
+		},
+		{
 			Info:    rule.Info{ID: "file-place-method", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "methods live with their receiver type"},
 			Details: filePlaceMethodDoc,
 			Check:   checkFilePlaceMethod,
