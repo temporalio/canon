@@ -15,8 +15,8 @@ import (
 	"golang.org/x/tools/go/analysis/checker"
 	"golang.org/x/tools/go/packages"
 
-	"github.com/temporalio/lintx/golangci-lint/design"
-	"github.com/temporalio/lintx/internal/ruletest"
+	"github.com/temporalio/canon/golangci-lint/design"
+	"github.com/temporalio/canon/internal/ruletest"
 )
 
 type repoConventionsTestingSuite struct {

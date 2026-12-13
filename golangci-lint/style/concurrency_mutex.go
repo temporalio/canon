@@ -6,9 +6,9 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/rule"
-	"github.com/temporalio/lintx/internal/syncsyntax"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/syncsyntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // muEmbeddedMutexRule describes the rule that a struct's mutex is embedded, unnamed, in a field named mu of anonymous struct type.

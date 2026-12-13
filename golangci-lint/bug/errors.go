@@ -11,8 +11,8 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/errorsyntax"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/errorsyntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // noErrorTextDetail explains what idNoErrorText flags.

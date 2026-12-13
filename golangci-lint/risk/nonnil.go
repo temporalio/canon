@@ -12,8 +12,8 @@ import (
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/cfg"
 
-	"github.com/temporalio/lintx/internal/protosyntax"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/protosyntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // panicBuiltin is the built-in function that never returns.

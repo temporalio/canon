@@ -9,7 +9,7 @@ import (
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/types/typeutil"
 
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // lengthOnlyArgs is the number of arguments of make([]E, n): the type and

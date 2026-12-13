@@ -1,11 +1,11 @@
-name: lintx/standard-go
+name: canon/standard-go
 
 requires:
   onelint: ">= 0.31"
 
 sources:
+  canon: github.com/temporalio/canon
   errortype: fillmore-labs.com/errortype@v0.0.7
-  lintx: github.com/temporalio/lintx
   # Pinned to the commit that added the analyzer package, until workflowcheck releases it.
   workflowcheck: go.temporal.io/sdk/contrib/tools/workflowcheck@v0.6.1-0.20261207193001-420b55e54cd6
 
@@ -22,6 +22,13 @@ linters:
     checks:
       # Only the linters listed here run; every other golangci-lint linter is
       # off, so an upgrade cannot add linters to the set.
+      canon/style:
+        analyzers:
+          channel_direction: true
+          errorf_wrap_last: true
+          format_quote_verb: true
+          package_generic_name: true
+          signature_layout: true
       depguard:
         settings:
           rules:
@@ -62,13 +69,6 @@ linters:
           disable: [fieldalignment]
       ineffassign: true
       iotamixing: true
-      lintx/style:
-        analyzers:
-          channel_direction: true
-          errorf_wrap_last: true
-          format_quote_verb: true
-          package_generic_name: true
-          signature_layout: true
       nilerr: true
       revive:
         exclude:

@@ -9,8 +9,8 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/errorsyntax"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/errorsyntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // errorHandlingRules are the rules about what code does with an error it

@@ -1,7 +1,7 @@
 package rule_test
 
 import (
-	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/canon/internal/rule"
 )
 
 func (s *ruleSuite) TestMirroringDoesNotShareMirrors() {

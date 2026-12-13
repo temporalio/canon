@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // checked is a parsed and type-checked package.

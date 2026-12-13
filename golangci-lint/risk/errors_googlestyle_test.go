@@ -9,9 +9,9 @@ import (
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/temporalio/lintx/golangci-lint/risk"
-	"github.com/temporalio/lintx/internal/rule"
-	"github.com/temporalio/lintx/internal/ruletest"
+	"github.com/temporalio/canon/golangci-lint/risk"
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/ruletest"
 )
 
 type errorsGooglestyleSuite struct {

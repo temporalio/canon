@@ -9,9 +9,9 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/protosyntax"
-	"github.com/temporalio/lintx/internal/rule"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/protosyntax"
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // edgeSettings says which packages are at the network edge.

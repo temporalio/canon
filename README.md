@@ -1,12 +1,29 @@
-# lintx
+# canon
 
-lintx provides Go analyzers and Starlark adapters for [onelint](https://github.com/temporalio/onelint).
+canon provides Go analyzers and Starlark adapters for [onelint](https://github.com/temporalio/onelint).
+
+The project was called lintx through v1.7.0. The [old repository URL](https://github.com/temporalio/lintx)
+redirects to the canon repository. The Go module path is now
+`github.com/temporalio/canon`.
+
+In `.onelint.yaml`, rename the source alias to `canon` and change
+`lintx/...` keys and references to `canon/...`. Pin a release published
+under the new module path with `canon: github.com/temporalio/canon@<version>`.
+
+| Configuration | Before | After |
+| --- | --- | --- |
+| `sources` | `lintx: github.com/temporalio/lintx@<version>` | `canon: github.com/temporalio/canon@<version>` |
+| `extends` | `- lintx/standard-go` | `- canon/standard-go` |
+| Class key | `lintx/style:` | `canon/style:` |
+
+The preset names are now `canon/standard`, `canon/standard-go`, and
+`canon/strict`. Use the new names in override comments as well.
 
 ## Install and pin
 
 Use onelint 0.31 or later. Run `onelint init` in your Git repository and
-keep the `version` it writes to `.onelint.yaml`. Pin lintx under
-`sources`. Replace `<version>` with the lintx release tag, including its
+keep the `version` it writes to `.onelint.yaml`. Pin canon under
+`sources`. Replace `<version>` with the canon release tag, including its
 leading `v`.
 
 This example enables `test_specific_error`, which checks tests that
@@ -16,7 +33,7 @@ assert only the presence of an error.
 version: 0.31.0
 
 sources:
-  lintx: github.com/temporalio/lintx@<version>
+  canon: github.com/temporalio/canon@<version>
 
 formatters:
   golangci-lint: false
@@ -24,7 +41,7 @@ formatters:
 linters:
   golangci-lint:
     checks:
-      lintx/risk:
+      canon/risk:
         analyzers:
           test_specific_error: true
 ```
@@ -39,16 +56,16 @@ the consequence of breaking a rule.
 
 | Package | onelint key | Class |
 | --- | --- | --- |
-| [`bug`](golangci-lint/bug) | `lintx/bug` | The flagged pattern is wrong or insecure whenever it runs. |
-| [`risk`](golangci-lint/risk) | `lintx/risk` | The pattern works today but hurts under an extra condition. |
-| [`design`](golangci-lint/design) | `lintx/design` | Breaking the rule changes how code can be tested, built, imported, or reused. |
-| [`style`](golangci-lint/style) | `lintx/style` | Behavior stays the same. Only readability or consistency changes. |
+| [`bug`](golangci-lint/bug) | `canon/bug` | The flagged pattern is wrong or insecure whenever it runs. |
+| [`risk`](golangci-lint/risk) | `canon/risk` | The pattern works today but hurts under an extra condition. |
+| [`design`](golangci-lint/design) | `canon/design` | Breaking the rule changes how code can be tested, built, imported, or reused. |
+| [`style`](golangci-lint/style) | `canon/style` | Behavior stays the same. Only readability or consistency changes. |
 
 Findings start with the class in brackets, such as `[bug]`. Each analyzer's
 documentation includes a `Class:` line and a `Source:` line.
 
-From a module that includes lintx, run
-`go doc github.com/temporalio/lintx/golangci-lint/bug` to list the bug rules.
+From a module that includes canon, run
+`go doc github.com/temporalio/canon/golangci-lint/bug` to list the bug rules.
 Use the other package names to list their rules.
 
 Rule names start with their subject, such as `test_table_driven`,
@@ -65,14 +82,14 @@ Add a preset to `extends` in `.onelint.yaml`.
 
 ```yaml
 extends:
-  - lintx/standard-go
+  - canon/standard-go
 ```
 
 | Preset | What it configures |
 | --- | --- |
-| [`lintx/standard-go`](presets/standard-go.yaml) | Go formatting with gci and gofumpt. Selected golangci-lint checks, errortype, workflowcheck, and selected lintx style rules. |
-| [`lintx/standard`](presets/standard.yaml) | Everything in `standard-go`, plus selected lintx bug rules, the lintx tool adapters, and onelint's gofix and gomodtidy adapters. It offers NilAway as an opt-in. |
-| [`lintx/strict`](presets/strict.yaml) | Inherits `standard` with the same checks and settings. |
+| [`canon/standard-go`](presets/standard-go.yaml) | Go formatting with gci and gofumpt. Selected golangci-lint checks, errortype, workflowcheck, and selected canon style rules. |
+| [`canon/standard`](presets/standard.yaml) | Everything in `standard-go`, plus selected canon bug rules, the canon tool adapters, and onelint's gofix and gomodtidy adapters. It offers NilAway as an opt-in. |
+| [`canon/strict`](presets/strict.yaml) | Inherits `standard` with the same checks and settings. |
 
 To opt in to NilAway, set `nilaway/.` to `true` under
 `linters.golangci-lint.checks`. Set `new-only: true` under
@@ -89,9 +106,9 @@ preset value, name the preset in an override comment. Find its name in
 linters:
   golangci-lint:
     checks:
-      lintx/style:
+      canon/style:
         analyzers:
-          errorf_wrap_last: false # onelint:override lintx/standard-go
+          errorf_wrap_last: false # onelint:override canon/standard-go
 ```
 
 ## Tool adapters
@@ -106,10 +123,10 @@ programs they run on `PATH`. Both Buf adapters run `buf`.
 
 ```yaml
 formatters:
-  lintx/shfmt: true
+  canon/shfmt: true
 
 linters:
-  lintx/shellcheck: true
+  canon/shellcheck: true
 ```
 
 ## Settings
@@ -124,7 +141,7 @@ Use a quoted JSON string for a flag that expects a JSON array of scalars.
 linters:
   golangci-lint:
     checks:
-      lintx/design:
+      canon/design:
         analyzers:
           import_layer_direction:
             settings:
@@ -148,31 +165,31 @@ A rule that mirrors another check honors that check's directives. For
 example, `context_key_type` honors `//nolint:revive`,
 `//revive:disable-next-line:context-keys-type`, and
 `//lint:ignore SA1029 reason`. Staticcheck also accepts
-`//lint:file-ignore` with the check name and a reason. lintx drops the
+`//lint:file-ignore` with the check name and a reason. canon drops the
 mirrored finding before golangci-lint sees it. Use one linter name for the
-finding so `nolintlint` sees a used directive. If only lintx reports the
-finding, use the lintx analyzer name.
+finding so `nolintlint` sees a used directive. If only canon reports the
+finding, use the canon analyzer name.
 
 ## Upgrading from 1.x
 
 Rules were regrouped by class, and some were renamed. Use each rule's
-class to choose its `lintx/<class>` key under
+class to choose its `canon/<class>` key under
 `linters.golangci-lint.checks` and its Go import path,
-`github.com/temporalio/lintx/golangci-lint/<class>`. Under `analyzers`,
+`github.com/temporalio/canon/golangci-lint/<class>`. Under `analyzers`,
 use the current rule name. Update any `//nolint` comments that name a
 renamed rule. See the rename table in the
-[release notes](https://github.com/temporalio/lintx/releases).
+[release notes](https://github.com/temporalio/canon/releases).
 
-Replace `lintx/presets/go` in `extends` with `lintx/standard-go` and
-use `# onelint:override lintx/standard-go` for overrides of that preset.
-Use `lintx/standard` for the preset that includes adapters and
-`lintx/strict` for the preset that inherits it. Adapter keys such as
-`lintx/shellcheck` and `lintx/shfmt` go directly under `linters` and
+Replace the former `presets/go` entry in `extends` with `canon/standard-go` and
+use `# onelint:override canon/standard-go` for overrides of that preset.
+Use `canon/standard` for the preset that includes adapters and
+`canon/strict` for the preset that inherits it. Adapter keys such as
+`canon/shellcheck` and `canon/shfmt` go directly under `linters` and
 `formatters`, respectively.
 
-Update the lintx pin, then run `onelint config` and `onelint check`.
+Update the canon pin, then run `onelint config` and `onelint check`.
 
-## Writing for lintx
+## Writing for canon
 
 ### Add an analyzer
 

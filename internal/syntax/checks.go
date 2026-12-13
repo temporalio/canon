@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/canon/internal/rule"
 )
 
 // docSeparator separates a rule's summary from the rest of its analyzer's

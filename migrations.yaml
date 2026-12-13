@@ -7,4 +7,4 @@
   from: presets/go
   to: presets/standard-go
   since: v1.7.0
-  note: the preset is named lintx/standard-go, so override comments name lintx/standard-go
+  note: the preset is named canon/standard-go, so override comments name canon/standard-go

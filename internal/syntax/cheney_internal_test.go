@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/syntax"
 	"go.temporal.io/testx/parallelsuite"
 )
 

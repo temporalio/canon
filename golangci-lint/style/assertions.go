@@ -3,9 +3,9 @@ package style
 import (
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/rule"
-	"github.com/temporalio/lintx/internal/syntax"
-	"github.com/temporalio/lintx/internal/testsyntax"
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/syntax"
+	"github.com/temporalio/canon/internal/testsyntax"
 )
 
 type assertionLibrarySettings struct {

@@ -1,6 +1,6 @@
 package syntax_test
 
-import "github.com/temporalio/lintx/internal/syntax"
+import "github.com/temporalio/canon/internal/syntax"
 
 // zeroValues is a package with a type for each way ZeroValueUseful tells a
 // useful zero value from one that needs initialisation.

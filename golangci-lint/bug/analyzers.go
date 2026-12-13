@@ -4,12 +4,12 @@ import (
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/buildssa"
 
-	"github.com/temporalio/lintx/internal/errorsyntax"
-	"github.com/temporalio/lintx/internal/rule"
-	"github.com/temporalio/lintx/internal/runcache"
-	"github.com/temporalio/lintx/internal/syncsyntax"
-	"github.com/temporalio/lintx/internal/syntax"
-	"github.com/temporalio/lintx/internal/testsyntax"
+	"github.com/temporalio/canon/internal/errorsyntax"
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/runcache"
+	"github.com/temporalio/canon/internal/syncsyntax"
+	"github.com/temporalio/canon/internal/syntax"
+	"github.com/temporalio/canon/internal/testsyntax"
 )
 
 // Analyzers are the package's analyzers. Each reads its settings from its

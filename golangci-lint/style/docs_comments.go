@@ -10,8 +10,8 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/setting"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/setting"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // minRestatedWords is the fewest content words a comment needs before it can

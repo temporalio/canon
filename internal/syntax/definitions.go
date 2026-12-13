@@ -5,9 +5,9 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/mirrors"
-	"github.com/temporalio/lintx/internal/rule"
-	"github.com/temporalio/lintx/internal/setting"
+	"github.com/temporalio/canon/internal/mirrors"
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/setting"
 )
 
 // Definition describes one rule and how it is checked. A rule can report

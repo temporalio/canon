@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/canon/internal/rule"
 )
 
 // CheckMirrors checks that each rule that mirrors another linter's check

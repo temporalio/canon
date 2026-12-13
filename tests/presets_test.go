@@ -32,10 +32,10 @@ func (s *presetsSuite) TestDefinitions() {
 	}
 	classSelections := map[string]map[string][]string{
 		"standard-go.yaml": {
-			"lintx/style": {"channel_direction", "errorf_wrap_last", "format_quote_verb", "package_generic_name", "signature_layout"},
+			"canon/style": {"channel_direction", "errorf_wrap_last", "format_quote_verb", "package_generic_name", "signature_layout"},
 		},
 		"standard.yaml": {
-			"lintx/bug": {"time_domain_mixing", "time_historical_offset", "time_skipped_duration_once"},
+			"canon/bug": {"time_domain_mixing", "time_historical_offset", "time_skipped_duration_once"},
 		},
 		"strict.yaml": {},
 	}
@@ -96,7 +96,7 @@ func (s *presetsSuite) TestDefinitions() {
 				source, ok := sources[alias].(string)
 				s.Require().True(ok && source != "", "missing source %q for %s", alias, key)
 				s.requirePackageAnalyzers(key, source, relative, check.Value)
-				if trackSelections && alias == "lintx" {
+				if trackSelections && alias == "canon" {
 					mapping, ok := check.Value.(yaml.MapSlice)
 					s.Require().True(ok, "%s must list analyzer selections", key)
 					analyzers, ok := mapping.ToMap()["analyzers"].(yaml.MapSlice)
@@ -131,7 +131,7 @@ func (s *presetsSuite) requirePackageAnalyzers(key, source, relative string, val
 	inventory, err := discoveredAnalyzers()
 	s.Require().NoError(err)
 	module, pin, _ := strings.Cut(source, "@")
-	if module == lintxModulePath {
+	if module == canonModulePath {
 		relative = path.Join("golangci-lint", relative)
 	} else {
 		version := inventory.Versions[module]

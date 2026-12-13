@@ -8,9 +8,9 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/rule"
-	"github.com/temporalio/lintx/internal/syncsyntax"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/syncsyntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // muGuardedInsideRule describes the rule that every field the mutex guards is inside mu.

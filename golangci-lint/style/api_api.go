@@ -11,8 +11,8 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/apisyntax"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/apisyntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // variadicDetail explains what the variadic parameters rule flags.

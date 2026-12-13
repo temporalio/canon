@@ -13,7 +13,7 @@ import (
 	"golang.org/x/tools/go/analysis/checker"
 	"golang.org/x/tools/txtar"
 
-	"github.com/temporalio/lintx/internal/ruletest"
+	"github.com/temporalio/canon/internal/ruletest"
 )
 
 type directoryCyclesSuite struct {

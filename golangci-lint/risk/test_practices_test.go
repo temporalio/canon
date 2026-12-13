@@ -9,8 +9,8 @@ import (
 	"go.temporal.io/testx/parallelsuite"
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/temporalio/lintx/golangci-lint/risk"
-	"github.com/temporalio/lintx/internal/ruletest"
+	"github.com/temporalio/canon/golangci-lint/risk"
+	"github.com/temporalio/canon/internal/ruletest"
 )
 
 // testConventionAssertionCases covers the rules about assertions, mock clocks

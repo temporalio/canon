@@ -10,7 +10,7 @@ import (
 	"go.temporal.io/testx/parallelsuite"
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/setting"
+	"github.com/temporalio/canon/internal/setting"
 )
 
 type layer struct {

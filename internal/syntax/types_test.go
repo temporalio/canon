@@ -3,7 +3,7 @@ package syntax_test
 import (
 	"go/types"
 
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // declarations is a package with an interface satisfied by value, one

@@ -3,7 +3,7 @@ package design
 import (
 	"testing"
 
-	"github.com/temporalio/lintx/internal/ruletest"
+	"github.com/temporalio/canon/internal/ruletest"
 )
 
 func TestAnalyzerCatalog(t *testing.T) {

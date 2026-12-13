@@ -8,8 +8,8 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/entrypoint"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/entrypoint"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // The process globals only main may touch.

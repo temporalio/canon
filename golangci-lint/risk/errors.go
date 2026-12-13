@@ -9,8 +9,8 @@ import (
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/types/typeutil"
 
-	"github.com/temporalio/lintx/internal/httpsyntax"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/httpsyntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // internalServerError is the HTTP status code of a server error.

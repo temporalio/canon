@@ -9,8 +9,8 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/errorsyntax"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/errorsyntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // testBuildTag is the build tag the convention gives test utility files and
