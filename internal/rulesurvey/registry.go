@@ -3,10 +3,10 @@ package rulesurvey
 import (
 	"slices"
 
-	"github.com/temporalio/canon/golangci-lint/bug"
-	"github.com/temporalio/canon/golangci-lint/design"
-	"github.com/temporalio/canon/golangci-lint/risk"
-	"github.com/temporalio/canon/golangci-lint/style"
+	"github.com/temporalio/canon/linters/golangci-lint/bug"
+	"github.com/temporalio/canon/linters/golangci-lint/design"
+	"github.com/temporalio/canon/linters/golangci-lint/risk"
+	"github.com/temporalio/canon/linters/golangci-lint/style"
 	"golang.org/x/tools/go/analysis"
 )
 

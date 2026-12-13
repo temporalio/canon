@@ -1,6 +1,6 @@
 # Run onelint --config .onelint.validation.yml config with a development build.
 # Release builds require their exact version.
-version: 0.31.0
+version: 0.33.0
 
 sources:
   canon: ./

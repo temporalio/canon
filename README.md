@@ -6,7 +6,7 @@ Go analyzers, tool adapters and presets for [onelint](https://github.com/tempora
 
 ## Install
 
-Use onelint 0.31 or later. Run `onelint init` in your Git repository and
+Use onelint 0.33 or later. Run `onelint init` in your Git repository and
 keep the `version` it writes to `.onelint.yaml`. Pin canon under
 `sources`. Replace `<version>` with the canon release tag, including its
 leading `v`.
@@ -15,7 +15,7 @@ This example enables `test_specific_error`, which checks tests that
 assert only the presence of an error.
 
 ```yaml
-version: 0.31.0
+version: 0.33.0
 
 sources:
   canon: github.com/temporalio/canon@<version>
@@ -55,21 +55,21 @@ The analyzers run through golangci-lint. Configure them under
 
 ### Classes
 
-The four Go analyzer packages live under `golangci-lint/`. Class describes
-the consequence of breaking a rule.
+The four Go analyzer packages live under `linters/golangci-lint/`. Class
+describes the consequence of breaking a rule.
 
 | Package | onelint key | Class |
 | --- | --- | --- |
-| [`bug`](golangci-lint/bug) | `canon/bug` | The flagged pattern is wrong or insecure whenever it runs. |
-| [`risk`](golangci-lint/risk) | `canon/risk` | The pattern works today but hurts under an extra condition. |
-| [`design`](golangci-lint/design) | `canon/design` | Breaking the rule changes how code can be tested, built, imported, or reused. |
-| [`style`](golangci-lint/style) | `canon/style` | Behavior stays the same. Only readability or consistency changes. |
+| [`bug`](linters/golangci-lint/bug) | `canon/bug` | The flagged pattern is wrong or insecure whenever it runs. |
+| [`risk`](linters/golangci-lint/risk) | `canon/risk` | The pattern works today but hurts under an extra condition. |
+| [`design`](linters/golangci-lint/design) | `canon/design` | Breaking the rule changes how code can be tested, built, imported, or reused. |
+| [`style`](linters/golangci-lint/style) | `canon/style` | Behavior stays the same. Only readability or consistency changes. |
 
 Findings start with the class in brackets, such as `[bug]`. Each analyzer's
 documentation includes a `Class:` line and a `Source:` line.
 
 From a module that includes canon, run
-`go doc github.com/temporalio/canon/golangci-lint/bug` to list the bug rules.
+`go doc github.com/temporalio/canon/linters/golangci-lint/bug` to list the bug rules.
 Use the other package names to list their rules.
 
 Rule names start with their subject, such as `test_table_driven`,
@@ -106,7 +106,7 @@ linters:
             settings:
               layers:
                 - name: analyze
-                  paths: ["golangci-lint/**"]
+                  paths: ["linters/golangci-lint/**"]
                 - name: shared
                   paths: ["internal/**"]
 ```
@@ -142,9 +142,9 @@ linters:
 
 ### Add an analyzer
 
-Choose the package by class and add the definition to `definitions()` in
-its `analyzers.go`. The definitions build the exported `Analyzers`
-slice of `*analysis.Analyzer`.
+Choose the package by class under `linters/golangci-lint/` and add the
+definition to `definitions()` in its `analyzers.go`. The definitions build
+the exported `Analyzers` slice of `*analysis.Analyzer`.
 
 Set `ID`, `Source`, `Summary`, and `Class` in
 [`rule.Info`](internal/rule/rule.go). Use a unique, lowercase, kebab-case
