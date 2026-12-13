@@ -1,0 +1,56 @@
+[
+  {
+    "rule": "constructor-required",
+    "packages": [
+      "project/constructorrequired"
+    ]
+  },
+  {
+    "rule": "constructor-validation-error",
+    "packages": [
+      "project/validatedctor"
+    ]
+  },
+  {
+    "rule": "constructor-rejects-malformed",
+    "packages": [
+      "project/rejectsmalformed"
+    ]
+  },
+  {
+    "rule": "constructor-validate-method",
+    "packages": [
+      "project/validateexposed"
+    ]
+  },
+  {
+    "rule": "constructor-calls-validate",
+    "packages": [
+      "project/constructorvalidates"
+    ]
+  },
+  {
+    "rule": "struct-critical-fields",
+    "packages": [
+      "project/critical"
+    ],
+    "settings": {
+      "struct-critical-fields": {
+        "marker": "lint:critical"
+      }
+    }
+  },
+  {
+    "rule": "struct-critical-fields",
+    "packages": [
+      "project/criticalsettings"
+    ],
+    "settings": {
+      "struct-critical-fields": {
+        "types": [
+          "Named"
+        ]
+      }
+    }
+  }
+]

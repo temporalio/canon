@@ -1,0 +1,573 @@
+package bug
+
+import (
+	"go/ast"
+	"go/token"
+	"go/types"
+	"slices"
+	"strings"
+	"unicode"
+
+	"golang.org/x/tools/go/analysis"
+
+	"github.com/temporalio/lintx/internal/errorsyntax"
+	"github.com/temporalio/lintx/internal/syntax"
+)
+
+func isErrorInterface(t types.Type) bool {
+	return t != nil && types.Identical(t, syntax.ErrorType())
+}
+
+func checkErrorCompare(pass *analysis.Pass) {
+	for _, file := range syntax.Handwritten(pass.Files) {
+		ast.Inspect(file, func(node ast.Node) bool {
+			switch node := node.(type) {
+			case *ast.FuncDecl:
+				switch node.Name.Name {
+				case "Is", "As", "Unwrap", "Error":
+					return node.Recv == nil
+				}
+			case *ast.BinaryExpr:
+				checkErrorEquality(pass, node)
+			case *ast.TypeAssertExpr:
+				if node.Type != nil && isErrorInterface(pass.TypesInfo.TypeOf(node.X)) {
+					pass.Reportf(node.Pos(), "use errors.As, which sees through wrapping")
+				}
+			case *ast.TypeSwitchStmt:
+				checkErrorTypeSwitch(pass, node)
+			case *ast.SwitchStmt:
+				checkErrorSwitch(pass, node)
+			}
+			return true
+		})
+	}
+}
+
+func checkErrorEquality(pass *analysis.Pass, binary *ast.BinaryExpr) {
+	if binary.Op != token.EQL && binary.Op != token.NEQ || syntax.IsNil(pass, binary.X) || syntax.IsNil(pass, binary.Y) {
+		return
+	}
+	if isErrorInterface(pass.TypesInfo.TypeOf(binary.X)) || isErrorInterface(pass.TypesInfo.TypeOf(binary.Y)) {
+		pass.Reportf(binary.Pos(), "use errors.Is, which sees through wrapping")
+	}
+}
+
+// checkErrorSwitch reports the cases of a switch on an error that compare
+// it with ==, as switch err { case io.EOF: } does.
+func checkErrorSwitch(pass *analysis.Pass, statement *ast.SwitchStmt) {
+	if statement.Tag == nil || !isErrorInterface(pass.TypesInfo.TypeOf(statement.Tag)) {
+		return
+	}
+	for _, clause := range statement.Body.List {
+		for _, value := range clause.(*ast.CaseClause).List {
+			if !syntax.IsNil(pass, value) {
+				pass.Reportf(value.Pos(), "use errors.Is, which sees through wrapping, instead of a switch on the error")
+			}
+		}
+	}
+}
+
+func checkErrorTypeSwitch(pass *analysis.Pass, statement *ast.TypeSwitchStmt) {
+	var subject ast.Expr
+	switch assign := statement.Assign.(type) {
+	case *ast.AssignStmt:
+		subject = assign.Rhs[0]
+	case *ast.ExprStmt:
+		subject = assign.X
+	}
+	assertion, _ := subject.(*ast.TypeAssertExpr)
+	if assertion != nil && isErrorInterface(pass.TypesInfo.TypeOf(assertion.X)) {
+		pass.Reportf(statement.Pos(), "use errors.As, which sees through wrapping, instead of a type switch")
+	}
+}
+
+// typedNilDoc explains what error-typed-nil flags.
+const typedNilDoc = "Flags a returned value of a concrete pointer type in a result position of type error, unless " +
+	"it is never nil: an &-expression or a call of new; a call of a function this package declares whose every " +
+	"return statement returns one of those, or a local variable proven not nil there as below; a call to go-multierror's Append; a call of another " +
+	"package's constructor, whose name starts with New or new; a sentinel error, a package-level variable named " +
+	"ErrX or errX; a package-level variable of this package declared with one of those values that no code of " +
+	"the package assigns or takes the address of; a local variable that its declaring function, function " +
+	"literals included, only ever assigns such values and whose address it never takes; a local variable whose " +
+	"assignment or nil check proves it non-nil on every path to the return; a variable a type " +
+	"switch on an interface declares for a case, unless it is assigned or its address taken, since it holds the " +
+	"dynamic value of an interface that was not nil; or a local variable returned where it was checked: in the " +
+	"block of an if whose condition checks v != nil (alone or joined by &&), is the ok of v, ok := " +
+	"errors.AsType[T](err) or v, ok := err.(T) in the if's init or in an earlier statement of the block that " +
+	"holds the if, or calls errors.As(err, &v); in the else block of an if that checks v == nil; after an if in " +
+	"an enclosing block that checks v == nil and ends in a return; or after such a v, ok in an enclosing block " +
+	"when a later statement before the return stops unless ok: testify's require.True(t, ok) or its " +
+	"Assertions' True(ok), or an if !ok whose block ends in a return, panic, os.Exit, log.Fatal, t.Fatal, " +
+	"t.FailNow, t.Skip or a require assertion. A check holds only until the variable may be nil again: an " +
+	"assignment between the check and the return of a value not known never to be nil, or taking its " +
+	"address there, as e = lookup(\"\") after if e == nil { return nil }, undoes it. A call of another package's function whose name does not start " +
+	"with New or new is not flagged when its source shows that every return statement of its body returns an " +
+	"&-expression or a call of new, as nexus.HandlerErrorf returns &HandlerError{...}; it is flagged when " +
+	"its source cannot be read or returns anything else, since it may then return nil."
+
+// nilFacts is what error-typed-nil knows about a package: the bodies of
+// its functions, its package-level variables that are set once to a value
+// that is never nil (see stableVars), and the variables type switches
+// declare for their cases.
+type nilFacts struct {
+	pass     *analysis.Pass
+	bodies   map[types.Object]*ast.BlockStmt
+	stable   map[types.Object]bool
+	switched map[types.Object]bool
+	// constructing are the functions whose returns constructs is reading,
+	// so that a function that returns its own result ends the reading.
+	constructing map[types.Object]bool
+	// allocating reads the source of other packages' functions.
+	allocating *allocatingIndex
+}
+
+func checkTypedNil(pass *analysis.Pass, allocating *allocatingIndex) {
+	facts := &nilFacts{
+		pass:         pass,
+		allocating:   allocating,
+		bodies:       syntax.FunctionBodies(pass.TypesInfo, pass.Files),
+		switched:     map[types.Object]bool{},
+		constructing: map[types.Object]bool{},
+	}
+	for node, object := range pass.TypesInfo.Implicits {
+		if _, ok := node.(*ast.CaseClause); ok {
+			facts.switched[object] = true
+		}
+	}
+	facts.stable = facts.stableVars()
+	for _, file := range syntax.Handwritten(pass.Files) {
+		for _, decl := range file.Decls {
+			ast.Inspect(decl, func(node ast.Node) bool {
+				switch fn := node.(type) {
+				case *ast.FuncDecl:
+					if fn.Body != nil {
+						facts.checkReturns(decl, syntax.Signature(pass.TypesInfo.TypeOf(fn.Name)), fn.Body)
+					}
+				case *ast.FuncLit:
+					facts.checkReturns(decl, syntax.Signature(pass.TypesInfo.TypeOf(fn)), fn.Body)
+				}
+				return true
+			})
+		}
+	}
+}
+
+// stableVars returns the package-level variables declared with a value
+// that is never nil (see allocates and constructs) and that no code of the
+// package assigns or takes the address of: they hold that value for good.
+func (f *nilFacts) stableVars() map[types.Object]bool {
+	stable := f.declaredNonNil()
+	for _, file := range f.pass.Files {
+		ast.Inspect(file, func(node ast.Node) bool {
+			switch node := node.(type) {
+			case *ast.AssignStmt:
+				for _, target := range node.Lhs {
+					delete(stable, syntax.IdentObject(f.pass, target))
+				}
+			case *ast.UnaryExpr:
+				if node.Op == token.AND {
+					delete(stable, syntax.IdentObject(f.pass, node.X))
+				}
+			}
+			return true
+		})
+	}
+	return stable
+}
+
+// declaredNonNil returns the package-level variables declared with a value
+// that is never nil.
+func (f *nilFacts) declaredNonNil() map[types.Object]bool {
+	declared := map[types.Object]bool{}
+	for _, file := range f.pass.Files {
+		for _, decl := range file.Decls {
+			gen, _ := decl.(*ast.GenDecl)
+			if gen == nil {
+				continue
+			}
+			for _, spec := range gen.Specs {
+				value, _ := spec.(*ast.ValueSpec)
+				if value == nil || len(value.Values) != len(value.Names) {
+					continue
+				}
+				for i, name := range value.Names {
+					declared[f.pass.TypesInfo.Defs[name]] = f.neverNil(value.Values[i])
+				}
+			}
+		}
+	}
+	return declared
+}
+
+// neverNil reports whether the expression is an allocation (see allocates)
+// or a call of a constructor (see constructs).
+func (f *nilFacts) neverNil(expr ast.Expr) bool {
+	call, _ := ast.Unparen(expr).(*ast.CallExpr)
+	return allocates(f.pass, expr) || call != nil && f.constructs(syntax.CalleeFunc(f.pass, call))
+}
+
+// allocates reports whether the expression is an &-expression or a call of
+// new, which are never nil.
+func allocates(pass *analysis.Pass, expr ast.Expr) bool {
+	call, _ := ast.Unparen(expr).(*ast.CallExpr)
+	return isAddressOf(expr) || call != nil && syntax.IsBuiltinCall(pass, call, newBuiltin)
+}
+
+// checkReturns checks the return statements that belong to one function,
+// leaving nested function literals to their own visit. Scope is the
+// top-level declaration that holds the function, where the variables it
+// returns are declared and assigned, including those a literal captures.
+func (f *nilFacts) checkReturns(scope ast.Node, sig *types.Signature, body *ast.BlockStmt) {
+	var stack []ast.Node
+	ast.Inspect(body, func(node ast.Node) bool {
+		if node == nil {
+			stack = stack[:len(stack)-1]
+			return true
+		}
+		if _, ok := node.(*ast.FuncLit); ok {
+			return false
+		}
+		stack = append(stack, node)
+		statement, _ := node.(*ast.ReturnStmt)
+		if statement == nil || len(statement.Results) != sig.Results().Len() {
+			return true
+		}
+		for i, result := range statement.Results {
+			if isErrorInterface(sig.Results().At(i).Type()) && f.mayBeTypedNil(result) && !f.provenNonNil(scope, stack, result) {
+				f.pass.Reportf(result.Pos(), "a nil %s returned as an error is not a nil error; return the error interface", f.pass.TypesInfo.TypeOf(result))
+			}
+		}
+		return true
+	})
+}
+
+// provenNonNil reports whether a returned local variable cannot be a nil
+// that turns into a non-nil error at the return: every assignment to it
+// stores a value that is never nil (see allocated); the return is guarded
+// by a check that it is not nil (see guarded); or a type switch on an
+// interface value declared it for a case and nothing assigns it, so it holds
+// the dynamic value of an interface that was not nil.
+func (f *nilFacts) provenNonNil(scope ast.Node, stack []ast.Node, expr ast.Expr) bool {
+	ident, _ := ast.Unparen(expr).(*ast.Ident)
+	if ident == nil {
+		return false
+	}
+	variable, _ := f.pass.TypesInfo.Uses[ident].(*types.Var)
+	if variable == nil || variable.Parent() == variable.Pkg().Scope() {
+		return false
+	}
+	unchanged := func(from token.Pos) bool { return !f.reassigned(scope, variable, from, stack[len(stack)-1].Pos()) }
+	return f.allocated(scope, variable) || guarded(f.pass, stack, variable, unchanged) ||
+		f.switched[variable] && len(syntax.AssignedValues(f.pass, scope, variable)) == 0 && !syntax.AddressTaken(f.pass, scope, variable) ||
+		f.nonNilAtReturn(scope, stack[0].(*ast.BlockStmt), stack[len(stack)-1].(*ast.ReturnStmt), variable)
+}
+
+// reassigned reports whether the scope may store nil in the variable
+// between the two positions: it assigns it a value that is not known never
+// to be nil (see neverNil), or takes its address.
+func (f *nilFacts) reassigned(scope ast.Node, variable *types.Var, from, to token.Pos) bool {
+	found := false
+	ast.Inspect(scope, func(node ast.Node) bool {
+		if found || node == nil || node.End() <= from || node.Pos() >= to {
+			return false
+		}
+		if node.Pos() < from {
+			return true // it encloses the range: look inside
+		}
+		switch node := node.(type) {
+		case *ast.AssignStmt:
+			found = slices.ContainsFunc(syntax.StoredIn(f.pass, node.Lhs, node.Rhs, variable), func(value ast.Expr) bool {
+				return value == nil || !f.neverNil(value)
+			})
+		case *ast.UnaryExpr:
+			found = node.Op == token.AND && syntax.IdentObject(f.pass, node.X) == variable
+		}
+		return !found
+	})
+	return found
+}
+
+// allocated reports whether the scope assigns the variable at least once
+// and only ever a value that is never nil (see neverNil), and never takes
+// its address.
+func (f *nilFacts) allocated(scope ast.Node, variable *types.Var) bool {
+	values := syntax.AssignedValues(f.pass, scope, variable)
+	return len(values) > 0 && !syntax.AddressTaken(f.pass, scope, variable) && !slices.ContainsFunc(values, func(value ast.Expr) bool {
+		return value == nil || !f.neverNil(value)
+	}) && syntax.LocalDeclarations(f.pass, scope)[variable] != nil
+}
+
+// guarded reports whether the return at the top of the stack runs only when
+// the variable is not nil: it is in the block of an if whose condition
+// checks v != nil (possibly joined with &&), or is the ok of
+// v, ok := errors.AsType[T](err), or calls errors.As(err, &v); or it is in
+// the else block of an if that checks v == nil; or an earlier statement of
+// an enclosing block is an if that checks v == nil and ends in a return. A
+// check counts only when unchanged reports that nothing between it and the
+// return may store nil in the variable again.
+func guarded(pass *analysis.Pass, stack []ast.Node, variable *types.Var, unchanged func(from token.Pos) bool) bool {
+	for i := len(stack) - 1; i > 0; i-- {
+		inner := stack[i]
+		switch outer := stack[i-1].(type) {
+		case *ast.IfStmt:
+			if inner == outer.Body && (establishesNonNil(pass, outer, outer.Cond, variable) || okEarlier(pass, stack[:i-1], outer, variable)) ||
+				inner == outer.Else && errorsComparesNil(pass, outer.Cond, token.EQL, variable) {
+				if unchanged(inner.Pos()) {
+					return true
+				}
+			}
+		case *ast.BlockStmt:
+			if from, ok := earlierNilReturn(pass, outer.List, inner, variable); ok && unchanged(from) {
+				return true
+			}
+			if from, ok := checkedEarlier(pass, outer.List, inner, variable); ok && unchanged(from) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// earlierNilReturn reports whether a statement of the list before inner is
+// an if that checks v == nil and whose block ends in a return, and returns
+// where the last such if ends.
+func earlierNilReturn(pass *analysis.Pass, list []ast.Stmt, inner ast.Node, variable *types.Var) (token.Pos, bool) {
+	position := slices.IndexFunc(list, func(statement ast.Stmt) bool { return statement == inner })
+	for _, statement := range slices.Backward(list[:position]) {
+		check, _ := statement.(*ast.IfStmt)
+		if check == nil || !errorsComparesNil(pass, check.Cond, token.EQL, variable) || len(check.Body.List) == 0 {
+			continue
+		}
+		if _, ok := check.Body.List[len(check.Body.List)-1].(*ast.ReturnStmt); ok {
+			return check.Body.End(), true
+		}
+	}
+	return token.NoPos, false
+}
+
+// okEarlier reports whether the condition of the if is the ok of
+// v, ok := err.(T) or v, ok := errors.AsType[T](err), an earlier statement
+// of the block that holds the if, at the top of the stack.
+func okEarlier(pass *analysis.Pass, stack []ast.Node, check *ast.IfStmt, variable *types.Var) bool {
+	ok, _ := ast.Unparen(check.Cond).(*ast.Ident)
+	block, _ := stack[len(stack)-1].(*ast.BlockStmt)
+	if ok == nil || block == nil {
+		return false
+	}
+	position := slices.IndexFunc(block.List, func(statement ast.Stmt) bool { return statement == check })
+	return slices.ContainsFunc(block.List[:position], func(statement ast.Stmt) bool {
+		return foundBy(pass, statement, ok, variable)
+	})
+}
+
+// checkedEarlier reports whether a statement of the list before inner is
+// v, ok := err.(T) or v, ok := errors.AsType[T](err), followed, still before
+// inner, by a statement that stops unless ok: testify's require.True on ok,
+// or an if !ok whose block ends in a return or stops the test or the
+// program.
+func checkedEarlier(pass *analysis.Pass, list []ast.Stmt, inner ast.Node, variable *types.Var) (token.Pos, bool) {
+	position := slices.IndexFunc(list, func(statement ast.Stmt) bool { return statement == inner })
+	for index, statement := range slices.Backward(list[:position]) {
+		assign, _ := statement.(*ast.AssignStmt)
+		if assign == nil {
+			continue
+		}
+		ok, _ := assign.Lhs[len(assign.Lhs)-1].(*ast.Ident)
+		if ok == nil || !foundBy(pass, assign, ok, variable) {
+			continue
+		}
+		if slices.ContainsFunc(list[index+1:position], func(check ast.Stmt) bool { return stopsUnless(pass, check, syntax.IdentObject(pass, ok)) }) {
+			return assign.End(), true
+		}
+	}
+	return token.NoPos, false
+}
+
+// stopsUnless reports whether a statement stops the test or returns when
+// ok is false: require.True(t, ok), r.True(ok) on testify's
+// require.Assertions, or if !ok { ...; return }, with t.Fatal, FailNow, a
+// require assertion, panic, os.Exit or log.Fatal in place of the return.
+func stopsUnless(pass *analysis.Pass, statement ast.Stmt, ok types.Object) bool {
+	switch statement := statement.(type) {
+	case *ast.ExprStmt:
+		call, isCall := statement.X.(*ast.CallExpr)
+		if !isCall {
+			return false
+		}
+		fn := syntax.CalleeFunc(pass, call)
+		if fn == nil || fn.Pkg() == nil || fn.Pkg().Path() != requirePath || fn.Name() != "True" {
+			return false
+		}
+		index := 0
+		if fn.Signature().Recv() == nil {
+			index = 1
+		}
+		return index < len(call.Args) && syntax.IdentObject(pass, ast.Unparen(call.Args[index])) == ok
+	case *ast.IfStmt:
+		not, _ := ast.Unparen(statement.Cond).(*ast.UnaryExpr)
+		if not == nil || not.Op != token.NOT || syntax.IdentObject(pass, ast.Unparen(not.X)) != ok || len(statement.Body.List) == 0 {
+			return false
+		}
+		return endsFunction(pass, statement.Body.List[len(statement.Body.List)-1])
+	}
+	return false
+}
+
+// endsFunction reports whether a statement returns, or stops the test or
+// the program.
+func endsFunction(pass *analysis.Pass, statement ast.Stmt) bool {
+	switch statement := statement.(type) {
+	case *ast.ReturnStmt:
+		return true
+	case *ast.ExprStmt:
+		call, _ := statement.X.(*ast.CallExpr)
+		if call == nil {
+			return false
+		}
+		fn := syntax.CalleeFunc(pass, call)
+		return syntax.IsBuiltinCall(pass, call, errorsyntax.PanicBuiltin) || stopsTest(pass, call) || fn != nil && exitsProgram(fn)
+	}
+	return false
+}
+
+// establishesNonNil reports whether the condition of the if, when true,
+// means the variable is not nil.
+func establishesNonNil(pass *analysis.Pass, check *ast.IfStmt, cond ast.Expr, variable *types.Var) bool {
+	switch cond := ast.Unparen(cond).(type) {
+	case *ast.BinaryExpr:
+		if cond.Op == token.LAND {
+			return establishesNonNil(pass, check, cond.X, variable) || establishesNonNil(pass, check, cond.Y, variable)
+		}
+		return errorsComparesNil(pass, cond, token.NEQ, variable)
+	case *ast.Ident:
+		return foundBy(pass, check.Init, cond, variable)
+	case *ast.CallExpr:
+		return syntax.IsPackageFunc(syntax.CalleeFunc(pass, cond), errorsyntax.ErrorsPath, "As") && targets(pass, cond.Args[len(cond.Args)-1], variable)
+	}
+	return false
+}
+
+// targets reports whether expr is &v.
+func targets(pass *analysis.Pass, expr ast.Expr, variable *types.Var) bool {
+	unary, _ := ast.Unparen(expr).(*ast.UnaryExpr)
+	return unary != nil && unary.Op == token.AND && syntax.IdentObject(pass, unary.X) == variable
+}
+
+// foundBy reports whether init is v, ok := errors.AsType[T](err) or
+// v, ok := err.(T) and ok is the condition. A type assertion that succeeds
+// gives the dynamic value of an interface that was not nil.
+func foundBy(pass *analysis.Pass, init ast.Stmt, ok *ast.Ident, variable *types.Var) bool {
+	assign, _ := init.(*ast.AssignStmt)
+	if assign == nil || len(assign.Rhs) != 1 {
+		return false
+	}
+	value, found := assign.Lhs[0], assign.Lhs[len(assign.Lhs)-1]
+	if syntax.IdentObject(pass, value) != variable || syntax.IdentObject(pass, found) != syntax.IdentObject(pass, ok) {
+		return false
+	}
+	switch rhs := ast.Unparen(assign.Rhs[0]).(type) {
+	case *ast.CallExpr:
+		return syntax.IsPackageFunc(syntax.CalleeFunc(pass, rhs), errorsyntax.ErrorsPath, "AsType")
+	case *ast.TypeAssertExpr:
+		return true
+	}
+	return false
+}
+
+// comparesNil reports whether cond compares the variable with nil using op.
+func errorsComparesNil(pass *analysis.Pass, cond ast.Expr, op token.Token, variable *types.Var) bool {
+	binary, _ := ast.Unparen(cond).(*ast.BinaryExpr)
+	if binary == nil || binary.Op != op {
+		return false
+	}
+	return syntax.IsNil(pass, binary.Y) && syntax.IdentObject(pass, binary.X) == variable ||
+		syntax.IsNil(pass, binary.X) && syntax.IdentObject(pass, binary.Y) == variable
+}
+
+// mayBeTypedNil reports whether the expression has a pointer type and may be
+// nil. Never nil: a value that neverNil accepts, a sentinel error variable
+// (see isSentinel), and a stable package-level variable (see stableVars).
+func (f *nilFacts) mayBeTypedNil(expr ast.Expr) bool {
+	if _, ok := f.pass.TypesInfo.TypeOf(expr).(*types.Pointer); !ok || f.neverNil(expr) {
+		return false
+	}
+	switch expr := ast.Unparen(expr).(type) {
+	case *ast.Ident:
+		return !f.fixed(f.pass.TypesInfo.Uses[expr])
+	case *ast.SelectorExpr:
+		return !f.fixed(f.pass.TypesInfo.Uses[expr.Sel])
+	}
+	return true
+}
+
+// fixed reports whether the object is a sentinel error or a stable
+// package-level variable.
+func (f *nilFacts) fixed(object types.Object) bool {
+	return isSentinel(object) || f.stable[object]
+}
+
+// constructs reports whether fn returns a value that is never nil. When the
+// package declares fn, every return statement of its body returns an
+// &-expression, a call of new, or a local variable proven not nil there
+// (see provenNonNil). Otherwise fn is a constructor by the
+// naming convention, its name starts with New or new, or its source shows
+// that every return statement returns an &-expression or a call of new
+// (see allocatingIndex). The go-multierror Append contract also guarantees
+// a non-nil result.
+func (f *nilFacts) constructs(fn *types.Func) bool {
+	if fn == nil {
+		return false
+	}
+	if syntax.IsPackageFunc(fn, "github.com/hashicorp/go-multierror", "Append") {
+		return true
+	}
+	body, ok := f.bodies[fn.Origin()]
+	if !ok {
+		return syntax.IsConstructorName(fn.Name()) || f.allocating.allocates(f.pass.Fset, fn.Origin())
+	}
+	if f.constructing[fn.Origin()] {
+		// A function that returns its own call's result proves nothing.
+		return false
+	}
+	f.constructing[fn.Origin()] = true
+	defer delete(f.constructing, fn.Origin())
+	result := true
+	var stack []ast.Node
+	ast.Inspect(body, func(node ast.Node) bool {
+		if node == nil {
+			stack = stack[:len(stack)-1]
+			return true
+		}
+		if _, ok := node.(*ast.FuncLit); ok {
+			return false
+		}
+		stack = append(stack, node)
+		if statement, ok := node.(*ast.ReturnStmt); ok {
+			result = result && len(statement.Results) == 1 &&
+				(allocates(f.pass, statement.Results[0]) || f.provenNonNil(body, stack, statement.Results[0]))
+		}
+		return true
+	})
+	return result
+}
+
+// isAddressOf reports whether the expression is an &-expression.
+func isAddressOf(expr ast.Expr) bool {
+	unary, _ := ast.Unparen(expr).(*ast.UnaryExpr)
+	return unary != nil && unary.Op == token.AND
+}
+
+// isSentinel reports whether the object is a sentinel error: a package-level
+// variable named ErrX or errX, by the Go convention for error values that
+// are set once and compared against.
+func isSentinel(object types.Object) bool {
+	v, ok := object.(*types.Var)
+	if !ok || v.Parent() != v.Pkg().Scope() {
+		return false
+	}
+	rest, ok := strings.CutPrefix(v.Name(), "Err")
+	if !ok {
+		rest, ok = strings.CutPrefix(v.Name(), "err")
+	}
+	return ok && (rest == "" || unicode.IsUpper([]rune(rest)[0]))
+}

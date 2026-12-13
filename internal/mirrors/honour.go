@@ -13,22 +13,32 @@ import (
 
 // honour makes the analyzer of the rule drop each finding that a
 // suppression comment written for a check the rule mirrors covers, and
-// returns the analyzer. A rule that mirrors nothing is left as it is.
+// prefixes its remaining findings with the rule class, and returns the analyzer.
 func honour(analyzer *analysis.Analyzer, entry rule.Info) *analysis.Analyzer {
-	if len(entry.Mirrors) == 0 {
+	if len(entry.Mirrors) == 0 && entry.Class == "" {
 		return analyzer
 	}
 	catalog := []rule.Info{entry}
 	run := analyzer.Run
 	analyzer.Run = func(pass *analysis.Pass) (any, error) {
 		report := pass.Report
-		directives := fileDirectives(pass, catalog)
+		var directives func(token.Pos) []suppression
+		if len(entry.Mirrors) > 0 {
+			directives = fileDirectives(pass, catalog)
+		}
+		prefix := "[" + string(entry.Class) + "] "
 		pass.Report = func(diagnostic analysis.Diagnostic) {
-			position := positionIn(pass.Fset)(diagnostic.Pos)
-			finding := flagged{RuleID: entry.ID, Pos: position}
-			if !suppressed(finding, directives(diagnostic.Pos)) {
-				report(diagnostic)
+			if directives != nil {
+				position := positionIn(pass.Fset)(diagnostic.Pos)
+				finding := flagged{RuleID: entry.ID, Pos: position}
+				if suppressed(finding, directives(diagnostic.Pos)) {
+					return
+				}
 			}
+			if entry.Class != "" {
+				diagnostic.Message = prefix + diagnostic.Message
+			}
+			report(diagnostic)
 		}
 		defer func() { pass.Report = report }()
 		return run(pass)

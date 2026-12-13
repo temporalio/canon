@@ -1,0 +1,24 @@
+[
+  {
+    "rule": "struct-field-accessors",
+    "packages": [
+      "project/booking",
+      "project/booking/elsewhere"
+    ],
+    "settings": {
+      "struct-field-accessors": {
+        "types": [
+          {
+            "type": "project/booking.Booking",
+            "fields": [
+              "GuestID",
+              "TermID",
+              "TermStatus"
+            ],
+            "accessorPrefix": "Resolved"
+          }
+        ]
+      }
+    }
+  }
+]

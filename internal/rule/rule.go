@@ -8,12 +8,35 @@ import (
 	"strings"
 )
 
+// Class describes the consequence of breaking a rule.
+type Class string
+
+const (
+	Bug    Class = "bug"
+	Risk   Class = "risk"
+	Design Class = "design"
+	Style  Class = "style"
+)
+
+// Valid reports whether c is a rule class.
+func (c Class) Valid() bool {
+	switch c {
+	case Bug, Risk, Design, Style:
+		return true
+	}
+	return false
+}
+
 // Info describes one rule.
 type Info struct {
 	// ID is the rule's kebab-case identifier.
 	ID string
 	// Source names the document or person the rule comes from.
 	Source string
+	// Class describes the consequence of breaking the rule.
+	Class Class
+	// Family is an optional subject tag that matches the first word of the analyzer name.
+	Family string
 	// Summary states the rule in one line.
 	Summary string
 	// Mirrors lists the checks of other linters that the rule reimplements,

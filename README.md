@@ -1,124 +1,108 @@
-# ❖ lintx
+# lintx
 
-lintx provides Go analyzers that complement the standard lint suite. It also
-provides tool adapters for [onelint](https://github.com/temporalio/onelint).
+lintx provides Go analyzers and Starlark adapters for [onelint](https://github.com/temporalio/onelint).
 
-## Using lintx
+## Install and pin
 
-### Install and pin
+Use onelint 0.31 or later. Run `onelint init` in your Git repository and
+keep the `version` it writes to `.onelint.yaml`. Pin lintx under
+`sources`. Replace `<version>` with the lintx release tag, including its
+leading `v`.
 
-Install onelint and run `onelint init` in your repository. Keep the `version`
-it writes to `.onelint.yaml`. Add lintx as a source and replace `<version>` in
-the example with the lintx release you want.
-
-```sh
-go install github.com/temporalio/onelint@latest
-onelint init
-```
-
-### Presets
-
-Pick one preset in `extends`.
+This example enables `test_specific_error`, which checks tests that
+assert only the presence of an error.
 
 ```yaml
+version: 0.31.0
+
 sources:
   lintx: github.com/temporalio/lintx@<version>
+
+formatters:
+  golangci-lint: false
+
+linters:
+  golangci-lint:
+    checks:
+      lintx/risk:
+        analyzers:
+          test_specific_error: true
+```
+
+Run `onelint config` to see the effective configuration and
+`onelint check` to check your repository.
+
+## Analyzer classes
+
+The four Go analyzer packages live under `golangci-lint/`. Class describes
+the consequence of breaking a rule.
+
+| Package | onelint key | Class |
+| --- | --- | --- |
+| [`bug`](golangci-lint/bug) | `lintx/bug` | The flagged pattern is wrong or insecure whenever it runs. |
+| [`risk`](golangci-lint/risk) | `lintx/risk` | The pattern works today but hurts under an extra condition. |
+| [`design`](golangci-lint/design) | `lintx/design` | Breaking the rule changes how code can be tested, built, imported, or reused. |
+| [`style`](golangci-lint/style) | `lintx/style` | Behavior stays the same. Only readability or consistency changes. |
+
+Findings start with the class in brackets, such as `[bug]`. Each analyzer's
+documentation includes a `Class:` line and a `Source:` line.
+
+From a module that includes lintx, run
+`go doc github.com/temporalio/lintx/golangci-lint/bug` to list the bug rules.
+Use the other package names to list their rules.
+
+Rule names start with their subject, such as `test_table_driven`,
+`goroutine_exit`, or `error_wrap`. Subject prefixes include `test`,
+`goroutine`, `lock`, `channel`, `context`, `error`, `time`, `proto`,
+`option`, `constructor`, `interface`, `import`, `package`, `log`, `http`,
+`comment`, `doc`, `name`, `build`, `panic`, `global`, `struct`, and `func`.
+Some rules use more specific subjects, such as `benchmark`, `crypto`, and
+`failpoint`.
+
+## Presets
+
+Add a preset to `extends` in `.onelint.yaml`.
+
+```yaml
 extends:
-  - lintx/presets/standard
+  - lintx/standard-go
 ```
 
-- `lintx/standard` is a good starting point for existing Go projects at Temporal.
-- `lintx/strict` adds more opinionated rules on top of `standard`.
+| Preset | What it configures |
+| --- | --- |
+| [`lintx/standard-go`](presets/standard-go.yaml) | Go formatting with gci and gofumpt. Selected golangci-lint checks, errortype, workflowcheck, and selected lintx style rules. |
+| [`lintx/standard`](presets/standard.yaml) | Everything in `standard-go`, plus selected lintx bug rules, the lintx tool adapters, and onelint's gofix and gomodtidy adapters. It offers NilAway as an opt-in. |
+| [`lintx/strict`](presets/strict.yaml) | Inherits `standard` with the same checks and settings. |
 
-`standard` also offers NilAway, which stays off until you choose it. To enable
-it, name its module in your `.onelint.yaml`:
+To opt in to NilAway, set `nilaway/.` to `true` under
+`linters.golangci-lint.checks`. Set `new-only: true` under
+`linters.golangci-lint` to limit findings to changed code.
+
+## Enable or disable analyzers
+
+Under `linters.golangci-lint.checks`, use the class key and list rules by
+name under `analyzers`. Set each rule to `true` or `false`. To change a
+preset value, name the preset in an override comment. Find its name in
+`onelint config`.
 
 ```yaml
 linters:
   golangci-lint:
     checks:
-      go.uber.org/nilaway: true
+      lintx/style:
+        analyzers:
+          errorf_wrap_last: false # onelint:override lintx/standard-go
 ```
 
-On an existing codebase, pair it with onelint's `new-only` setting.
+## Tool adapters
 
-Run `onelint config` to see the resolved configuration and the names of the
-presets that set each value. Run `onelint check` to lint your repository.
+Enable adapters directly under `linters` or `formatters`. Install the
+programs they run on `PATH`. Both Buf adapters run `buf`.
 
-### Enable analyzers
-
-Run `go doc github.com/temporalio/lintx/googlestyle` to list that package's
-rules and summaries. Substitute the package you want to inspect. Rules
-reflect their sources and can disagree. Enable the ones that fit your project.
-
-Use `alias/package` under `linters.golangci-lint.checks`. Set each analyzer
-you want to run to `true` under `analyzers`. This example uses the `lintx`
-source declared above.
-
-```yaml
-linters:
-  golangci-lint:
-    checks:
-      lintx/dircycles:
-        analyzers:
-          dircycles: true
-      lintx/googlestyle:
-        analyzers:
-          errorf_wrap_last: true
-      lintx/repoconventions:
-        analyzers:
-          signature_layout: true
-      lintx/temporal-testx:
-        analyzers:
-          specificerror: true
-```
-
-### Settings
-
-Put an analyzer's settings under its `settings` key. The keys are analyzer
-flags. Rules using lintx's settings helper read their flags when they first
-run. A list of scalars becomes a comma-separated flag value. Maps and lists
-containing maps or lists are encoded as JSON. If a flag needs a JSON array
-of scalars, use a quoted JSON string.
-
-```yaml
-linters:
-  golangci-lint:
-    checks:
-      lintx/kennedy:
-        analyzers:
-          layer_direction:
-            settings:
-              layers:
-                - name: app
-                  paths: ["app/**"]
-```
-
-See the onelint documentation for preset overrides, `exclude`, and the
-`new-only` ratchet. [onelint configuration](https://github.com/temporalio/onelint#configuration)
-
-### Suppression comments
-
-onelint registers each enabled analyzer as a separate golangci-lint linter
-using its name. Use `//nolint:errorf_wrap_last` to silence that rule.
-golangci-lint handles blanket suppressions such as `//nolint` and
-`//nolint:all`.
-
-A rule that mirrors another linter's check also honors that check's
-suppression comments. For example, a mirrored finding may be suppressed by
-`//nolint:revive`, `//revive:disable-next-line`, or `//lint:ignore SA1029`
-followed by a reason where the directive requires one. The analyzer drops
-the finding before golangci-lint sees it. Name one linter in the directive
-for that finding. If you name both, `nolintlint` can flag the lintx name as
-unused. If the other linter reports nothing on that line, name the lintx rule.
-
-### Tool adapters
-
-Enable adapters directly under `formatters` or `linters`. Install the tools
-they run on `PATH`.
-
-An adapter runs on the onelint host, so a lintx release needs the onelint
-version named in its release notes.
+- Linters in [`linters/`](linters) report findings from actionlint,
+  buf lint, hadolint, and shellcheck.
+- Formatters in [`formatters/`](formatters) run buf format,
+  buildifier, and shfmt.
 
 ```yaml
 formatters:
@@ -128,81 +112,120 @@ linters:
   lintx/shellcheck: true
 ```
 
-### Upgrade lintx
+## Settings
 
-Read the release notes and apply any listed configuration changes. Update the
-lintx pin in `.onelint.yaml`, then run `onelint config` and `onelint check`.
-[lintx releases](https://github.com/temporalio/lintx/releases)
+Put settings under the analyzer's `settings` key. Each setting key is the
+name of an analyzer flag. A rule's settings are read when the rule first
+runs. onelint passes a YAML list of scalars as a comma-separated flag
+value. It encodes mappings and lists containing mappings or lists as JSON.
+Use a quoted JSON string for a flag that expects a JSON array of scalars.
+
+```yaml
+linters:
+  golangci-lint:
+    checks:
+      lintx/design:
+        analyzers:
+          import_layer_direction:
+            settings:
+              layers:
+                - name: analyze
+                  paths: ["golangci-lint/**"]
+                - name: shared
+                  paths: ["internal/**"]
+```
+
+For preset overrides, `exclude`, and `new-only`, see the
+[onelint configuration docs](https://github.com/temporalio/onelint#configuration).
+
+## Suppression comments
+
+onelint registers each enabled analyzer as a golangci-lint linter using its
+analyzer name. Use `//nolint:errorf_wrap_last` to suppress that rule.
+golangci-lint also handles `//nolint` and `//nolint:all`.
+
+A rule that mirrors another check honors that check's directives. For
+example, `context_key_type` honors `//nolint:revive`,
+`//revive:disable-next-line:context-keys-type`, and
+`//lint:ignore SA1029 reason`. Staticcheck also accepts
+`//lint:file-ignore` with the check name and a reason. lintx drops the
+mirrored finding before golangci-lint sees it. Use one linter name for the
+finding so `nolintlint` sees a used directive. If only lintx reports the
+finding, use the lintx analyzer name.
+
+## Upgrading from 1.x
+
+Rules were regrouped by class, and some were renamed. Use each rule's
+class to choose its `lintx/<class>` key under
+`linters.golangci-lint.checks` and its Go import path,
+`github.com/temporalio/lintx/golangci-lint/<class>`. Under `analyzers`,
+use the current rule name. Update any `//nolint` comments that name a
+renamed rule. See the rename table in the
+[release notes](https://github.com/temporalio/lintx/releases).
+
+Replace `lintx/presets/go` in `extends` with `lintx/standard-go` and
+use `# onelint:override lintx/standard-go` for overrides of that preset.
+Use `lintx/standard` for the preset that includes adapters and
+`lintx/strict` for the preset that inherits it. Adapter keys such as
+`lintx/shellcheck` and `lintx/shfmt` go directly under `linters` and
+`formatters`, respectively.
+
+Update the lintx pin, then run `onelint config` and `onelint check`.
 
 ## Writing for lintx
 
-### Package layout
-
-Put analyzer code in a top-level Go package. An analyzer package implements
-one focused check named after the package. A rule package groups checks from
-a source such as a style guide or book. Users enable each rule separately.
-Preset YAML lives in `presets/`. Each tool adapter has its own directory.
-
 ### Add an analyzer
 
-For a focused check, export `var Analyzer *analysis.Analyzer` or
-`var Analyzers []*analysis.Analyzer` with one entry. For a rule package,
-export `var Analyzers []*analysis.Analyzer` with one entry per rule.
+Choose the package by class and add the definition to `definitions()` in
+its `analyzers.go`. The definitions build the exported `Analyzers`
+slice of `*analysis.Analyzer`.
 
-Add each rule's name and summary to the package comment in `doc.go` so
-`go doc` lists the rules. Use the analyzer's `Doc` field to explain what
-it flags and cite the rule's source. Rule IDs use hyphens where the analyzer
-names use underscores. Choose a lowercase analyzer name that differs from
-other analyzer, linter, and formatter names. Avoid names that start with
-`all`.
+Set `ID`, `Source`, `Summary`, and `Class` in
+[`rule.Info`](internal/rule/rule.go). Use a unique, lowercase, kebab-case
+ID that starts with the rule's subject. The analyzer name uses underscores
+in place of hyphens. If you set the optional `Family` tag, use the first
+word of the analyzer name.
 
-Use `internal/rule` for rule metadata and name conversion and
-`internal/syntax` for shared Go analysis helpers. Use `internal/setting`
-for analyzer flag values and `internal/mirrors` for suppression comments
-from checks a rule mirrors.
+Use a [`syntax.Definition`](internal/syntax/definitions.go) with
+`Details` and a `Check` function for a simple rule. Use
+`syntax.Configured` for a rule that needs options. If you supply a custom
+analyzer through `Build`, use the documentation helpers in
+[`internal/syntax`](internal/syntax) to include the class and source in
+its `Doc`. Add the analyzer's name and summary to the package comment in
+`doc.go`. If it mirrors another check, record the check in `rule.Info.Mirrors`.
 
 ### Add tests
 
-Put package-specific tests in the package they exercise and fixture code under
-its `testdata/` directory. Use `internal/ruletest` to run rules against fixtures
-with `// want` comments and check rule documentation and suppressions.
+Put tests in the class package and fixtures in its `testdata/` directory.
+Use [`internal/ruletest`](internal/ruletest) for `// want` fixtures,
+catalog checks, and mirrored suppressions. For test suites, put cases in
+methods and call `parallelsuite.Run` from the top-level test.
 
-Put test cases in methods on a suite from `go.temporal.io/testx/parallelsuite`.
-Call `parallelsuite.Run` from each top-level `Test` function.
-
-Put cross-package analyzer and preset tests in the `tests/` module. Its
-separate `go.mod` keeps upstream analyzers and the YAML parser used by these
-tests out of the root module's dependency graph. `make test` runs both modules.
-
-The tests scan the root module for packages that export analyzers, then run a
-generated program to enumerate their analyzers. Update `expectedAnalyzerCount`
-in `tests/analyzers_test.go` when you add or remove a rule.
+Put cross-package tests in the [`tests/`](tests) module. Update the total
+and class counts in [`tests/analyzers_test.go`](tests/analyzers_test.go)
+if you add or remove a rule. Run `make verify` to build, vet, and test
+both modules.
 
 ### Edit adapters and presets
 
-Put a tool's Starlark definition in `<tool>/adapter.star` at the module root.
-Set its phase, declare its options, and define how it runs and reports
-findings. [onelint adapter tutorial](https://github.com/temporalio/onelint/blob/main/docs/adapters.md)
+Put the Starlark definition in `linters/<tool>/adapter.star` or
+`formatters/<tool>/adapter.star`. Set its phase, declare its options, and
+define how it runs and reports findings.
+[onelint adapter tutorial](https://github.com/temporalio/onelint/blob/main/docs/adapters.md)
 
-Edit `presets/*.yaml` to change the shared configuration. Keep source,
+Edit `presets/*.yaml` to change shared configuration. Keep source,
 formatter, check, and analyzer keys sorted. Run
-`go -C tests test -run '^TestPresets$' .` to validate preset definitions and
-enabled analyzer names.
+`go -C tests test -run '^TestPresets$' .` to check preset definitions
+and analyzer names.
 
-Run `make validate` with a development build of onelint to check that every
-preset and adapter loads. The command prints the resolved source names and
-adapter phases. It does not build analyzers.
-
-Run `make test-adapters` to run each adapter's golden cases in its `testdata/`
-directory with `onelint adapter test`. The cases feed recorded tool output to
-the adapter, so they need no installed tools.
+Run `make validate` with a development build of onelint to check that
+the presets and adapters resolve. Run `make test-adapters` to test
+adapters with recorded tool output.
 
 ### Release
 
-Use a `v1.N.0` tag for a minor release. Run the Release workflow from the
-default branch with the version you want to publish. It verifies the module,
-runs `make test` and `go vet ./...`, and then creates the tag and GitHub
-release.
-
-Document migrations in the release notes when users need to change their
-configuration, such as after an analyzer rename or a preset change.
+Run the [Release workflow](.github/workflows/release.yml) from the
+default branch with the Go module version to publish. It checks that
+`go.mod` is tidy, runs `make test` and `go vet ./...`, and creates the
+tag and GitHub release. Include the analyzer rename table in the release
+notes.

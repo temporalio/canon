@@ -1,0 +1,26 @@
+[
+  {
+    "rule": "options-struct-name",
+    "packages": [
+      "project/optionsname"
+    ]
+  },
+  {
+    "rule": "options-file",
+    "packages": [
+      "project/optionsfile"
+    ]
+  },
+  {
+    "rule": "options-field-doc",
+    "packages": [
+      "project/optionsfielddoc"
+    ]
+  },
+  {
+    "rule": "options-pointer-tristate",
+    "packages": [
+      "project/pointertristate"
+    ]
+  }
+]

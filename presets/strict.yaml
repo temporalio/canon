@@ -1,6 +1,9 @@
 name: lintx/strict
 
+requires:
+  onelint: ">= 0.31"
+
 # A placeholder for the strictest set of rules. It adds nothing to
-# lintx/standard yet.
+# the class selections inherited from lintx/standard yet.
 extends:
   - ./standard.yaml

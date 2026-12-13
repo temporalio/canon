@@ -30,6 +30,15 @@ func (s *presetsSuite) TestDefinitions() {
 		"standard.yaml":    {"./standard-go.yaml"},
 		"strict.yaml":      {"./standard.yaml"},
 	}
+	classSelections := map[string]map[string][]string{
+		"standard-go.yaml": {
+			"lintx/style": {"channel_direction", "errorf_wrap_last", "format_quote_verb", "package_generic_name", "signature_layout"},
+		},
+		"standard.yaml": {
+			"lintx/bug": {"time_domain_mixing", "time_historical_offset", "time_skipped_duration_once"},
+		},
+		"strict.yaml": {},
+	}
 	for presetPath := range layers {
 		s.Require().Contains(paths, presetPath)
 	}
@@ -76,6 +85,8 @@ func (s *presetsSuite) TestDefinitions() {
 			checks, _ := golangci.ToMap()["checks"].(yaml.MapSlice)
 			s.requireSortedKeys("linters.golangci-lint.checks", checks)
 			sources := preset.Sources.ToMap()
+			selected := make(map[string][]string)
+			expected, trackSelections := classSelections[presetPath]
 			for _, check := range checks {
 				key := check.Key.(string)
 				alias, relative, custom := strings.Cut(key, "/")
@@ -85,6 +96,20 @@ func (s *presetsSuite) TestDefinitions() {
 				source, ok := sources[alias].(string)
 				s.Require().True(ok && source != "", "missing source %q for %s", alias, key)
 				s.requirePackageAnalyzers(key, source, relative, check.Value)
+				if trackSelections && alias == "lintx" {
+					mapping, ok := check.Value.(yaml.MapSlice)
+					s.Require().True(ok, "%s must list analyzer selections", key)
+					analyzers, ok := mapping.ToMap()["analyzers"].(yaml.MapSlice)
+					s.Require().True(ok, "%s must define an analyzers mapping", key)
+					selected[key] = make([]string, 0, len(analyzers))
+					for _, analyzer := range analyzers {
+						s.Require().Equal(true, analyzer.Value, "%s must enable %s with default settings", key, analyzer.Key)
+						selected[key] = append(selected[key], analyzer.Key.(string))
+					}
+				}
+			}
+			if trackSelections {
+				s.Require().Equal(expected, selected, "preset class selections")
 			}
 		})
 	}
@@ -106,7 +131,9 @@ func (s *presetsSuite) requirePackageAnalyzers(key, source, relative string, val
 	inventory, err := discoveredAnalyzers()
 	s.Require().NoError(err)
 	module, pin, _ := strings.Cut(source, "@")
-	if module != lintxModulePath {
+	if module == lintxModulePath {
+		relative = path.Join("golangci-lint", relative)
+	} else {
 		version := inventory.Versions[module]
 		s.Require().NotEmpty(version, "%s has no enumerated version for %s", key, module)
 		s.Require().Equal(version, pin, "%s must use the enumerated version of %s", key, module)

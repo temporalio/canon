@@ -1,0 +1,14 @@
+[
+  {
+    "rule": "option-required-params",
+    "packages": [
+      "project/requiredpositional"
+    ]
+  },
+  {
+    "rule": "options-ensure-defaults",
+    "packages": [
+      "project/ensuredefaults"
+    ]
+  }
+]

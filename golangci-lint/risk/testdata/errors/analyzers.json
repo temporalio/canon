@@ -1,0 +1,11 @@
+[
+  {
+    "rule": "panic-with-logger",
+    "packages": [
+      "project/panicwithlogger",
+      "project/panicsupport",
+      "project/panicprefix",
+      "project/panicnotsupport"
+    ]
+  }
+]

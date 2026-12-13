@@ -136,10 +136,16 @@ type Case struct {
 // testdata once per case.
 func RunCases(t *testing.T, build Build, cases ...Case) {
 	t.Helper()
+	RunCasesIn(t, analysistest.TestData(), build, cases...)
+}
+
+// RunCasesIn runs the cases with the fixture GOPATH at dir.
+func RunCasesIn(t *testing.T, dir string, build Build, cases ...Case) {
+	t.Helper()
 	for _, test := range cases {
 		t.Run(test.Rule, func(t *testing.T) {
 			t.Parallel()
-			analysistest.Run(t, analysistest.TestData(), Analyzer(t, build, test.Settings, test.Rule), test.Patterns...)
+			analysistest.Run(t, dir, Analyzer(t, build, test.Settings, test.Rule), test.Patterns...)
 		})
 	}
 }
@@ -149,11 +155,17 @@ func RunCases(t *testing.T, build Build, cases ...Case) {
 // the patterns must name packages, not wildcards.
 func RunCasesOnce(t *testing.T, build Build, cases ...Case) {
 	t.Helper()
+	RunCasesOnceIn(t, analysistest.TestData(), build, cases...)
+}
+
+// RunCasesOnceIn runs the cases with the fixture GOPATH at dir, loading it once.
+func RunCasesOnceIn(t *testing.T, dir string, build Build, cases ...Case) {
+	t.Helper()
 	paths := make([]string, 0, len(cases))
 	for _, test := range cases {
 		paths = append(paths, test.Patterns...)
 	}
-	loaded := Load(t, Environment(os.Environ()), analysistest.TestData(), paths...)
+	loaded := Load(t, Environment(os.Environ()), dir, paths...)
 	for _, test := range cases {
 		t.Run(test.Rule, func(t *testing.T) {
 			t.Parallel()
@@ -162,11 +174,10 @@ func RunCasesOnce(t *testing.T, build Build, cases ...Case) {
 	}
 }
 
-// CheckAnalyzers checks a rule package's analyzers: valid for go/analysis,
-// each named after one of rules, in the same order, documented starting
-// with the rule's summary and ending with a sentence citing the rule's
-// source, which starts with source.
-func CheckAnalyzers(t Reporter, rules []rule.Info, analyzers []*analysis.Analyzer, source string) {
+// CheckMetadata checks that the analyzers match the package catalog in
+// name and order. Each rule belongs to the class named by its package. Its
+// documentation gives its summary, class and source.
+func CheckMetadata(t Reporter, packageName string, rules []rule.Info, analyzers []*analysis.Analyzer) {
 	t.Helper()
 	if err := analysis.Validate(analyzers); err != nil {
 		t.Errorf("analysis.Validate: %v", err)
@@ -175,18 +186,40 @@ func CheckAnalyzers(t Reporter, rules []rule.Info, analyzers []*analysis.Analyze
 		t.Fatalf("%d analyzers, want %d", got, want)
 	}
 	for index, entry := range rules {
-		analyzer := analyzers[index]
-		if !strings.HasPrefix(entry.Source, source) {
-			t.Errorf("rule %s source %q does not start with %q", entry.ID, entry.Source, source)
+		checkRuleMetadata(t, entry)
+		if string(entry.Class) != packageName {
+			t.Errorf("rule %s class = %q, want %q", entry.ID, entry.Class, packageName)
 		}
-		if got, want := analyzer.Name, rule.AnalyzerName(entry.ID); got != want {
-			t.Errorf("analyzer %d name = %q, want %q", index, got, want)
+		analyzer := analyzers[index]
+		if want := rule.AnalyzerName(entry.ID); analyzer.Name != want {
+			t.Errorf("analyzer %d name = %q, want %q", index, analyzer.Name, want)
 		}
 		if !strings.HasPrefix(analyzer.Doc, entry.Summary+docSeparator) {
 			t.Errorf("analyzer %s doc %q does not start with the summary", analyzer.Name, analyzer.Doc)
 		}
-		if !strings.HasSuffix(analyzer.Doc, docSeparator+"Source: "+entry.Source+".") {
-			t.Errorf("analyzer %s doc %q does not end citing %q", analyzer.Name, analyzer.Doc, entry.Source)
+		if entry.Source == "" || !strings.HasSuffix(analyzer.Doc, docSeparator+"Class: "+string(entry.Class)+".\nSource: "+entry.Source+".") {
+			t.Errorf("analyzer %s doc lacks its class and source", analyzer.Name)
 		}
+	}
+}
+
+// Message returns the diagnostic text used by fixtures that check exact text.
+func Message(diagnostic analysis.Diagnostic) string {
+	if class, message, ok := strings.Cut(diagnostic.Message, "] "); ok && strings.HasPrefix(class, "[") && rule.Class(class[1:]).Valid() {
+		return message
+	}
+	return diagnostic.Message
+}
+
+// checkRuleMetadata checks that a rule has a valid class and family.
+func checkRuleMetadata(t Reporter, entry rule.Info) {
+	t.Helper()
+	if !entry.Class.Valid() {
+		t.Errorf("rule %s has invalid class %q", entry.ID, entry.Class)
+	}
+	name := rule.AnalyzerName(entry.ID)
+	subject, _, _ := strings.Cut(name, "_")
+	if entry.Family != "" && entry.Family != subject {
+		t.Errorf("rule %s does not start with its family %q", entry.ID, entry.Family)
 	}
 }

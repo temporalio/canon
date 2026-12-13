@@ -65,3 +65,14 @@ func (s *mirrorsSuite) TestHonourAll() {
 	}()
 	HonourAll(nil, rules)
 }
+
+func (s *mirrorsSuite) TestClassPrefix() {
+	t := s.T()
+	results := analysistest.Run(t, analysistest.TestData(), honour(calls(), rule.Info{ID: "calls", Class: "bug"}), "unmirrored")
+	s.Require().NotEmpty(results)
+	for _, result := range results {
+		for _, diagnostic := range result.Diagnostics {
+			s.Equal("[bug] call of flagged", diagnostic.Message)
+		}
+	}
+}

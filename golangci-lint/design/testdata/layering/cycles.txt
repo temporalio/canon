@@ -1,0 +1,74 @@
+-- go.mod --
+module example.com/architecture
+
+go 1.27.3
+-- alternate.mod --
+module example.com/architecture
+
+go 1.27.3
+-- internal/a/model/model.go --
+package model
+-- internal/a/worker/worker.go --
+package worker
+
+import (
+	_ "example.com/architecture/internal/b/client"
+	_ "example.com/architecture/internal/b/helper"
+	_ "example.com/architecture/internal/c/api"
+)
+-- internal/a/worker/worker_test.go --
+package worker
+
+import _ "example.com/architecture/internal/b/client"
+-- internal/b/client/client.go --
+package client
+-- internal/b/helper/helper.go --
+package helper
+-- internal/b/server/server.go --
+package server
+
+import _ "example.com/architecture/internal/a/model"
+-- internal/a/root.go --
+package a
+
+import _ "example.com/architecture/internal/a/model"
+-- internal/c/api/api.go --
+package api
+-- internal/c/worker/worker.go --
+package worker
+
+import _ "example.com/architecture/internal/d/api"
+-- internal/d/api/api.go --
+package api
+-- internal/d/worker/worker.go --
+package worker
+
+import _ "example.com/architecture/internal/e/api"
+-- internal/e/api/api.go --
+package api
+-- internal/e/worker/worker.go --
+package worker
+
+import _ "example.com/architecture/internal/c/api"
+-- elsewhere/a/a.go --
+package a
+
+import _ "example.com/architecture/elsewhere/b"
+-- elsewhere/b/b.go --
+package b
+-- elsewhere/b/b_test.go --
+package b_test
+
+import _ "example.com/architecture/elsewhere/a"
+-- hidden/a/_support/model/model.go --
+package model
+-- hidden/a/worker/worker.go --
+package worker
+
+import _ "example.com/architecture/hidden/b/_support/client"
+-- hidden/b/_support/client/client.go --
+package client
+-- hidden/b/server/server.go --
+package server
+
+import _ "example.com/architecture/hidden/a/_support/model"

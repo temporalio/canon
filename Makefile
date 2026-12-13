@@ -1,10 +1,16 @@
 ONELINT ?= onelint
 
-.PHONY: test validate test-adapters
+.PHONY: test verify validate test-adapters
 
 test:
 	go test -race -shuffle=on ./...
 	cd tests && go test -race -shuffle=on ./...
+
+verify:
+	go build ./...
+	go vet ./...
+	cd tests && go build ./... && go vet ./...
+	$(MAKE) test
 
 validate:
 	@command -v "$(ONELINT)" >/dev/null || { echo "Cannot find $(ONELINT). Put a development build of onelint on PATH or set ONELINT to its path." >&2; exit 1; }
@@ -12,4 +18,4 @@ validate:
 
 test-adapters:
 	@command -v "$(ONELINT)" >/dev/null || { echo "Cannot find $(ONELINT). Put a development build of onelint on PATH or set ONELINT to its path." >&2; exit 1; }
-	@for dir in */adapter.star; do "$(ONELINT)" adapter test "$$(dirname "$$dir")" || exit 1; done
+	@for dir in linters/*/ formatters/*/; do "$(ONELINT)" adapter test "$$dir" || exit 1; done

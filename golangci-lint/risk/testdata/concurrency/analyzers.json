@@ -1,0 +1,43 @@
+[
+  {
+    "rule": "goroutine-lifecycle-ctx",
+    "packages": [
+      "project/goroutinectx"
+    ],
+    "settings": {
+      "goroutine-lifecycle-ctx": {
+        "package": "example.com/goro"
+      }
+    }
+  },
+  {
+    "rule": "goroutine-owner-has-lifecycle",
+    "packages": [
+      "project/goroutineowner"
+    ],
+    "settings": {
+      "goroutine-owner-has-lifecycle": {
+        "package": "example.com/goro"
+      }
+    }
+  },
+  {
+    "rule": "goroutine-bare",
+    "packages": [
+      "project/barego",
+      "other/gostatement",
+      "project/baregosupport"
+    ]
+  },
+  {
+    "rule": "goroutine-pool-arguments",
+    "packages": [
+      "project/poolargs"
+    ],
+    "settings": {
+      "goroutine-pool-arguments": {
+        "package": "example.com/goro"
+      }
+    }
+  }
+]

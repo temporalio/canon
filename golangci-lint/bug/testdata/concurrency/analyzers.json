@@ -1,0 +1,45 @@
+[
+  {
+    "rule": "lock-guarded-fields",
+    "packages": [
+      "project/guardedinside"
+    ]
+  },
+  {
+    "rule": "lock-mu-read",
+    "packages": [
+      "project/readlock"
+    ]
+  },
+  {
+    "rule": "lock-mu-write",
+    "packages": [
+      "project/writelock"
+    ]
+  },
+  {
+    "rule": "locked-caller-holds-lock",
+    "packages": [
+      "project/lockedcaller",
+      "project/lockedcallerglobal"
+    ]
+  },
+  {
+    "rule": "rlocked-caller-holds-lock",
+    "packages": [
+      "project/rlockedcaller"
+    ]
+  },
+  {
+    "rule": "locked-no-relock",
+    "packages": [
+      "project/norelock"
+    ]
+  },
+  {
+    "rule": "lock-unlock-paired",
+    "packages": [
+      "project/lockpaired"
+    ]
+  }
+]
