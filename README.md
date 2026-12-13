@@ -93,11 +93,8 @@ linters:
 
 ### Settings
 
-Put settings under the analyzer's `settings` key. Each setting key is the
-name of an analyzer flag. A rule's settings are read when the rule first
-runs. onelint passes a YAML list of scalars as a comma-separated flag
-value. It encodes mappings and lists containing mappings or lists as JSON.
-Use a quoted JSON string for a flag that expects a JSON array of scalars.
+Put settings under the analyzer's `settings` key, named after the
+analyzer's flags.
 
 ```yaml
 linters:
