@@ -7,8 +7,8 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/protosyntax"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/protosyntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // protobufEncodingPackages are the packages whose wire operations (see

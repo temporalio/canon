@@ -7,8 +7,8 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/syncsyntax"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/syncsyntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // uninitializedChannels returns the local channels a body declares with var

@@ -8,7 +8,7 @@ import (
 	"golang.org/x/tools/go/analysis/passes/buildssa"
 	"golang.org/x/tools/go/ssa"
 
-	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/canon/internal/rule"
 )
 
 var parsedBoundsInfo = rule.Info{

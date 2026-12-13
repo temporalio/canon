@@ -3,8 +3,8 @@ package syntax_test
 import (
 	"go/ast"
 
-	"github.com/temporalio/lintx/internal/rule"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/syntax"
 	"golang.org/x/tools/go/analysis"
 )
 

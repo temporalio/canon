@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/testsyntax"
+	"github.com/temporalio/canon/internal/testsyntax"
 )
 
 const testingPackage = "testing"

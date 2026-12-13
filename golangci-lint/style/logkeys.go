@@ -8,8 +8,8 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/logsyntax"
-	"github.com/temporalio/lintx/internal/setting"
+	"github.com/temporalio/canon/internal/logsyntax"
+	"github.com/temporalio/canon/internal/setting"
 )
 
 // The rule IDs whose analyzers need settings or shared code.

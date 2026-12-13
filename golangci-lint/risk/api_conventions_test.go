@@ -10,8 +10,8 @@ import (
 	"golang.org/x/tools/go/analysis/analysistest"
 	"golang.org/x/tools/go/analysis/checker"
 
-	"github.com/temporalio/lintx/golangci-lint/risk"
-	"github.com/temporalio/lintx/internal/ruletest"
+	"github.com/temporalio/canon/golangci-lint/risk"
+	"github.com/temporalio/canon/internal/ruletest"
 )
 
 type apiConventionsSuite struct {

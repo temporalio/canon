@@ -8,7 +8,7 @@ import (
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/modernize"
 
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // The packages tests and their helpers come from.

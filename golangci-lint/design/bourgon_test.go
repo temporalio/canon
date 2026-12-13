@@ -8,8 +8,8 @@ import (
 	"go.temporal.io/testx/parallelsuite"
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/temporalio/lintx/golangci-lint/design"
-	"github.com/temporalio/lintx/internal/ruletest"
+	"github.com/temporalio/canon/golangci-lint/design"
+	"github.com/temporalio/canon/internal/ruletest"
 )
 
 type bourgonSuite struct {

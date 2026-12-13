@@ -3,7 +3,7 @@ package bug
 import (
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/setting"
+	"github.com/temporalio/canon/internal/setting"
 )
 
 // configured returns the analyzer build makes with the time-skipping rules'

@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // midSentenceCapital matches a capitalized word that follows a lower-case

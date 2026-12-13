@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/canon/internal/rule"
 )
 
 // borrowedCatalog has a rule for each kind of mirror, and one rule that
@@ -72,7 +72,7 @@ func f() {
 	_ = 3 //nolint:all
 	_ = 4 //nolint:gocritic
 	_ = 5 //nolint: Revive , protogetter // why
-	_ = 6 // nolintx
+	_ = 6 // nolinty
 	_ = 7 //nolint:gocritic,ALL
 	_ = 8 /* nolint:stylecheck */
 }

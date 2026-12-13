@@ -1,7 +1,7 @@
 package design
 
 import (
-	"github.com/temporalio/lintx/internal/httpsyntax"
+	"github.com/temporalio/canon/internal/httpsyntax"
 )
 
 const globalDepsID = "global-dependencies"

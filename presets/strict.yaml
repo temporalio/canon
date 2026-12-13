@@ -1,9 +1,9 @@
-name: lintx/strict
+name: canon/strict
 
 requires:
   onelint: ">= 0.31"
 
 # A placeholder for the strictest set of rules. It adds nothing to
-# the class selections inherited from lintx/standard yet.
+# the class selections inherited from canon/standard yet.
 extends:
   - ./standard.yaml

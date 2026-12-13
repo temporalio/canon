@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const lintxModulePath = "github.com/temporalio/lintx"
+const canonModulePath = "github.com/temporalio/canon"
 
 type analyzerExports struct {
 	single   bool
@@ -111,7 +111,7 @@ func discoverAnalyzerPackages(root string) (map[string]analyzerExports, error) {
 		if err != nil {
 			return err
 		}
-		pkg := path.Join(lintxModulePath, filepath.ToSlash(dir))
+		pkg := path.Join(canonModulePath, filepath.ToSlash(dir))
 		exports := findAnalyzerExports(parsed, packages[pkg])
 		if exports.single || exports.multiple {
 			packages[pkg] = exports

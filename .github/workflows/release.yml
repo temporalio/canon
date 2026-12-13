@@ -89,7 +89,7 @@ jobs:
       TAG: ${{ needs.verify.outputs.tag }}
       COMMIT: ${{ needs.verify.outputs.commit }}
     steps:
-      - name: Tag lintx
+      - name: Tag canon
         run: |
           if tagged=$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq '.object.sha' 2>/dev/null); then
             if [[ "$tagged" != "$COMMIT" ]]; then

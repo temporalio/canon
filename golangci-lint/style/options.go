@@ -11,9 +11,9 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/optionsyntax"
-	"github.com/temporalio/lintx/internal/rule"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/optionsyntax"
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 const unexportedNew = "new"

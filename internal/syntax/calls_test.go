@@ -7,7 +7,7 @@ import (
 
 	"go.temporal.io/testx/parallelsuite"
 
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 type syntaxSuite struct {

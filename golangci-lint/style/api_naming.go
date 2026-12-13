@@ -3,7 +3,7 @@ package style
 import (
 	"go/ast"
 
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 const mainPackageName = "main"

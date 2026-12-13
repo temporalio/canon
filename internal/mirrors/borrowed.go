@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/canon/internal/rule"
 )
 
 // The syntax of the borrowed directives.

@@ -3,7 +3,7 @@ package bug
 import (
 	"go/types"
 
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 // errorMethodName is the method of the error interface.

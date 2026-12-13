@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/canon/internal/rule"
 )
 
 var directoryCyclesInfo = rule.Info{

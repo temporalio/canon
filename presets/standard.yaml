@@ -1,4 +1,4 @@
-name: lintx/standard
+name: canon/standard
 
 requires:
   onelint: ">= 0.31"
@@ -7,19 +7,23 @@ extends:
   - ./standard-go.yaml
 
 sources:
-  lintx: github.com/temporalio/lintx
+  canon: github.com/temporalio/canon
   nilaway: go.uber.org/nilaway@v0.0.0-20260717164209-b48ebb193579
 
 # Each adapter runs only when applicable files are present.
 formatters:
-  lintx/buf-format: true
-  lintx/buildifier: true
-  lintx/shfmt: true
+  canon/buf-format: true
+  canon/buildifier: true
+  canon/shfmt: true
 
 linters:
+  canon/actionlint: true
+  canon/buf-lint: true
+  canon/hadolint: true
+  canon/shellcheck: true
   golangci-lint:
     checks:
-      lintx/bug:
+      canon/bug:
         analyzers:
           time_domain_mixing: true
           time_historical_offset: true
@@ -28,9 +32,5 @@ linters:
       # offered, not enabled. Opt in with true, ideally together with
       # onelint's new-only setting.
       nilaway/.: opt-in
-  lintx/actionlint: true
-  lintx/buf-lint: true
-  lintx/hadolint: true
-  lintx/shellcheck: true
   onelint/gofix: true
   onelint/gomodtidy: true

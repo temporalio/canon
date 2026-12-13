@@ -1,4 +1,4 @@
-module github.com/temporalio/lintx
+module github.com/temporalio/canon
 
 go 1.27.4
 

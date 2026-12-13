@@ -3,11 +3,11 @@
 version: 0.31.0
 
 sources:
-  lintx: ./
+  canon: ./
 
-# Validate the inherited lintx/<class> analyzer selections through strict.
+# Validate the inherited canon/<class> analyzer selections through strict.
 extends:
-  - lintx/strict
+  - canon/strict
 
 exclude:
   - testdata/
@@ -18,12 +18,12 @@ languages:
       tests: true
 
 formatters:
-  lintx/buf-format: true
-  lintx/buildifier: true
-  lintx/shfmt: true
+  canon/buf-format: true
+  canon/buildifier: true
+  canon/shfmt: true
 
 linters:
-  lintx/actionlint: true
-  lintx/buf-lint: true
-  lintx/hadolint: true
-  lintx/shellcheck: true
+  canon/actionlint: true
+  canon/buf-lint: true
+  canon/hadolint: true
+  canon/shellcheck: true

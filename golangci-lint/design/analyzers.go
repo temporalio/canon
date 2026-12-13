@@ -5,16 +5,16 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 
-	"github.com/temporalio/lintx/internal/apisyntax"
-	"github.com/temporalio/lintx/internal/contextsyntax"
-	"github.com/temporalio/lintx/internal/entrypoint"
-	"github.com/temporalio/lintx/internal/errorsyntax"
-	"github.com/temporalio/lintx/internal/httpsyntax"
-	"github.com/temporalio/lintx/internal/rule"
-	"github.com/temporalio/lintx/internal/setting"
-	"github.com/temporalio/lintx/internal/syncsyntax"
-	"github.com/temporalio/lintx/internal/syntax"
-	"github.com/temporalio/lintx/internal/testsyntax"
+	"github.com/temporalio/canon/internal/apisyntax"
+	"github.com/temporalio/canon/internal/contextsyntax"
+	"github.com/temporalio/canon/internal/entrypoint"
+	"github.com/temporalio/canon/internal/errorsyntax"
+	"github.com/temporalio/canon/internal/httpsyntax"
+	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/setting"
+	"github.com/temporalio/canon/internal/syncsyntax"
+	"github.com/temporalio/canon/internal/syntax"
+	"github.com/temporalio/canon/internal/testsyntax"
 )
 
 // Analyzers are the package's analyzers. Each reads its settings from its

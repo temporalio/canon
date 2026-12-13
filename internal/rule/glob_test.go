@@ -5,7 +5,7 @@ import (
 
 	"go.temporal.io/testx/parallelsuite"
 
-	"github.com/temporalio/lintx/internal/rule"
+	"github.com/temporalio/canon/internal/rule"
 )
 
 type ruleSuite struct {

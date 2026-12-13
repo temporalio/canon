@@ -13,8 +13,8 @@ import (
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"github.com/temporalio/lintx/golangci-lint/style"
-	"github.com/temporalio/lintx/internal/ruletest"
+	"github.com/temporalio/canon/golangci-lint/style"
+	"github.com/temporalio/canon/internal/ruletest"
 )
 
 const structureComplexityID = "func-weighted-length"

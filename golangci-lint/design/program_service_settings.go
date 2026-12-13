@@ -1,7 +1,7 @@
 package design
 
 import (
-	"github.com/temporalio/lintx/internal/entrypoint"
+	"github.com/temporalio/canon/internal/entrypoint"
 )
 
 // The rule IDs.

@@ -8,8 +8,8 @@ import (
 	"go.temporal.io/testx/parallelsuite"
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	lintstyle "github.com/temporalio/lintx/golangci-lint/style"
-	"github.com/temporalio/lintx/internal/ruletest"
+	lintstyle "github.com/temporalio/canon/golangci-lint/style"
+	"github.com/temporalio/canon/internal/ruletest"
 )
 
 // correctnessRules are the rules covered by the original correctness fixtures.

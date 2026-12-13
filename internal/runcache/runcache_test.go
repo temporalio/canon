@@ -9,7 +9,7 @@ import (
 	"go.temporal.io/testx/parallelsuite"
 	"time"
 
-	"github.com/temporalio/lintx/internal/runcache"
+	"github.com/temporalio/canon/internal/runcache"
 )
 
 type runcacheSuite struct {

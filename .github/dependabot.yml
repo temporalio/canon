@@ -16,9 +16,8 @@ updates:
           - patch
     ignore:
       - dependency-name: golang.org/x/tools
-  # The tests module is not listed. Dependabot runs go mod tidy, which drops
-  # the modules that the analyzer enumeration program needs, and the presets'
-  # pins must equal its requirements, so it is updated by hand.
+  # The tests module is updated by hand because its analyzer dependencies
+  # must match the versions pinned in the presets.
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

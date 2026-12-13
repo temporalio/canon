@@ -10,8 +10,8 @@ import (
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/types/typeutil"
 
-	"github.com/temporalio/lintx/internal/entrypoint"
-	"github.com/temporalio/lintx/internal/syntax"
+	"github.com/temporalio/canon/internal/entrypoint"
+	"github.com/temporalio/canon/internal/syntax"
 )
 
 func checkNotifyContext(pass *analysis.Pass, runName string) {
