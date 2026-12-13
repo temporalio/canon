@@ -109,6 +109,11 @@ func definitions() []syntax.Definition {
 			Check:   checkFilePlaceMethod,
 		},
 		{
+			Info:    rule.Info{ID: "file-place-type", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "one type with methods per file, named after the type"},
+			Details: filePlaceTypeDoc,
+			Check:   checkFilePlaceType,
+		},
+		{
 			Info:    rule.Info{ID: "format-quote-verb", Family: "format", Source: rule.GoogleStyle, Class: rule.Style, Summary: "use %q for strings that need quoting"},
 			Details: formatQuoteVerbDoc,
 			Configure: func(analyzer *analysis.Analyzer) {
