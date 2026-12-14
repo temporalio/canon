@@ -131,6 +131,8 @@ func (s *presetsSuite) requirePackageAnalyzers(key, source, relative string, val
 	inventory, err := discoveredAnalyzers()
 	s.Require().NoError(err)
 	module, pin, _ := strings.Cut(source, "@")
+	// The pin carries the module hash after the version.
+	pin, _, _ = strings.Cut(pin, "#")
 	if module == canonModulePath {
 		relative = path.Join("linters", "golangci-lint", relative)
 	} else {
