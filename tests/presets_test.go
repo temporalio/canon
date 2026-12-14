@@ -32,7 +32,10 @@ func (s *presetsSuite) TestDefinitions() {
 	}
 	classSelections := map[string]map[string][]string{
 		"default-go.yaml": {
-			"canon/style": {"channel_direction", "errorf_wrap_last", "format_quote_verb", "package_generic_name", "signature_layout"},
+			"canon/bug":    {"benchmark_loop", "error_strconv", "testify_proto_equal"},
+			"canon/design": {"time_clock_injected"},
+			"canon/risk":   {"atomic_functions", "context_db", "goroutine_send", "goroutine_waited", "test_paths", "test_require_setup"},
+			"canon/style":  {"channel_direction", "doc_comment_sentence", "format_quote_verb", "options_field_doc", "signature_layout", "test_compare_cmp"},
 		},
 		"default.yaml": {
 			"canon/bug": {"time_domain_mixing", "time_historical_offset", "time_skipped_duration_once"},
