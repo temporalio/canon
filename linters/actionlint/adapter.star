@@ -8,7 +8,9 @@ spec = {
     "files": [".github/workflows/*.yml", ".github/workflows/*.yaml"],
     "settings": {"args": {"type": "args", "reserved": {
         "format": "-format is set by onelint",
+        "pyflakes": "-pyflakes selects an executable to run; actionlint runs pyflakes from PATH",
         "init-config": "-init-config prevents actionlint from checking workflows",
+        "shellcheck": "-shellcheck selects an executable to run; actionlint runs shellcheck from PATH",
         "version": "-version prevents actionlint from checking workflows",
     }}},
     "config_flag": "-config-file=",
