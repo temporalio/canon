@@ -129,6 +129,11 @@ func definitions() []syntax.Definition {
 		},
 		{Info: rule.Info{ID: gotoID, Family: "func", Source: idiomsHygieneSource, Class: rule.Style, Summary: "no goto"}, Build: gotoStatements},
 		{
+			Info:    rule.Info{ID: "func-helper-follows-caller", Family: "func", Class: rule.Style, Source: filePlacementSource, Summary: "a helper follows its sole caller in the file"},
+			Details: funcHelperFollowsCallerDoc,
+			Check:   checkFuncHelperFollowsCaller,
+		},
+		{
 			Info: rule.Info{ID: lineOfSightID, Family: "func", Source: sightSource, Class: rule.Style, Summary: "line of sight: the happy path stays at the left margin"},
 			Details: "Flags two shapes. First, a function returning an error whose last statement returns a " +
 				"visible failure right after an if statement without else whose body has statements besides the " +
