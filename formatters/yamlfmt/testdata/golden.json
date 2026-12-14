@@ -1,0 +1,7 @@
+[
+  {"name": "check YAML files", "target": {"repo": ["ci/build.yml", "config/app.yaml", "README.md"]}, "expect_commands": [{"name": "yamlfmt", "command": {"name": "yamlfmt", "args": ["-lint", "--", "ci/build.yml", "config/app.yaml"]}, "parse_output": true, "issue_exits": [1]}]},
+  {"name": "format YAML files with extra arguments", "mode": "fix", "target": {"repo": ["config/app.yaml"]}, "settings": {"args": ["-formatter", "indent=2"]}, "expect_commands": [{"name": "yamlfmt", "command": {"name": "yamlfmt", "args": ["-formatter", "indent=2", "--", "config/app.yaml"]}}]},
+  {"name": "no changed YAML files", "mode": "fix", "target": {"repo": ["config/app.yaml", "README.md"], "changed_repo": ["README.md"]}, "expect_commands": []},
+  {"name": "name the files that need formatting", "stdout": "The following formatting differences were found:\n\nconfig/app.yaml:\n- a:   1  a: 1\n          \nci/build.yml:\n- b:   2  b: 2\n          \n", "expect_findings": [{"file": "config/app.yaml", "message": "File needs reformatting."}, {"file": "ci/build.yml", "message": "File needs reformatting."}]},
+  {"name": "reserve output mode flags", "settings": {"args": ["-lint", "-dry=true", "-conf", "-version"]}, "expect_settings_errors": [{"path": "settings.args[0]", "message": "onelint controls yamlfmt output"}, {"path": "settings.args[1]", "message": "onelint controls yamlfmt output"}, {"path": "settings.args[2]", "message": "onelint controls yamlfmt output"}, {"path": "settings.args[3]", "message": "onelint controls yamlfmt output"}]}
+]
