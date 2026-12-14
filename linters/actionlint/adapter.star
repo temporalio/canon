@@ -2,6 +2,7 @@
 
 spec = {
     "api": 1,
+    "runs": ["actionlint"],
     "name": "actionlint",
     "phase": "lint",
     "scope": "files",

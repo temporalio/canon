@@ -2,6 +2,7 @@
 
 spec = {
     "api": 1,
+    "runs": ["shfmt"],
     "name": "shfmt",
     "phase": "format",
     "scope": "files",

@@ -1,6 +1,7 @@
 # Format selected Starlark files with buildifier.
 spec = {
     "api": 1,
+    "runs": ["buildifier"],
     "name": "buildifier",
     "phase": "format",
     "scope": "files",

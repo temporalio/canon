@@ -3,6 +3,7 @@ _THRESHOLD_MESSAGE = "use settings.threshold to filter findings. onelint counts 
 
 spec = {
     "api": 1,
+    "runs": ["hadolint"],
     "name": "hadolint",
     "phase": "lint",
     "scope": "files",
