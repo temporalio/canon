@@ -3,7 +3,7 @@
 version: 0.35.0
 
 allow:
-  programs: [actionlint, buf, buildifier, hadolint, shellcheck, shfmt, yamlfmt]
+  programs: [actionlint, buf, buildifier, hadolint, shellcheck, shfmt]
 
 sources:
   canon: ./
@@ -27,7 +27,6 @@ formatters:
   canon/buf-format: true
   canon/buildifier: true
   canon/shfmt: true
-  canon/yamlfmt: true
 
 linters:
   canon/actionlint: true
