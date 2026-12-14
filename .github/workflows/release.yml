@@ -64,15 +64,16 @@ jobs:
           git checkout --quiet --detach "$commit"
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      # The exact mise release; keep it in step with min_version in mise.toml.
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
-          go-version-file: go.mod
+          version: 2026.12.7
 
       - name: Check go.mod is tidy
         run: go mod tidy -diff
 
       - name: Test
-        run: make test
+        run: mise run test
 
       - name: Vet
         run: go vet ./...
