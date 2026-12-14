@@ -3,6 +3,7 @@
 
 spec = {
     "api": 1,
+    "runs": ["shellcheck"],
     "name": "shellcheck",
     "phase": "lint",
     "scope": "files",

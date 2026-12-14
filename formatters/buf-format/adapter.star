@@ -1,6 +1,7 @@
 # Format selected .proto files from their top-level Buf workspace or module.
 spec = {
     "api": 1,
+    "runs": ["buf"],
     "name": "buf-format",
     "phase": "format",
     "scope": "module",

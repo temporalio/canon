@@ -1,5 +1,6 @@
 spec = {
     "api": 1,
+    "runs": ["buf"],
     "name": "buf-lint",
     "phase": "lint",
     "scope": "module",
