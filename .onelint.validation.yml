@@ -2,6 +2,8 @@
 # Release builds require their exact version.
 version: 0.33.0
 
+allowed-programs: [actionlint, buf, buildifier, hadolint, shellcheck, shfmt]
+
 sources:
   canon: ./
 
@@ -12,10 +14,12 @@ extends:
 exclude:
   - testdata/
 
-languages:
-  go:
-    modules:
-      tests: true
+targets:
+  default:
+    languages:
+      go:
+        modules:
+          tests: true
 
 formatters:
   canon/buf-format: true

@@ -8,7 +8,7 @@ extends:
 
 sources:
   canon: github.com/temporalio/canon
-  nilaway: go.uber.org/nilaway@v0.0.0-20260717164209-b48ebb193579
+  nilaway: go.uber.org/nilaway@v0.0.0-20260717164209-b48ebb193579#h1:hqKOdMJZBXIREZCUQ1XO5mEgi+iAzIKkfkmOcZKqNG8=
 
 # Each adapter runs only when applicable files are present.
 formatters:
