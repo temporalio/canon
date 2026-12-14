@@ -6,7 +6,7 @@ Go analyzers, tool adapters and presets for [onelint](https://github.com/tempora
 
 ## Install
 
-Use onelint 0.34 or later. Run `onelint init` in your Git repository and
+Use onelint 0.35 or later. Run `onelint init` in your Git repository and
 keep the `version` it writes to `.onelint.yaml`. Pin canon under
 `sources` with its release tag, including the leading `v`, and its module
 hash. If the hash is missing, onelint prints the line to paste.
@@ -15,11 +15,16 @@ This example enables `test_specific_error`, which checks tests that
 assert only the presence of an error.
 
 ```yaml
-version: 0.34.0
-golangci-lint-version: 2.14.0
+version: 0.35.0
 
 sources:
   canon: github.com/temporalio/canon@<version>#<hash>
+
+targets:
+  default:
+    languages:
+      go:
+        golangci-lint: 2.14.0
 
 formatters:
   golangci-lint: false

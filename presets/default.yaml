@@ -1,7 +1,7 @@
 name: canon/default
 
 requires:
-  onelint: ">= 0.34"
+  onelint: ">= 0.35"
 
 extends:
   - ./default-go.yaml
