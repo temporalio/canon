@@ -370,5 +370,10 @@ func definitions() []syntax.Definition {
 			Check:   checkTestTableInline,
 		},
 		assertionLibraryRule(),
+		{
+			Info:    rule.Info{ID: "type-members-contiguous", Family: "type", Class: rule.Style, Source: filePlacementSource, Summary: "keep a type and its members together"},
+			Details: typeMembersContiguousDoc,
+			Check:   checkTypeMembersContiguous,
+		},
 	}
 }

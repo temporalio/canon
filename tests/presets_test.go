@@ -42,7 +42,7 @@ func (s *presetsSuite) TestDefinitions() {
 		},
 		"strict.yaml": {
 			"canon/risk":  {"map_keys_sorted"},
-			"canon/style": {"file_name_catch_all", "file_place_helper", "file_place_method", "file_place_type", "test_table_inline"},
+			"canon/style": {"file_name_catch_all", "file_place_helper", "file_place_method", "file_place_type", "test_table_inline", "type_members_contiguous"},
 		},
 	}
 	for presetPath := range layers {

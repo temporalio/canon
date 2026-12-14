@@ -64,4 +64,5 @@
 //   - test_table_driven: prefer table-driven tests for many inputs to the same logic
 //   - test_table_inline: write test cases inline in the range clause
 //   - testify_assertions_only: assertions use testify/require and testify/assert only
+//   - type_members_contiguous: keep a type and its members together
 package style
