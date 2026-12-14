@@ -3,8 +3,8 @@ name: canon/strict
 requires:
   onelint: ">= 0.35"
 
-# Everything in canon/default, plus the rules that keep a file's layout and
-# a map literal's keys in order.
+# Everything in canon/default, plus the rules that keep a file's layout,
+# its declarations and a map literal's keys in order.
 extends:
   - ./default.yaml
 
@@ -23,3 +23,16 @@ linters:
           file_place_helper: true
           file_place_method: true
           file_place_type: true
+      decorder:
+        settings:
+          # Types, then constants, variables and functions; one declaration of
+          # each kind, as a group.
+          dec-order: [type, const, var, func]
+          disable-dec-num-check: false
+          disable-dec-order-check: false
+          disable-init-func-first-check: false
+      grouper:
+        settings:
+          const-require-single-const: true
+          type-require-single-type: true
+          var-require-single-var: true
