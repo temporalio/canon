@@ -1,3 +1,6 @@
+# Tasks and tools need at least this release.
+min_version = "2026.12.7"
+
 # The Go version comes from go.mod, through mise's idiomatic version file
 # support, so that it is not repeated here.
 [settings]
