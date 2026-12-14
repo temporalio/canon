@@ -133,7 +133,7 @@ programs they run on `PATH`.
 
 - Linters in [`linters/`](linters) report findings from tools such as
   actionlint and shellcheck.
-- Formatters in [`formatters/`](formatters) run tools such as shfmt and
+- Formatters in [`formatters/`](formatters) run tools such as shfmt, yamlfmt and
   buildifier.
 
 ```yaml
