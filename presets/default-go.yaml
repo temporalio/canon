@@ -22,13 +22,30 @@ linters:
     checks:
       # Only the linters listed here run; every other golangci-lint linter is
       # off, so an upgrade cannot add linters to the set.
+      canon/bug:
+        analyzers:
+          benchmark_loop: true
+          error_strconv: true
+          testify_proto_equal: true
+      canon/design:
+        analyzers:
+          time_clock_injected: true
+      canon/risk:
+        analyzers:
+          atomic_functions: true
+          context_db: true
+          goroutine_send: true
+          goroutine_waited: true
+          test_paths: true
+          test_require_setup: true
       canon/style:
         analyzers:
           channel_direction: true
-          errorf_wrap_last: true
+          doc_comment_sentence: true
           format_quote_verb: true
-          package_generic_name: true
+          options_field_doc: true
           signature_layout: true
+          test_compare_cmp: true
       depguard:
         settings:
           rules:
