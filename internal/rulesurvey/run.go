@@ -190,6 +190,9 @@ func runModule(ctx context.Context, executable string, c scanConfig, out, module
 	}
 	start := time.Now()
 	args := []string{"scan", "-root", c.root, "-label", c.label, "-module", module, "-out", out, "-tags", c.tags}
+	for _, pattern := range c.patterns {
+		args = append(args, "-package", pattern)
+	}
 	for _, name := range c.redact {
 		args = append(args, "-redact", name)
 	}

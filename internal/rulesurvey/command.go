@@ -36,6 +36,10 @@ func Run(args []string) error {
 		})
 		if args[0] == "scan" {
 			flags.StringVar(&config.module, "module", ".", "module directory relative to the root")
+			flags.Func("package", "Go package pattern (repeatable, defaults to ./...)", func(value string) error {
+				config.patterns = append(config.patterns, value)
+				return nil
+			})
 			if err := flags.Parse(args[1:]); err != nil {
 				return err
 			}
