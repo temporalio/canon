@@ -15,6 +15,7 @@ formatters:
   canon/buf-format: true
   canon/buildifier: true
   canon/shfmt: true
+  canon/yamlfmt: opt-in
 
 linters:
   canon/actionlint: true
