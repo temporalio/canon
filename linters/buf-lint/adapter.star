@@ -5,8 +5,10 @@ spec = {
     "scope": "module",
     "files": ["**/*.proto"],
     "requires": ["buf.yaml", "buf.work.yaml"],
-    # Buf reads its own config. Pass repeated --path or an alternate --config in args.
-    "settings": {"args": {"type": "args"}},
+    # Buf reads each module's buf.yaml. Pass repeated --path in args.
+    "settings": {"args": {"type": "args", "reserved": {
+        "config": "--config selects a configuration that can name plugins to run; use each module's buf.yaml",
+    }}},
     "findings": {"blocking_rules": ["COMPILE"]},
 }
 
