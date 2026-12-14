@@ -169,7 +169,7 @@ methods and call `parallelsuite.Run` from the top-level test.
 
 Put cross-package tests in the [`tests/`](tests) module. Update the total
 and class counts in [`tests/analyzers_test.go`](tests/analyzers_test.go)
-if you add or remove a rule. Run `make verify` to build, vet, and test
+if you add or remove a rule. Run `mise run verify` to build, vet, and test
 both modules.
 
 ### Edit adapters and presets
@@ -184,8 +184,8 @@ formatter, check, and analyzer keys sorted. Run
 `go -C tests test -run '^TestPresets$' .` to check preset definitions
 and analyzer names.
 
-Run `make validate` with a development build of onelint to check that
-the presets and adapters resolve. Run `make test-adapters` to test
+Run `mise run validate` with a development build of onelint to check that
+the presets and adapters resolve. Run `mise run test-adapters` to test
 adapters with recorded tool output.
 
 ### Survey analyzers
@@ -209,6 +209,6 @@ and pairs of rules that report the same line.
 
 Run the [Release workflow](.github/workflows/release.yml) from the
 default branch with the Go module version to publish. It checks that
-`go.mod` is tidy, runs `make test` and `go vet ./...`, and creates the
+`go.mod` is tidy, runs `mise run test` and `go vet ./...`, and creates the
 tag and GitHub release. Include the analyzer rename table in the release
 notes.

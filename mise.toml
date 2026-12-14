@@ -1,0 +1,52 @@
+# The Go version comes from go.mod, through mise's idiomatic version file
+# support, so that it is not repeated here.
+[settings]
+idiomatic_version_file_enable_tools = ["go"]
+
+[tasks.test]
+description = "Run the tests of both modules"
+run = [{ task = "test:root" }, { task = "test:tests" }]
+
+[tasks."test:root"]
+description = "Run the tests of the root module"
+run = "go test -race -shuffle=on ./..."
+
+[tasks."test:tests"]
+description = "Run the tests of the tests module"
+dir = "tests"
+run = "go test -race -shuffle=on ./..."
+
+[tasks.verify]
+description = "Build, vet, and test both modules"
+run = [
+  "go build ./...",
+  "go vet ./...",
+  { task = "verify:tests" },
+  { task = "test" },
+]
+
+[tasks."verify:tests"]
+description = "Build and vet the tests module"
+dir = "tests"
+run = ["go build ./...", "go vet ./..."]
+
+# validate and test-adapters need a development build of onelint on PATH, or
+# its path in ONELINT.
+[tasks.validate]
+description = "Check that the presets and adapters resolve"
+run = '''
+onelint="${ONELINT:-onelint}"
+command -v "$onelint" >/dev/null || { echo "Cannot find $onelint. Put a development build of onelint on PATH or set ONELINT to its path." >&2; exit 1; }
+"$onelint" --config .onelint.validation.yml config
+'''
+
+[tasks.test-adapters]
+description = "Run the golden cases of every adapter"
+run = '''
+onelint="${ONELINT:-onelint}"
+command -v "$onelint" >/dev/null || { echo "Cannot find $onelint. Put a development build of onelint on PATH or set ONELINT to its path." >&2; exit 1; }
+for dir in linters/*/ formatters/*/; do
+  [ -f "${dir}adapter.star" ] || continue
+  "$onelint" adapter test "$dir" || exit 1
+done
+'''
