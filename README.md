@@ -52,7 +52,7 @@ extends:
 | Preset | When to use it |
 | --- | --- |
 | [`canon/default`](presets/default.yaml) | The default: formatting, a baseline of linters and Go analyzers, selected canon rules, and the tool adapters. |
-| [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It inherits `default` today, and stricter rules will be added here first. |
+| [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It is `default` plus the rules that keep a file's layout and a map literal's keys in order: `map_keys_sorted`, `file_place_helper`, `file_place_method`, `file_place_type` and `file_name_catch_all`. |
 
 ## Go analyzers
 
