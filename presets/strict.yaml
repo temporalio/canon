@@ -24,7 +24,9 @@ linters:
           file_place_helper: true
           file_place_method: true
           file_place_type: true
+          func_helper_follows_caller: true
           test_table_inline: true
+          type_members_contiguous: true
       decorder:
         settings:
           # Types, then constants, variables and functions; one declaration of

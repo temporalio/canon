@@ -23,6 +23,7 @@
 //   - file_place_type: one type with methods per file, named after the type
 //   - format_quote_verb: use %q for strings that need quoting
 //   - func_goto: no goto
+//   - func_helper_follows_caller: a helper follows its sole caller in the file
 //   - func_line_of_sight: line of sight: the happy path stays at the left margin
 //   - func_named_results: named results only where they document something
 //   - func_return_early: return early: guard clauses, not nested ifs
@@ -64,4 +65,5 @@
 //   - test_table_driven: prefer table-driven tests for many inputs to the same logic
 //   - test_table_inline: write test cases inline in the range clause
 //   - testify_assertions_only: assertions use testify/require and testify/assert only
+//   - type_members_contiguous: keep a type and its members together
 package style
