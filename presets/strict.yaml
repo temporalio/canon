@@ -1,7 +1,7 @@
 name: canon/strict
 
 requires:
-  onelint: ">= 0.34"
+  onelint: ">= 0.35"
 
 # A placeholder for the strictest set of rules. It adds nothing to
 # the class selections inherited from canon/default yet.
