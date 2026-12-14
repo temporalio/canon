@@ -5,9 +5,9 @@ requires:
 
 sources:
   canon: github.com/temporalio/canon
-  errortype: fillmore-labs.com/errortype@v0.0.7
+  errortype: fillmore-labs.com/errortype@v0.0.7#h1:adjCDsTl3H9LKwHIzZFFaUmyzePkMU3iy04neTIIWao=
   # Pinned to the commit that added the analyzer package, until workflowcheck releases it.
-  workflowcheck: go.temporal.io/sdk/contrib/tools/workflowcheck@v0.6.1-0.20261207193001-420b55e54cd6
+  workflowcheck: go.temporal.io/sdk/contrib/tools/workflowcheck@v0.6.1-0.20261207193001-420b55e54cd6#h1:GUrYhKbET4j/QbQTLOY+Uz4+rD0j2PKRWQikbABYzB0=
 
 formatters:
   golangci-lint:
