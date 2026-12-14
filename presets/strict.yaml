@@ -5,6 +5,7 @@ requires:
 
 # Everything in canon/default, plus the rules that keep a file's layout,
 # its declarations and a map literal's keys in order.
+# Test case literals used only by the next range loop go in its range clause.
 extends:
   - ./default.yaml
 
@@ -23,6 +24,7 @@ linters:
           file_place_helper: true
           file_place_method: true
           file_place_type: true
+          test_table_inline: true
       decorder:
         settings:
           # Types, then constants, variables and functions; one declaration of

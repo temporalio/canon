@@ -364,6 +364,11 @@ func definitions() []syntax.Definition {
 			Details: testTableDrivenDoc,
 			Check:   checkTableDriven,
 		},
+		{
+			Info:    rule.Info{ID: "test-table-inline", Family: "test", Source: conventionSource, Class: rule.Style, Summary: "write test cases inline in the range clause"},
+			Details: testTableInlineDoc,
+			Check:   checkTestTableInline,
+		},
 		assertionLibraryRule(),
 	}
 }

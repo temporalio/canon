@@ -62,5 +62,6 @@
 //   - test_got_before_want: in a failure message, got comes before want
 //   - test_logger: tests use the test logger, never a no-op or standard logger
 //   - test_table_driven: prefer table-driven tests for many inputs to the same logic
+//   - test_table_inline: write test cases inline in the range clause
 //   - testify_assertions_only: assertions use testify/require and testify/assert only
 package style
