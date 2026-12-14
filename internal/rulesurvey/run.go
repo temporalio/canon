@@ -67,18 +67,9 @@ func runRepo(c scanConfig, out string, modules []string, moduleTags map[string]s
 	start := time.Now()
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	for i, module := range modules {
-		if !filepath.IsLocal(module) {
-			return fmt.Errorf("invalid module directory %q", module)
-		}
-		modules[i] = filepath.Clean(module)
-	}
-	slices.Sort(modules)
-	modules = slices.Compact(modules)
-	for module := range moduleTags {
-		if !slices.Contains(modules, module) {
-			return fmt.Errorf("tag override for unlisted module %q", module)
-		}
+	modules, err := normalizeModules(modules, moduleTags)
+	if err != nil {
+		return err
 	}
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		return err
@@ -152,6 +143,23 @@ func runRepo(c scanConfig, out string, modules []string, moduleTags map[string]s
 		encoder.SetIndent("", "  ")
 		return encoder.Encode(meta)
 	})
+}
+
+func normalizeModules(modules []string, moduleTags map[string]string) ([]string, error) {
+	for i, module := range modules {
+		if !filepath.IsLocal(module) {
+			return nil, fmt.Errorf("invalid module directory %q", module)
+		}
+		modules[i] = filepath.Clean(module)
+	}
+	slices.Sort(modules)
+	modules = slices.Compact(modules)
+	for module := range moduleTags {
+		if !slices.Contains(modules, module) {
+			return nil, fmt.Errorf("tag override for unlisted module %q", module)
+		}
+	}
+	return modules, nil
 }
 
 func driveModules(ctx context.Context, executable string, c scanConfig, out string, modules []string, moduleTags map[string]string, meta *repoRun) (err error) {
