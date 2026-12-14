@@ -3,7 +3,23 @@ name: canon/strict
 requires:
   onelint: ">= 0.35"
 
-# A placeholder for the strictest set of rules. It adds nothing to
-# the class selections inherited from canon/default yet.
+# Everything in canon/default, plus the rules that keep a file's layout and
+# a map literal's keys in order.
 extends:
   - ./default.yaml
+
+sources:
+  canon: github.com/temporalio/canon
+
+linters:
+  golangci-lint:
+    checks:
+      canon/risk:
+        analyzers:
+          map_keys_sorted: true
+      canon/style:
+        analyzers:
+          file_name_catch_all: true
+          file_place_helper: true
+          file_place_method: true
+          file_place_type: true

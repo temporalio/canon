@@ -37,7 +37,10 @@ func (s *presetsSuite) TestDefinitions() {
 		"default.yaml": {
 			"canon/bug": {"time_domain_mixing", "time_historical_offset", "time_skipped_duration_once"},
 		},
-		"strict.yaml": {},
+		"strict.yaml": {
+			"canon/risk":  {"map_keys_sorted"},
+			"canon/style": {"file_name_catch_all", "file_place_helper", "file_place_method", "file_place_type"},
+		},
 	}
 	for presetPath := range layers {
 		s.Require().Contains(paths, presetPath)
