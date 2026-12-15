@@ -52,7 +52,7 @@ extends:
 | Preset | When to use it |
 | --- | --- |
 | [`canon/default`](presets/default.yaml) | Formatting, a baseline of linters and Go analyzers, selected canon rules, and the tool adapters. It enables golangci-lint's `nolintlint` to require an explanation on every `//nolint` directive. |
-| [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It adds `map_keys_sorted`, `file_place_helper`, `file_place_method`, `file_place_type`, `file_name_catch_all`, `type_members_contiguous`, `func_helper_follows_caller`, and golangci-lint's `decorder` and `grouper` to `default`. It also enables `test_table_inline`, which puts test cases used by a single range loop in that loop's range clause, and `nolint_reason`, which checks why a suppression is safe. |
+| [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It is `default` plus rules for file layout, declaration order, test tables and the reasons given for suppressions. |
 
 ## Go analyzers
 
