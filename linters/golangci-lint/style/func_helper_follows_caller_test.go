@@ -22,5 +22,5 @@ func TestFuncHelperFollowsCaller(t *testing.T) {
 func (s *funcHelperFollowsCallerSuite) TestHelperOrder() {
 	testdata := filepath.Join(analysistest.TestData(), "func_helper_follows_caller")
 	analyzer := ruletest.Analyzer(s.T(), style.NewAnalyzers, "", "func-helper-follows-caller")
-	analysistest.Run(s.T(), testdata, analyzer, "order")
+	analysistest.Run(s.T(), testdata, analyzer, "order", "initializers")
 }
