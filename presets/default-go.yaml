@@ -29,10 +29,14 @@ linters:
           benchmark_loop: true
           # A strconv parse error must be checked, or the zero value is used silently.
           error_strconv: true
+          # Combine errors with errors.Join or %w, not string concatenation, so errors.Is works.
+          error_string_concat: true
           # Comparing protocol buffer messages with testify's Equal is unreliable; use protocmp.
           testify_proto_equal: true
       canon/design:
         analyzers:
+          # main only calls run and exits non-zero on error, so the program's logic is testable.
+          main_calls_run: true
           # Production code takes time from an injected clock, so tests can control it.
           time_clock_injected: true
       canon/risk:
