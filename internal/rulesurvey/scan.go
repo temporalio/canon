@@ -46,6 +46,7 @@ type packageCounts struct {
 type scanConfig struct {
 	root, module, label, tags string
 	redact                    []string
+	patterns                  []string
 }
 
 func (c scanConfig) redactor() *strings.Replacer {
@@ -120,12 +121,16 @@ func loadTargets(ctx context.Context, c scanConfig, emitError func(kind, rule, p
 	if c.tags != "" {
 		cfg.BuildFlags = append(cfg.BuildFlags, "-tags="+c.tags)
 	}
-	pkgs, err := packages.Load(cfg, "./...")
+	patterns := c.patterns
+	if len(patterns) == 0 {
+		patterns = []string{"./..."}
+	}
+	pkgs, err := packages.Load(cfg, patterns...)
 	if err != nil {
 		return nil, counts, emitError("load", "", "", err.Error())
 	}
 	if len(pkgs) == 0 {
-		return nil, counts, emitError("load", "", "", "go list ./... matched no packages")
+		return nil, counts, emitError("load", "", "", "go list "+strings.Join(patterns, " ")+" matched no packages")
 	}
 	targets := make([]*packages.Package, 0, len(pkgs))
 	for _, pkg := range pkgs {
