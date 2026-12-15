@@ -72,7 +72,7 @@ func (s *mirrorsSuite) TestClassPrefix() {
 	s.Require().NotEmpty(results)
 	for _, result := range results {
 		for _, diagnostic := range result.Diagnostics {
-			s.Equal("[bug] call of flagged", diagnostic.Message)
+			s.Equal("[canon/bug] call of flagged", diagnostic.Message)
 		}
 	}
 }
