@@ -71,7 +71,7 @@ describes the consequence of breaking a rule.
 | [`design`](linters/golangci-lint/design) | `canon/design` | Breaking the rule changes how code can be tested, built, imported, or reused. |
 | [`style`](linters/golangci-lint/style) | `canon/style` | Behavior stays the same. Only readability or consistency changes. |
 
-Findings start with the class in brackets, such as `[bug]`. Each analyzer's
+Findings start with canon and the class in brackets, such as `[canon/bug]`. Each analyzer's
 documentation includes a `Class:` line and a `Source:` line.
 
 From a module that includes canon, run

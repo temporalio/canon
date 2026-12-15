@@ -205,7 +205,7 @@ func CheckMetadata(t Reporter, packageName string, rules []rule.Info, analyzers 
 
 // Message returns the diagnostic text used by fixtures that check exact text.
 func Message(diagnostic analysis.Diagnostic) string {
-	if class, message, ok := strings.Cut(diagnostic.Message, "] "); ok && strings.HasPrefix(class, "[") && rule.Class(class[1:]).Valid() {
+	if class, message, ok := strings.Cut(diagnostic.Message, "] "); ok && strings.HasPrefix(class, "[canon/") && rule.Class(strings.TrimPrefix(class, "[canon/")).Valid() {
 		return message
 	}
 	return diagnostic.Message

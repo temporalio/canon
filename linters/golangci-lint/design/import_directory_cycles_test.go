@@ -83,7 +83,7 @@ func TestDirCyclesReportsAtImports(t *testing.T) {
 				position.Filename = filepath.ToSlash(relative)
 				location := position.String()
 				require.NotContains(t, reported, location)
-				require.Contains(t, diagnostic.Message, "[design] directory cycle: ")
+				require.Contains(t, diagnostic.Message, "[canon/design] directory cycle: ")
 				reported[location] = true
 				locations[location] = true
 			}

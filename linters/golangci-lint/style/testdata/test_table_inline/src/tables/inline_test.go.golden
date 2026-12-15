@@ -7,7 +7,7 @@ type testCase struct{ input int }
 type testCases []testCase
 
 func TestShortDeclaration(t *testing.T) {
-	for _, tc := range []testCase{{input: 1}} { // want `^\[style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
+	for _, tc := range []testCase{{input: 1}} { // want `^\[canon/style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
 		t.Log(tc.input)
 	}
 }
@@ -18,25 +18,25 @@ func TestAnonymousStruct(t *testing.T) {
 	for _, tc := range []struct{ input string }{
 		// Keep this comment with the case.
 		{input: "one"},
-	} { // want `^\[style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
+	} { // want `^\[canon/style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
 		t.Log(tc.input)
 	}
 }
 
 func TestMap(t *testing.T) {
-	for name, tc := range map[string]testCase{"one": {input: 1}} { // want `^\[style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
+	for name, tc := range map[string]testCase{"one": {input: 1}} { // want `^\[canon/style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
 		t.Log(name, tc.input)
 	}
 }
 
 func TestNamedSlice(t *testing.T) {
-	for i := range (testCases{{input: 1}}) { // want `^\[style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
+	for i := range (testCases{{input: 1}}) { // want `^\[canon/style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
 		t.Log(i)
 	}
 }
 
 func TestShadowedVariable(t *testing.T) {
-	for _, tc := range []testCase{{input: 1}} { // want `^\[style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
+	for _, tc := range []testCase{{input: 1}} { // want `^\[canon/style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
 		cases := tc.input
 		t.Log(cases)
 	}
@@ -44,7 +44,7 @@ func TestShadowedVariable(t *testing.T) {
 
 func TestNestedFunction(t *testing.T) {
 	t.Run("nested", func(t *testing.T) {
-		for _, tc := range []testCase{{input: 1}} { // want `^\[style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
+		for _, tc := range []testCase{{input: 1}} { // want `^\[canon/style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
 			t.Log(tc.input)
 		}
 	})
@@ -52,7 +52,7 @@ func TestNestedFunction(t *testing.T) {
 
 func TestDeclarationComment(t *testing.T) {
 	var cases = /* Keep this comment with the declaration. */ []testCase{{input: 1}}
-	for _, tc := range cases { // want `^\[style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
+	for _, tc := range cases { // want `^\[canon/style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
 		t.Log(tc.input)
 	}
 }
@@ -60,7 +60,7 @@ func TestDeclarationComment(t *testing.T) {
 func TestSwitchCase(t *testing.T) {
 	switch t.Name() {
 	case "TestSwitchCase":
-		for _, tc := range []testCase{{input: 1}} { // want `^\[style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
+		for _, tc := range []testCase{{input: 1}} { // want `^\[canon/style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
 			t.Log(tc.input)
 		}
 	default:
@@ -70,7 +70,7 @@ func TestSwitchCase(t *testing.T) {
 func TestSelectCase(t *testing.T) {
 	select {
 	default:
-		for _, tc := range []testCase{{input: 1}} { // want `^\[style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
+		for _, tc := range []testCase{{input: 1}} { // want `^\[canon/style\] inline the test cases into the range clause: for _, tc := range \[\]T\{\.\.\.\}$`
 			t.Log(tc.input)
 		}
 	}

@@ -26,7 +26,7 @@ func honour(analyzer *analysis.Analyzer, entry rule.Info) *analysis.Analyzer {
 		if len(entry.Mirrors) > 0 {
 			directives = fileDirectives(pass, catalog)
 		}
-		prefix := "[" + string(entry.Class) + "] "
+		prefix := "[canon/" + string(entry.Class) + "] "
 		pass.Report = func(diagnostic analysis.Diagnostic) {
 			if directives != nil {
 				position := positionIn(pass.Fset)(diagnostic.Pos)
