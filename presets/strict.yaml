@@ -39,9 +39,9 @@ linters:
           type_members_contiguous: true
       decorder:
         settings:
-          # Types, then constants, variables and functions; one declaration of
+          # Constants, then variables, types and functions; one declaration of
           # each kind, as a group.
-          dec-order: [type, const, var, func]
+          dec-order: [const, var, type, func]
           disable-dec-num-check: false
           disable-dec-order-check: false
           disable-init-func-first-check: false
