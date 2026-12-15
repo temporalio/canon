@@ -12,26 +12,39 @@ sources:
 
 # Each adapter runs only when applicable files are present.
 formatters:
+  # Formats .proto files.
   canon/buf-format: true
+  # Formats Starlark files.
   canon/buildifier: true
+  # Formats shell scripts.
   canon/shfmt: true
+  # Offered, not enabled: enabling it reformats every YAML file in a repository.
   canon/yamlfmt: opt-in
 
 linters:
+  # Checks GitHub Actions workflows.
   canon/actionlint: true
+  # Lints .proto files for API style and compatibility.
   canon/buf-lint: true
+  # Lints Dockerfiles.
   canon/hadolint: true
+  # Finds bugs in shell scripts.
   canon/shellcheck: true
   golangci-lint:
     checks:
       canon/bug:
         analyzers:
+          # No arithmetic or comparison between logical and physical timestamps.
           time_domain_mixing: true
+          # Convert a historical timestamp with the offset recorded at that time.
           time_historical_offset: true
+          # Subtract AccumulatedSkippedDuration exactly once per value.
           time_skipped_duration_once: true
       # NilAway reports many findings in an existing code base, so it is
       # offered, not enabled. Opt in with true, ideally together with
       # onelint's new-only setting.
       nilaway/.: opt-in
+  # Reports code that go fix would modernize.
   onelint/gofix: true
+  # Reports a go.mod or go.sum that go mod tidy would change.
   onelint/gomodtidy: true
