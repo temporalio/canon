@@ -1,5 +1,7 @@
 // Package style holds analyzers for readability and consistency in Go code.
 //
+// The nolintlint check in canon/default reports missing explanations.
+//
 // Analyzers
 //
 //   - channel_direction: channel parameters are directional when the function only sends or only receives
@@ -46,6 +48,7 @@
 //   - name_no_get_prefix: getters are named X, not GetX
 //   - name_no_type: don't name variables after their types
 //   - name_not_comment: a better name for a variable is hiding in its comment
+//   - nolint_reason: explain why a nolint directive is safe
 //   - options_field_doc: every Options field has a doc comment
 //   - options_file: the Options struct lives in {component}_options.go
 //   - options_pointer_tristate: a pointer field in Options is only for a genuine three-state value

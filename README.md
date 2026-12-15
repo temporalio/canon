@@ -52,7 +52,7 @@ extends:
 | Preset | When to use it |
 | --- | --- |
 | [`canon/default`](presets/default.yaml) | The default: formatting, a baseline of linters and Go analyzers, selected canon rules, and the tool adapters. |
-| [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It adds `map_keys_sorted`, `file_place_helper`, `file_place_method`, `file_place_type`, `file_name_catch_all`, `type_members_contiguous`, `func_helper_follows_caller`, and golangci-lint's `decorder` and `grouper` to `default`. It also enables `test_table_inline`, which puts test cases used by a single range loop in that loop's range clause. |
+| [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It adds `map_keys_sorted`, `file_place_helper`, `file_place_method`, `file_place_type`, `file_name_catch_all`, `type_members_contiguous`, `func_helper_follows_caller`, and golangci-lint's `decorder` and `grouper` to `default`. It also enables `test_table_inline`, which puts test cases used by a single range loop in that loop's range clause, and `nolint_reason`, which checks why a suppression is safe. |
 
 ## Go analyzers
 
@@ -125,6 +125,13 @@ For preset overrides, `exclude`, and `new-only`, see the
 Suppress a rule with `//nolint:<rule>`, as for any golangci-lint linter. A rule
 that mirrors another linter's check also honors that linter's directives, so
 existing suppressions keep working.
+
+Give the reason after a second `//`, as in
+`//nolint:errcheck // rows are closed by the caller`. The `nolintlint` check
+in `canon/default` reports missing explanations. In `canon/strict`,
+`nolint_reason` requires at least three words that explain why the suppression
+is safe. Reasons that start with “existing usage” or “legacy” need a concrete
+explanation. To defer the work to a tracked issue, use `TODO(name): https://...`.
 
 ## Other tools
 

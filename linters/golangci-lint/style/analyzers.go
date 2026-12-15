@@ -295,6 +295,11 @@ func definitions() []syntax.Definition {
 			Details: longVarCommentDetail,
 			Check:   checkLongVarComment,
 		},
+		{
+			Info:    rule.Info{ID: "nolint-reason", Family: "nolint", Source: conventionSource, Class: rule.Style, Summary: "explain why a nolint directive is safe"},
+			Details: nolintReasonDoc,
+			Check:   checkNolintReason,
+		},
 		syntax.Configured(optionsFieldDocRule),
 		syntax.Configured(optionsFileRule),
 		syntax.Configured(optionsPointerTristateRule),

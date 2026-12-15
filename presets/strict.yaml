@@ -31,6 +31,8 @@ linters:
           file_place_type: true
           # A helper with one caller follows it, so a file reads top down.
           func_helper_follows_caller: true
+          # A //nolint directive says why in words; a bare TODO needs a tracker link.
+          nolint_reason: true
           # Test cases used by one loop go in its range clause.
           test_table_inline: true
           # A type and its methods stay together.
