@@ -116,6 +116,10 @@ linters:
       iotamixing: true
       # Returning nil after checking that the error is not nil, or the reverse.
       nilerr: true
+      # A //nolint directive carries an explanation.
+      nolintlint:
+        settings:
+          require-explanation: true
       revive:
         exclude:
           # Subtests make test functions look complex.
