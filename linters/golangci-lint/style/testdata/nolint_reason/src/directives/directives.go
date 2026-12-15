@@ -6,11 +6,8 @@ package directives
 //nolint:errcheck,gosec
 //nolint:errcheck //
 //nolint:errcheck reason=" "
-// want +1 "nolint reason needs at least three words"
 //nolint:errcheck reason="already closed"
-// want +1 "explain why the suppression is safe"
 //nolint:errcheck reason="legacy from old callers"
-// want +1 "a TODO reason needs a tracker link"
 //nolint:errcheck reason="TODO(lee): replace this branch"
 //nolint:errcheck reason="TODO(lee): https://example.com/issues/1" // TODO
 
@@ -45,7 +42,6 @@ package directives
 // want +1 "a TODO reason needs a tracker link"
 //nolint:errcheck // TODO(lee): see https://example.com/issues/1
 
-// want +1 "a TODO reason needs a tracker link"
 //nolint:errcheck // reason="TODO(lee): replace this branch"
 
 //nolint // caller closes rows

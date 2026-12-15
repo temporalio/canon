@@ -11,17 +11,15 @@ import (
 )
 
 const nolintReasonDoc = `Explain why a //nolint directive is safe in at least three words.
-Give the reason after a second // or in the older reason="..." form.
+Give the reason after a second //.
 Reasons that begin with "existing usage" or "legacy" need a concrete
 explanation. For a TODO or FIXME, use TODO(name): https://... to name
 an owner and link to an issue. The nolintlint check in canon/default
 reports missing explanations.
 Test files are checked. Generated files are exempt.`
 
-// Match the quoted form first, since it can contain // in a URL.
 var nolintExplanationPattern = regexp.MustCompile(
-	`^//\s*nolint(?::\s*[\w-]+(?:\s*,\s*[\w-]+)*)?` +
-		`(?:(?:\s*//\s*|\s+)reason="((?:[^"\\]|\\.)*)"\s*(?://.*)?|\s*//(.*))$`,
+	`^//\s*nolint(?::\s*[\w-]+(?:\s*,\s*[\w-]+)*)?\s*//(.*)$`,
 )
 
 func checkNolintReason(pass *analysis.Pass) {
@@ -41,10 +39,7 @@ func nolintExplanation(comment string) string {
 	if match == nil {
 		return ""
 	}
-	if match[1] != "" {
-		return strings.TrimSpace(match[1])
-	}
-	return strings.TrimSpace(match[2])
+	return strings.TrimSpace(match[1])
 }
 
 func nolintReasonProblem(reason string) string {
