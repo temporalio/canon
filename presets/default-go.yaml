@@ -15,6 +15,7 @@ formatters:
       # Group standard-library imports before other imports.
       settings:
         sections: [standard, default]
+    # A stricter, deterministic superset of gofmt.
     gofumpt: true
 
 linters:
@@ -24,28 +25,45 @@ linters:
       # off, so an upgrade cannot add linters to the set.
       canon/bug:
         analyzers:
+          # Benchmarks use b.Loop(), or reset the timer before the loop.
           benchmark_loop: true
+          # A strconv parse error must be checked, or the zero value is used silently.
           error_strconv: true
+          # Comparing protocol buffer messages with testify's Equal is unreliable; use protocmp.
           testify_proto_equal: true
       canon/design:
         analyzers:
+          # Production code takes time from an injected clock, so tests can control it.
           time_clock_injected: true
       canon/risk:
         analyzers:
+          # Use atomic types, not sync/atomic functions on raw fields, so no read is unsynchronized.
           atomic_functions: true
+          # Database calls use the Context variants, so a deadline can stop them.
           context_db: true
+          # A goroutine that sends on a channel can also stop on ctx.Done(), so it does not leak.
           goroutine_send: true
+          # A long-running goroutine has a stop mechanism and something waits for it to exit.
           goroutine_waited: true
+          # Tests use t.TempDir(), not hardcoded or hand-made temporary paths.
           test_paths: true
+          # Setup and preconditions use require, so a failed one stops the test.
           test_require_setup: true
       canon/style:
         analyzers:
+          # A channel parameter is directional when the function only sends or only receives.
           channel_direction: true
+          # A doc comment is a full sentence that begins with the name it documents.
           doc_comment_sentence: true
+          # Use %q for strings that need quoting.
           format_quote_verb: true
+          # Every Options field has a doc comment, as the options are the public surface.
           options_field_doc: true
+          # A split signature has all parameters on one line, or one per line.
           signature_layout: true
+          # Compare structs with cmp.Diff and protos with protocmp, for readable failures.
           test_compare_cmp: true
+      # Imports that have a preferred replacement, such as google/uuid for pborman/uuid.
       depguard:
         settings:
           rules:
@@ -55,18 +73,23 @@ linters:
               deny:
                 - pkg: github.com/pborman/uuid
                   desc: use github.com/google/uuid instead
+      # Multiplying two time.Durations is almost always a mistake.
       durationcheck: true
+      # An unchecked error return.
       errcheck: true
+      # Mixing pointer and value error types breaks errors.As.
       errortype/analyzer:
         analyzers:
           errortype:
             settings:
               # Report inconsistent pointer and value use only, not style.
               style-check: false
+      # A switch over an enum handles every value, or has a default case.
       exhaustive:
         settings:
           # A default case counts as handling the remaining values.
           default-signifies-exhaustive: true
+      # assert.* and testify's Eventually are banned in favor of require and await.
       forbidigo:
         exclude:
           # assert.AnError is the usual error value for require.ErrorIs.
@@ -77,15 +100,21 @@ linters:
               msg: use require.X instead of assert.X; assert does not stop the test on failure
             - pattern: (^|\.)(Eventually|Eventuallyf|EventuallyWithT|EventuallyWithTf)$
               msg: use await.Require or s.Await from go.temporal.io/testx instead of testify's Eventually helpers
+      # A misspelled //go: directive is silently ignored.
       gocheckcompilerdirectives: true
+      # FIXME markers are resolved before they merge.
       godox:
         settings:
           keywords: [FIXME]
+      # The standard go vet checks.
       govet:
         settings:
           disable: [fieldalignment]
+      # An assignment whose value is never used.
       ineffassign: true
+      # A const block that mixes iota with explicit values.
       iotamixing: true
+      # Returning nil after checking that the error is not nil, or the reverse.
       nilerr: true
       revive:
         exclude:
@@ -133,6 +162,7 @@ linters:
             - {name: function-result-limit, arguments: [5]}
             - {name: unhandled-error, arguments: ["fmt.*", "bytes.Buffer.*", "strings.Builder.*"]}
           severity: error
+      # Correctness, simplification and style checks from the staticcheck suite.
       staticcheck:
         exclude:
           # Test names may use underscores.
@@ -141,11 +171,14 @@ linters:
         settings:
           # ST1000 asks for a comment on every package.
           checks: [all, -ST1000]
+      # Misused testify assertions.
       testifylint:
         settings:
           # parallelsuite passes extra arguments to Test methods.
           disable: [suite-method-signature]
+      # Unused code.
       unused: true
+      # Nondeterministic calls in Temporal workflow code.
       workflowcheck/analyzer:
         analyzers:
           workflowcheck:
