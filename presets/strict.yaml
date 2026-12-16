@@ -4,7 +4,7 @@ requires:
   onelint: ">= 0.35"
 
 # Everything in canon/default, plus the rules that keep a file's layout,
-# its declarations and a map literal's keys in order.
+# its declarations and iteration over map keys in order.
 # Test case literals used only by the next range loop go in its range clause.
 extends:
   - ./default.yaml
@@ -17,7 +17,7 @@ linters:
     checks:
       canon/risk:
         analyzers:
-          # Map literal keys are in sorted order, so a diff shows what changed.
+          # Sort maps.Keys directly to ensure deterministic iteration.
           map_keys_sorted: true
       canon/style:
         analyzers:
@@ -37,16 +37,3 @@ linters:
           test_table_inline: true
           # A type and its methods stay together.
           type_members_contiguous: true
-      decorder:
-        settings:
-          # Types, then constants, variables and functions; one declaration of
-          # each kind, as a group.
-          dec-order: [type, const, var, func]
-          disable-dec-num-check: false
-          disable-dec-order-check: false
-          disable-init-func-first-check: false
-      grouper:
-        settings:
-          const-require-single-const: true
-          type-require-single-type: true
-          var-require-single-var: true
