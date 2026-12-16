@@ -68,3 +68,5 @@ func buildSpecific() {}
 func generatedUser() {}
 
 func generatedAndHandwritten() {}
+
+var fallbackDirection direction

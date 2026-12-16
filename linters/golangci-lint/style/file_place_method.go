@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/token"
 	"path/filepath"
+	"strings"
 
 	"golang.org/x/tools/go/analysis"
 
@@ -13,8 +14,9 @@ import (
 const filePlacementSource = "Temporal code organization guidance"
 
 const filePlaceMethodDoc = `A method in a handwritten production file belongs in the file that
-declares its receiver's defined type. This includes pointer, generic, and
-aliased receivers. Test files and generated files are exempt on either
+declares its receiver's defined type or in a build-constrained sibling.
+A sibling adds a GOOS, GOARCH, GOOS_GOARCH, or build tag suffix to the
+receiver file's stem. This includes pointer, generic, and aliased receivers. Test files and generated files are exempt on either
 side. The receiver declaration must be available in the analyzed package.`
 
 func checkFilePlaceMethod(pass *analysis.Pass) {
@@ -38,8 +40,12 @@ func checkFilePlaceMethod(pass *analysis.Pass) {
 			if target == source || !production[target] {
 				continue
 			}
+			targetName := filepath.Base(target.Name())
+			if hasPlacementSuffix(file, filepath.Base(source.Name()), strings.TrimSuffix(targetName, ".go")) {
+				continue
+			}
 			pass.Reportf(method.Name.Pos(), "method %s.%s belongs in %s, which declares %s",
-				receiver.Obj().Name(), method.Name.Name, filepath.Base(target.Name()), receiver.Obj().Name())
+				receiver.Obj().Name(), method.Name.Name, targetName, receiver.Obj().Name())
 		}
 	}
 }

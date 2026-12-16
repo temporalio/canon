@@ -1,6 +1,7 @@
 package style
 
 import (
+	"go/ast"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -22,7 +23,8 @@ func fileNameCatchAllRule() syntax.Definition {
 		Info: rule.Info{ID: "file-name-catch-all", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "name files after their concern"},
 		Details: `Flags Go files with a catch-all name, including test and generated files.
 Matching is case-sensitive on the whole filename stem after removing .go
-and an optional trailing _test. The "names" setting replaces the defaults
+and an optional trailing _test. If a defined type with production methods
+requires that filename, rename the type. The "names" setting replaces the defaults
 (util, utils, helpers, common, misc, shared). Package names are checked by
 package_generic_name.`,
 		Configure: func(analyzer *analysis.Analyzer) {
@@ -38,8 +40,22 @@ func checkFileNameCatchAll(pass *analysis.Pass, config catchAllFileSettings) {
 	for _, file := range pass.Files {
 		name := filepath.Base(pass.Fset.File(file.Package).Name())
 		stem := strings.TrimSuffix(strings.TrimSuffix(name, ".go"), "_test")
-		if slices.Contains(config.Names, stem) {
-			pass.Reportf(file.Package, "file %s is named after a catch-all. Name it after its concern", name)
+		if !slices.Contains(config.Names, stem) {
+			continue
+		}
+		if declared := catchAllFileType(pass, file, stem); declared != nil {
+			pass.Reportf(declared.Pos(), "type %s gives %s a catch-all name. Rename the type after its concern", declared.Name, name)
+			continue
+		}
+		pass.Reportf(file.Package, "file %s is named after a catch-all. Name it after its concern", name)
+	}
+}
+
+func catchAllFileType(pass *analysis.Pass, file *ast.File, stem string) *ast.Ident {
+	for _, declared := range typesWithProductionMethods(pass, file) {
+		if typeFileStem(declared.Name) == stem {
+			return declared
 		}
 	}
+	return nil
 }
