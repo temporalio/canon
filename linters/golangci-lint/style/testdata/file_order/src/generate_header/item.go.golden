@@ -1,0 +1,7 @@
+//go:generate echo $GOLINE
+
+package generate_header
+
+type Item int
+
+func Exported() {} // want "exported function Exported belongs after the type blocks"

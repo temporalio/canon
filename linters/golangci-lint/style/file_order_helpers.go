@@ -2,12 +2,11 @@ package style
 
 import (
 	"go/ast"
-	"go/parser"
 	"go/token"
 	"go/types"
 	"iter"
-	"os"
-	"path/filepath"
+
+	"golang.org/x/tools/go/analysis"
 )
 
 func referencedFunctions(info *types.Info, root ast.Node) iter.Seq[*types.Func] {
@@ -24,59 +23,17 @@ func referencedFunctions(info *types.Info, root ast.Node) iter.Seq[*types.Func] 
 	}
 }
 
-// siblingReferences indexes function and method names used in each source file.
-// Read the directory so files excluded by the current build count too.
-type siblingReferences map[string]map[functionName]bool
-
-type functionName struct {
-	name   string
-	method bool
-}
-
-func readSiblingReferences(dir, pkg string) siblingReferences {
-	refs := make(siblingReferences)
-	entries, _ := os.ReadDir(dir)
-	for _, entry := range entries {
-		if !visibleGoFile(entry.Name()) || entry.IsDir() {
-			continue
-		}
-		name := filepath.Join(dir, entry.Name())
-		file, err := parser.ParseFile(token.NewFileSet(), name, nil, 0)
-		if err == nil && file.Name.Name == pkg {
-			refs[entry.Name()] = syntacticFunctionReferences(file)
-		}
-	}
-	return refs
-}
-
-func (refs siblingReferences) usedElsewhere(file string, object *types.Func) bool {
-	name := functionName{object.Name(), object.Signature().Recv() != nil}
-	for sibling, names := range refs {
-		if sibling != file && names[name] {
-			return true
-		}
-	}
-	return false
-}
-
-func syntacticFunctionReferences(file *ast.File) map[functionName]bool {
-	// The parser resolves local bindings. A bare name from a sibling file
-	// remains unresolved. A selector's receiver type is unavailable here.
-	unresolved := make(map[*ast.Ident]bool, len(file.Unresolved))
-	for _, id := range file.Unresolved {
-		unresolved[id] = true
-	}
-	refs := make(map[functionName]bool)
-	for _, root := range functionReferenceRoots(file) {
-		for node := range ast.Preorder(root) {
-			switch node := node.(type) {
-			case *ast.Ident:
-				if unresolved[node] {
-					refs[functionName{name: node.Name}] = true
+// outsideFunctionReferences records references by type-checked identity.
+func outsideFunctionReferences(pass *analysis.Pass) map[*types.Func]token.Pos {
+	refs := make(map[*types.Func]token.Pos)
+	for _, file := range pass.Files {
+		for _, root := range functionReferenceRoots(file) {
+			for ref := range referencedFunctions(pass.TypesInfo, root) {
+				if pos, exists := refs[ref]; !exists {
+					refs[ref] = file.Package
+				} else if pos != file.Package {
+					refs[ref] = token.NoPos
 				}
-			case *ast.SelectorExpr:
-				refs[functionName{name: node.Sel.Name, method: true}] = true
-			default:
 			}
 		}
 	}
@@ -118,7 +75,7 @@ func initializedFunctionReferences(info *types.Info, file *ast.File) map[*types.
 	return refs
 }
 
-func linkOrderedHelpers(info *types.Info, file *ast.File, decls []*orderedDecl, filename string, references siblingReferences) {
+func linkOrderedHelpers(info *types.Info, file *ast.File, decls []*orderedDecl, references map[*types.Func]token.Pos) {
 	candidates := make(map[*types.Func]*orderedDecl)
 	shared := make(map[*orderedDecl]bool)
 	initializers := initializedFunctionReferences(info, file)
@@ -129,7 +86,8 @@ func linkOrderedHelpers(info *types.Info, file *ast.File, decls []*orderedDecl, 
 		}
 		object := info.Defs[fn.Name].(*types.Func)
 		candidates[object] = decl
-		shared[decl] = initializers[object] || references.usedElsewhere(filename, object)
+		refFile, referenced := references[object]
+		shared[decl] = initializers[object] || (referenced && refFile != file.Package)
 	}
 	graph, callers := orderedHelperGraph(info, decls, candidates)
 	for _, caller := range decls {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/token"
+	"go/types"
 	"path/filepath"
 	"slices"
 
@@ -35,35 +36,38 @@ helpers stay independent.
 
 In test files, type blocks have no primary type. A Test function that
 references a local type belongs with that type's constructors.
-Generated files and cgo translations are exempt, but references in their
-source count. Build constraints
-do not limit which sibling files count.
+Generated files and cgo translations are exempt, but their references
+in the analysis pass count. If any visible regular Go file in the package
+directory has a platform filename suffix or a build directive in its
+first 4 KiB, helper placement is skipped on every platform and with any
+build tags. The primary type is then the type named by the file, or the
+first declared type with members in the file.
 
 The suggested fix moves declarations with their comments and merges
 repeated value blocks. It is omitted for position-sensitive directives
-within the declarations, for line-sensitive generation directives, and
-for changes that can affect package variable initialization order. It also
-leaves documented value groups intact if they would have to merge. The package clause, imports and build header stay
-in place.`
+within the declarations, for changes that shift a generation directive
+using GOLINE, and for changes that can affect package variable initialization
+order. Groups with documentation or comments that cannot be preserved
+stay intact, as do groups with go:embed directives that would need to split.
+The package clause, imports and build header stay in place.`
 
 func checkFileOrder(pass *analysis.Pass) {
-	// Check production files once when the same-package test variant is available.
-	if testedElsewhere(pass, pass.IgnoredFiles...) {
-		return
-	}
-	byDir := make(map[string]siblingReferences)
+	dirs := fileOrderDirectories(pass)
+	var references map[*types.Func]token.Pos
 	for _, file := range pass.Files {
+		dir := filepath.Dir(pass.Fset.PositionFor(file.Package, false).Filename)
+		layout := dirs[dir]
+		if layout.testedElsewhere {
+			continue
+		}
 		source, ok := readLayoutSource(pass.Fset, file)
 		if !ok {
 			continue
 		}
-		dir := filepath.Dir(source.file.Name())
-		references, scanned := byDir[dir]
-		if !scanned {
-			references = readSiblingReferences(dir, pass.Pkg.Name())
-			byDir[dir] = references
+		if !layout.constrained && references == nil {
+			references = outsideFunctionReferences(pass)
 		}
-		order := modelFileOrder(pass, file, references)
+		order := modelFileOrder(pass, file, layout.constrained, references)
 		reportFileOrder(pass, file, order, source)
 	}
 }
@@ -168,6 +172,9 @@ type rootOrderState struct {
 }
 
 func (state *rootOrderState) misplacement(decl *orderedDecl, anchors orderAnchors) string {
+	if decl.valueSpec != nil {
+		return "split this var declaration so member values can stay with their types"
+	}
 	if decl.spec != nil {
 		return "split this type declaration so each type can head its own block"
 	}
@@ -213,7 +220,9 @@ func (state *rootOrderState) misplacement(decl *orderedDecl, anchors orderAnchor
 func (state *rootOrderState) keep(decl *orderedDecl) {
 	state.nonConst = state.nonConst || decl.kind != orderConst
 	state.nonValue = state.nonValue || decl.kind > orderVar
-	state.slots[decl.block] = max(state.slots[decl.block], orderSlot(decl))
+	if decl.kind != orderUnclassified {
+		state.slots[decl.block] = max(state.slots[decl.block], orderSlot(decl))
+	}
 }
 
 // Keep a longest subsequence of the remaining roots. This finds declarations
@@ -222,7 +231,9 @@ func markOutOfOrderRoots(order fileOrder, moves map[*orderedDecl]string) {
 	target := order.roots
 	ranks := make(map[*orderedDecl]int, len(target))
 	for i, decl := range target {
-		ranks[decl] = i
+		if decl.kind != orderUnclassified {
+			ranks[decl] = i
+		}
 	}
 	var tails []*orderedDecl
 	previous := make(map[*orderedDecl]*orderedDecl)
@@ -252,7 +263,7 @@ func markOutOfOrderRoots(order fileOrder, moves map[*orderedDecl]string) {
 	}
 	var previousType *orderedDecl
 	for _, decl := range target {
-		if !kept[decl] && moves[decl] == "" {
+		if decl.kind != orderUnclassified && !kept[decl] && moves[decl] == "" {
 			moves[decl] = decl.moveMessage()
 			if decl.kind == orderType {
 				moves[decl] = typeMoveMessage(decl, previousType, order.primary)

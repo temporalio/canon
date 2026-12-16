@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -13,35 +14,58 @@ import (
 	"github.com/temporalio/canon/internal/syntax"
 )
 
-func classifyOrderedValue(info *types.Info, node *ast.GenDecl, blocks map[*types.TypeName]*orderedType) *orderedDecl {
-	decl := &orderedDecl{node: node, kind: orderConst}
-	if node.Tok == token.VAR {
-		decl.kind = orderVar
-		if embedsFile(node) {
-			return decl
+func classifyOrderedValues(info *types.Info, node *ast.GenDecl, blocks map[*types.TypeName]*orderedType) []*orderedDecl {
+	if node.Tok == token.VAR && node.Lparen.IsValid() {
+		if split := splitEmbeddedValues(info, node, blocks); split != nil {
+			return split
 		}
 	}
-	name := commonValueType(info, node, true)
-	if block := blocks[name]; block != nil {
-		decl.block = block
-		decl.kind = orderMemberConst
-		if node.Tok == token.VAR {
-			decl.kind = orderMemberVar
-		}
+	var name *types.TypeName
+	if node.Tok != token.VAR || !hasEmbedDirective(node.Doc) {
+		name = commonValueType(info, node.Tok, node.Specs, true)
 	}
-	return decl
+	return []*orderedDecl{orderedValue(node, blocks[name])}
 }
 
-func embedsFile(node *ast.GenDecl) bool {
-	if hasEmbedDirective(node.Doc) {
-		return true
+func splitEmbeddedValues(info *types.Info, node *ast.GenDecl, blocks map[*types.TypeName]*orderedType) []*orderedDecl {
+	embedded := slices.ContainsFunc(node.Specs, func(spec ast.Spec) bool {
+		return hasEmbedDirective(spec.(*ast.ValueSpec).Doc)
+	})
+	if !embedded {
+		return nil
 	}
-	for _, spec := range node.Specs {
-		if hasEmbedDirective(spec.(*ast.ValueSpec).Doc) {
-			return true
+	var result []*orderedDecl
+	hasMembers := false
+	for i, item := range node.Specs {
+		spec := item.(*ast.ValueSpec)
+		var block *orderedType
+		if !hasEmbedDirective(spec.Doc) {
+			name := commonValueType(info, node.Tok, node.Specs[i:i+1], true)
+			block = blocks[name]
 		}
+		decl := orderedValue(node, block)
+		decl.valueSpec = spec
+		hasMembers = hasMembers || block != nil
+		result = append(result, decl)
 	}
-	return false
+	if !hasMembers {
+		// A group that contains only file values stays together.
+		return []*orderedDecl{orderedValue(node, nil)}
+	}
+	return result
+}
+
+func orderedValue(node *ast.GenDecl, block *orderedType) *orderedDecl {
+	kind := orderConst
+	switch {
+	case block != nil && node.Tok == token.VAR:
+		kind = orderMemberVar
+	case block != nil:
+		kind = orderMemberConst
+	case node.Tok == token.VAR:
+		kind = orderVar
+	}
+	return &orderedDecl{node: node, kind: kind, block: block}
 }
 
 func hasEmbedDirective(doc *ast.CommentGroup) bool {
@@ -56,11 +80,11 @@ func hasEmbedDirective(doc *ast.CommentGroup) bool {
 	return false
 }
 
-func commonValueType(info *types.Info, decl *ast.GenDecl, includeAssertions bool) *types.TypeName {
+func commonValueType(info *types.Info, keyword token.Token, specs []ast.Spec, includeAssertions bool) *types.TypeName {
 	var common *types.TypeName
-	for _, item := range decl.Specs {
+	for _, item := range specs {
 		spec := item.(*ast.ValueSpec)
-		if includeAssertions && decl.Tok == token.VAR {
+		if includeAssertions && keyword == token.VAR {
 			if name := assertionReceiver(info, spec); name != nil {
 				if common != nil && common != name {
 					return nil
@@ -132,7 +156,7 @@ func orderedConstructor(info *types.Info, fn *ast.FuncDecl, blocks map[*types.Ty
 	}
 	first := results.At(0).Type()
 	if _, ok := first.Underlying().(*types.Interface); ok && fn.Name.IsExported() {
-		if block, matched := interfaceConstructor(fn.Name.Name, blocks); matched {
+		if block := interfaceConstructor(fn.Name.Name, blocks); block != nil {
 			return block
 		}
 	}
@@ -147,7 +171,7 @@ func constructorNameMatches(function, typeName string) bool {
 	return strings.EqualFold(function, "new"+typeName) || strings.EqualFold(function, "must"+typeName)
 }
 
-func interfaceConstructor(function string, blocks map[*types.TypeName]*orderedType) (*orderedType, bool) {
+func interfaceConstructor(function string, blocks map[*types.TypeName]*orderedType) *orderedType {
 	var match *orderedType
 	count := 0
 	for name, block := range blocks {
@@ -155,15 +179,15 @@ func interfaceConstructor(function string, blocks map[*types.TypeName]*orderedTy
 			continue
 		}
 		if strings.HasSuffix(function, name.Name()) {
-			return block, true
+			return block
 		}
 		match = block
 		count++
 	}
 	if count == 1 {
-		return match, true
+		return match
 	}
-	return nil, count > 1
+	return nil
 }
 
 func orderedTestBlock(info *types.Info, fn *ast.FuncDecl, blocks map[*types.TypeName]*orderedType) *orderedType {
@@ -189,7 +213,7 @@ func orderedTestBlock(info *types.Info, fn *ast.FuncDecl, blocks map[*types.Type
 }
 
 func valueDeclType(info *types.Info, decl *ast.GenDecl) *types.TypeName {
-	return commonValueType(info, decl, false)
+	return commonValueType(info, decl.Tok, decl.Specs, false)
 }
 
 func namedTypeObject(named *types.Named) *types.TypeName {

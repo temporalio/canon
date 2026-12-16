@@ -86,6 +86,22 @@ type other struct{}
 	require.Equal(t, "other", order.roots[4].block.name.Name())
 }
 
+func TestFileOrderUsesMethodIdentity(t *testing.T) {
+	order := modelOrderSource(t, "cache.go", `package example
+
+type Cache int
+func (c Cache) Use() { c.clean() }
+func (Cache) Reset() {}
+func (Cache) clean() {}
+`, `package example
+
+type Store int
+func (Store) clean() {}
+func Reuse(s Store) { s.clean() }
+`)
+	require.Equal(t, []string{"Cache", "Use", "clean", "Reset"}, orderNames(order))
+}
+
 func modelOrderSource(t *testing.T, filename, source, other string) fileOrder {
 	t.Helper()
 	fset := token.NewFileSet()
@@ -103,7 +119,7 @@ func modelOrderSource(t *testing.T, filename, source, other string) fileOrder {
 	pkg, err := config.Check(file.Name.Name, fset, files, info)
 	require.NoError(t, err)
 	pass := &analysis.Pass{Fset: fset, Files: files, Pkg: pkg, TypesInfo: info}
-	return modelFileOrder(pass, file, siblingReferences{"other.go": syntacticFunctionReferences(sibling)})
+	return modelFileOrder(pass, file, false, outsideFunctionReferences(pass))
 }
 
 func orderNames(order fileOrder) []string {

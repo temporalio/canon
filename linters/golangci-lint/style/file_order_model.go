@@ -26,19 +26,24 @@ const (
 	orderEntry
 	orderExported
 	orderShared
+	orderUnclassified
 )
 
 type orderedDecl struct {
 	node ast.Decl
 	// spec is set when a grouped type declaration must be split.
-	spec    *ast.TypeSpec
-	kind    orderKind
-	block   *orderedType
-	caller  *orderedDecl
-	helpers []*orderedDecl
+	spec      *ast.TypeSpec
+	valueSpec *ast.ValueSpec
+	kind      orderKind
+	block     *orderedType
+	caller    *orderedDecl
+	helpers   []*orderedDecl
 }
 
 func (decl *orderedDecl) pos() token.Pos {
+	if decl.valueSpec != nil {
+		return decl.valueSpec.Pos()
+	}
 	if decl.spec != nil {
 		return decl.spec.Pos()
 	}
@@ -83,21 +88,27 @@ func appendOrderedDecl(result []*orderedDecl, decl *orderedDecl) []*orderedDecl 
 	return result
 }
 
-func modelFileOrder(pass *analysis.Pass, file *ast.File, references siblingReferences) fileOrder {
-	blocks := indexOrderedTypes(pass, file)
+func modelFileOrder(pass *analysis.Pass, file *ast.File, constrained bool, references map[*types.Func]token.Pos) fileOrder {
+	blocks := indexOrderedTypes(pass, file, constrained)
 	test := syntax.IsTest(pass.Fset, file)
-	var order fileOrder
-	if !test {
-		order.primary = primaryOrderedType(pass, file, blocks)
+	order := classifyOrderedDecls(pass, file, blocks, test, constrained)
+	if constrained {
+		for _, decl := range order.source {
+			if decl.kind == orderShared {
+				decl.kind = orderUnclassified
+			}
+		}
+	} else {
+		linkOrderedHelpers(pass.TypesInfo, file, order.source, references)
 	}
-	order.source = classifyOrderedDecls(pass, file, blocks, order.primary, test)
-	filename := filepath.Base(pass.Fset.File(file.Package).Name())
-	linkOrderedHelpers(pass.TypesInfo, file, order.source, filename, references)
 	order.roots = orderedRoots(order.source, order.primary)
+	if constrained {
+		order.roots = retainUnclassified(order.source, order.roots)
+	}
 	return order
 }
 
-func indexOrderedTypes(pass *analysis.Pass, file *ast.File) map[*types.TypeName]*orderedType {
+func indexOrderedTypes(pass *analysis.Pass, file *ast.File, constrained bool) map[*types.TypeName]*orderedType {
 	blocks := make(map[*types.TypeName]*orderedType)
 	for _, decl := range file.Decls {
 		group, ok := decl.(*ast.GenDecl)
@@ -108,7 +119,7 @@ func indexOrderedTypes(pass *analysis.Pass, file *ast.File) map[*types.TypeName]
 			spec := item.(*ast.TypeSpec)
 			name := pass.TypesInfo.Defs[spec.Name].(*types.TypeName)
 			blocks[name] = &orderedType{name: name, anchor: spec.Pos(), declaration: spec.Pos(),
-				hasMethods: !name.IsAlias() && hasProductionMethod(pass, spec.Name)}
+				hasMethods: !constrained && !name.IsAlias() && hasProductionMethod(pass, spec.Name)}
 		}
 	}
 	for _, decl := range file.Decls {
@@ -125,7 +136,7 @@ func indexOrderedTypes(pass *analysis.Pass, file *ast.File) map[*types.TypeName]
 	return blocks
 }
 
-func classifyOrderedDecls(pass *analysis.Pass, file *ast.File, blocks map[*types.TypeName]*orderedType, primary *orderedType, test bool) []*orderedDecl {
+func classifyOrderedDecls(pass *analysis.Pass, file *ast.File, blocks map[*types.TypeName]*orderedType, test, constrained bool) fileOrder {
 	var result []*orderedDecl
 	var groups []*ast.GenDecl
 	for _, node := range file.Decls {
@@ -135,7 +146,7 @@ func classifyOrderedDecls(pass *analysis.Pass, file *ast.File, blocks map[*types
 		case *ast.GenDecl:
 			switch node.Tok {
 			case token.CONST, token.VAR:
-				result = append(result, classifyOrderedValue(pass.TypesInfo, node, blocks))
+				result = append(result, classifyOrderedValues(pass.TypesInfo, node, blocks)...)
 			case token.TYPE:
 				groups = append(groups, node)
 			default:
@@ -148,11 +159,15 @@ func classifyOrderedDecls(pass *analysis.Pass, file *ast.File, blocks map[*types
 			decl.block.declarations = append(decl.block.declarations, decl)
 		}
 	}
+	var primary *orderedType
+	if !test {
+		primary = primaryOrderedType(pass, file, blocks, constrained)
+	}
 	for _, group := range groups {
 		result = append(result, classifyOrderedTypes(pass.TypesInfo, group, blocks, primary)...)
 	}
 	slices.SortFunc(result, func(a, b *orderedDecl) int { return comparePosition(a.pos(), b.pos()) })
-	return result
+	return fileOrder{source: result, primary: primary}
 }
 
 func comparePosition(a, b token.Pos) int {
@@ -183,15 +198,15 @@ func classifyOrderedTypes(info *types.Info, group *ast.GenDecl, blocks map[*type
 	}
 }
 
-func primaryOrderedType(pass *analysis.Pass, file *ast.File, blocks map[*types.TypeName]*orderedType) *orderedType {
+func primaryOrderedType(pass *analysis.Pass, file *ast.File, blocks map[*types.TypeName]*orderedType, constrained bool) *orderedType {
 	filename := filepath.Base(pass.Fset.File(file.Package).Name())
 	var first *orderedType
 	var exact, matching *orderedType
 	for _, block := range blocks {
-		if !block.hasMethods || block.name == nil {
+		if block.name == nil || (constrained && !block.declaration.IsValid()) || (!constrained && !block.hasMethods) {
 			continue
 		}
-		if first == nil || block.anchor < first.anchor {
+		if (!constrained || len(block.declarations) != 0) && (first == nil || block.anchor < first.anchor) {
 			first = block
 		}
 		stem := typeFileStem(block.name.Name())
@@ -214,7 +229,7 @@ func primaryOrderedType(pass *analysis.Pass, file *ast.File, blocks map[*types.T
 func orderedRoots(source []*orderedDecl, primary *orderedType) []*orderedDecl {
 	var roots []*orderedDecl
 	for _, decl := range source {
-		if decl.caller == nil {
+		if decl.caller == nil && decl.kind != orderUnclassified {
 			roots = append(roots, decl)
 		}
 	}
@@ -236,6 +251,33 @@ func orderedRoots(source []*orderedDecl, primary *orderedType) []*orderedDecl {
 		return int(orderSlot(a)) - int(orderSlot(b))
 	})
 	return roots
+}
+
+// Keep unclassified functions in their source order and preserve their slots
+// among the other declarations, after the file's constants and variables.
+func retainUnclassified(source, roots []*orderedDecl) []*orderedDecl {
+	i := 0
+	for i < len(roots) && roots[i].kind <= orderVar {
+		i++
+	}
+	result := make([]*orderedDecl, 0, len(source))
+	result = append(result, roots[:i]...)
+	remaining := 0
+	for _, decl := range source {
+		switch {
+		case decl.kind <= orderVar:
+		case decl.kind == orderUnclassified:
+			result = append(result, decl)
+		case remaining > 0:
+			remaining--
+		case i < len(roots):
+			end := i + layoutValueRun(roots[i:])
+			result = append(result, roots[i:end]...)
+			remaining = end - i - 1
+			i = end
+		}
+	}
+	return append(result, roots[i:]...)
 }
 
 func orderSection(decl *orderedDecl) orderKind {

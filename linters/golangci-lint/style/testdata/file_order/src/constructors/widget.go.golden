@@ -2,6 +2,14 @@ package constructors
 
 type WIDGET int
 
+type WidgetService int
+
+type WIDGETSERVICE int
+
+type Service interface{ Run() }
+
+func NewWiDgEtService() Service { return nil } // want "constructor NewWiDgEtService belongs after type Service"
+
 type Widget int
 
 func NewWidget() any { return Widget(0) } // want "constructor NewWidget belongs after type Widget"

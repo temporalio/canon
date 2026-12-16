@@ -18,16 +18,17 @@ import (
 
 func readLayoutSource(fset *token.FileSet, file *ast.File) (layoutSource, bool) {
 	physical := fset.File(file.Package)
+	filename := fset.PositionFor(file.Package, false).Filename
 	// cgo can give the translation the original file's positions. Use the
 	// physical source for edits and leave translated files alone.
-	if ast.IsGenerated(file) || fset.PositionFor(file.Package, true).Filename != physical.Name() {
+	if ast.IsGenerated(file) {
 		return layoutSource{}, false
 	}
-	data, err := os.ReadFile(physical.Name())
+	data, err := os.ReadFile(filename)
 	if err != nil {
 		return layoutSource{}, false
 	}
-	original, err := parser.ParseFile(token.NewFileSet(), physical.Name(), data, parser.ImportsOnly|parser.SkipObjectResolution)
+	original, err := parser.ParseFile(token.NewFileSet(), filename, data, parser.ImportsOnly|parser.SkipObjectResolution)
 	if err != nil {
 		return layoutSource{}, false
 	}
@@ -44,7 +45,8 @@ func suggestFileOrder(pass *analysis.Pass, file *ast.File, order fileOrder, text
 		return nil
 	}
 	target := order.declarations()
-	if !preservesVariableInitialization(pass, order.source, target) {
+	if slices.ContainsFunc(target, func(decl *orderedDecl) bool { return decl.valueSpec != nil }) ||
+		!preservesVariableInitialization(pass, order.source, target) {
 		return nil
 	}
 	decls, header := layoutBody(file)
@@ -54,9 +56,12 @@ func suggestFileOrder(pass *analysis.Pass, file *ast.File, order fileOrder, text
 	if text.file.Line(start) == text.file.Line(header) || hasPinnedLayoutComment(file.Comments, start, end) {
 		return nil
 	}
-	fragments := layoutFragments(file, text, decls, spans, target)
-	reordered, ok := renderOrderedFile(pass.TypesInfo, text, fragments, target)
-	if !ok || !text.validReplacement(start, end, reordered) {
+	fragments, ok := layoutFragments(file, text, decls, spans, target)
+	if !ok {
+		return nil
+	}
+	reordered, ok := renderOrderedFile(pass.TypesInfo, file, text, fragments, target)
+	if !ok || !text.validReplacement(file, start, end, reordered) {
 		return nil
 	}
 	return &analysis.SuggestedFix{
@@ -81,10 +86,7 @@ func layoutBody(file *ast.File) ([]ast.Node, token.Pos) {
 func hasPinnedLayoutComment(groups []*ast.CommentGroup, start, end token.Pos) bool {
 	for _, group := range groups {
 		for _, comment := range group.List {
-			if pinsGenerateLine(comment.Text) {
-				return true
-			}
-			if comment.Pos() < start || comment.Pos() >= end {
+			if comment.Pos() < start || comment.Pos() >= end || pinsGenerateLine(comment.Text) {
 				continue
 			}
 			switch {
@@ -182,13 +184,31 @@ func (source layoutSource) between(start, end token.Pos) []byte {
 	return source.bytes[source.file.Offset(start):source.file.Offset(end)]
 }
 
-func (source layoutSource) validReplacement(start, end token.Pos, replacement []byte) bool {
+func (source layoutSource) validReplacement(file *ast.File, start, end token.Pos, replacement []byte) bool {
 	var result bytes.Buffer
 	result.Write(source.bytes[:source.file.Offset(start)])
 	result.Write(replacement)
 	result.Write(source.bytes[source.file.Offset(end):])
-	_, err := parser.ParseFile(token.NewFileSet(), source.file.Name(), result.Bytes(), parser.SkipObjectResolution)
-	return err == nil
+	fset := token.NewFileSet()
+	edited, err := parser.ParseFile(fset, source.file.Name(), result.Bytes(), parser.ParseComments|parser.SkipObjectResolution)
+	return err == nil && slices.Equal(generateDirectiveLines(source.file, file), generateDirectiveLines(fset.File(edited.Package), edited))
+}
+
+type generateDirective struct {
+	line int
+	text string
+}
+
+func generateDirectiveLines(physical *token.File, file *ast.File) []generateDirective {
+	var directives []generateDirective
+	for _, group := range file.Comments {
+		for _, comment := range group.List {
+			if pinsGenerateLine(comment.Text) {
+				directives = append(directives, generateDirective{physical.Line(comment.Pos()), comment.Text})
+			}
+		}
+	}
+	return directives
 }
 
 // spans keeps comments on a declaration's last line with that declaration.
@@ -233,7 +253,7 @@ type layoutFragment struct {
 	splitText string
 }
 
-func layoutFragments(file *ast.File, source layoutSource, nodes []ast.Node, spans []layoutSpan, target []*orderedDecl) map[*orderedDecl]layoutFragment {
+func layoutFragments(file *ast.File, source layoutSource, nodes []ast.Node, spans []layoutSpan, target []*orderedDecl) (map[*orderedDecl]layoutFragment, bool) {
 	byNode := make(map[ast.Node]layoutSpan, len(nodes))
 	for i, node := range nodes {
 		byNode[node] = spans[i]
@@ -245,13 +265,17 @@ func layoutFragments(file *ast.File, source layoutSource, nodes []ast.Node, span
 		fragment := layoutFragment{span: span}
 		if decl.spec != nil {
 			if splits[decl.node] == nil {
-				splits[decl.node] = splitLayoutTypes(file, source, decl.node.(*ast.GenDecl), span)
+				group := decl.node.(*ast.GenDecl)
+				if !source.canReshapeGroup(file, group, span) {
+					return nil, false
+				}
+				splits[decl.node] = splitLayoutTypes(file, source, group, span)
 			}
 			fragment.splitText = splits[decl.node][decl.spec]
 		}
 		fragments[decl] = fragment
 	}
-	return fragments
+	return fragments, true
 }
 
 func splitLayoutTypes(file *ast.File, source layoutSource, group *ast.GenDecl, span layoutSpan) map[*ast.TypeSpec]string {
@@ -294,7 +318,7 @@ func splitLayoutTypes(file *ast.File, source layoutSource, group *ast.GenDecl, s
 	return result
 }
 
-func renderOrderedFile(info *types.Info, source layoutSource, fragments map[*orderedDecl]layoutFragment, target []*orderedDecl) ([]byte, bool) {
+func renderOrderedFile(info *types.Info, file *ast.File, source layoutSource, fragments map[*orderedDecl]layoutFragment, target []*orderedDecl) ([]byte, bool) {
 	var result bytes.Buffer
 	for len(target) != 0 {
 		decl := target[0]
@@ -302,7 +326,7 @@ func renderOrderedFile(info *types.Info, source layoutSource, fragments map[*ord
 		fragment := fragments[decl]
 		switch {
 		case count > 1:
-			group, ok := mergeLayoutValues(info, source, fragments, target[:count])
+			group, ok := mergeLayoutValues(info, file, source, fragments, target[:count])
 			if !ok {
 				return nil, false
 			}
@@ -335,18 +359,16 @@ func layoutValueRun(target []*orderedDecl) int {
 	}
 }
 
-func mergeLayoutValues(info *types.Info, source layoutSource, fragments map[*orderedDecl]layoutFragment, decls []*orderedDecl) ([]byte, bool) {
+func mergeLayoutValues(info *types.Info, file *ast.File, source layoutSource, fragments map[*orderedDecl]layoutFragment, decls []*orderedDecl) ([]byte, bool) {
 	var result bytes.Buffer
 	result.WriteString(decls[0].keyword().String() + " (\n")
 	offset := 0
 	for _, decl := range decls {
 		node := decl.node.(*ast.GenDecl)
-		// A group doc applies to every spec in that group. Merging it
-		// would widen its scope or detach it from the original group.
-		if node.Lparen.IsValid() && node.Doc != nil {
+		span := fragments[decl].span
+		if !source.canReshapeGroup(file, node, span) {
 			return nil, false
 		}
-		span := fragments[decl].span
 		result.Write(bytes.TrimSpace(valueGroupContents(info, source, node, span, offset)))
 		result.WriteByte('\n')
 		offset += len(node.Specs)
@@ -354,6 +376,32 @@ func mergeLayoutValues(info *types.Info, source layoutSource, fragments map[*ord
 	result.WriteString(")")
 	group, err := format.Source(result.Bytes())
 	return bytes.TrimSpace(group), err == nil
+}
+
+func (source layoutSource) canReshapeGroup(file *ast.File, group *ast.GenDecl, span layoutSpan) bool {
+	// A group doc applies to every spec in that group. Merging it
+	// would widen its scope or detach it from the original group.
+	if group.Lparen.IsValid() && group.Doc != nil {
+		return false
+	}
+	first, _ := slices.BinarySearchFunc(file.Comments, span.start, func(comments *ast.CommentGroup, start token.Pos) int {
+		return comparePosition(comments.End(), start)
+	})
+	for _, comments := range file.Comments[first:] {
+		if comments.Pos() >= span.end {
+			break
+		}
+		for _, comment := range comments.List {
+			if comment.Pos() < span.start || comment.Pos() >= span.end {
+				continue
+			}
+			if (group.Rparen.IsValid() && source.file.Line(comment.Pos()) == source.file.Line(group.Rparen)) ||
+				bytes.ContainsRune(source.between(comment.Pos(), source.commentEnd(comment)), '\r') {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func valueGroupContents(info *types.Info, source layoutSource, node *ast.GenDecl, span layoutSpan, offset int) []byte {
