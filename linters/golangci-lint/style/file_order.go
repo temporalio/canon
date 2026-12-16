@@ -33,15 +33,38 @@ callers, and mutually recursive helpers stay independent.
 
 In test files, type blocks have no primary type. A Test function that
 references a local type belongs with that type's constructors.
-Generated files are exempt, but their references count.`
+Generated files are exempt, but their references count.
+
+The suggested fix moves declarations with their comments and merges
+repeated value blocks. It is omitted for position-sensitive directives
+within the declarations and for changes that can affect package variable
+initialization order. The package clause, imports and build header stay
+in place.`
 
 func checkFileOrder(pass *analysis.Pass) {
+	// The same-package test variant can see callers in both sets of files.
+	if testedElsewhere(pass, pass.IgnoredFiles...) {
+		return
+	}
 	references := fileOrderReferences(pass.TypesInfo, pass.Files)
 	for _, file := range syntax.Handwritten(pass.Files) {
 		order := modelFileOrder(pass, file, references)
-		for _, problem := range order.problems() {
-			pass.Reportf(problem.pos, "%s", problem.message)
+		reportFileOrder(pass, file, order)
+	}
+}
+
+func reportFileOrder(pass *analysis.Pass, file *ast.File, order fileOrder) {
+	problems := order.problems()
+	if len(problems) == 0 {
+		return
+	}
+	fix := suggestFileOrder(pass, file, order)
+	for i, problem := range problems {
+		diagnostic := analysis.Diagnostic{Pos: problem.pos, Message: problem.message}
+		if i == 0 && fix != nil {
+			diagnostic.SuggestedFixes = []analysis.SuggestedFix{*fix}
 		}
+		pass.Report(diagnostic)
 	}
 }
 
@@ -214,7 +237,7 @@ func markOutOfOrderRoots(order fileOrder, moves map[*orderedDecl]string) {
 				moves[decl] = typeMoveMessage(decl, previousType, order.primary)
 			}
 		}
-		if decl.kind == orderType {
+		if orderSection(decl) == orderType {
 			previousType = decl
 		}
 	}
@@ -224,8 +247,10 @@ func typeMoveMessage(decl, previous *orderedDecl, primary *orderedType) string {
 	switch {
 	case decl.block != nil && decl.block == primary:
 		return fmt.Sprintf("type %s belongs first in the type section", decl.name())
+	case previous != nil && previous.block != nil:
+		return fmt.Sprintf("type declaration %s belongs after the %s type block", decl.name(), previous.block.name.Name())
 	case previous != nil:
-		return fmt.Sprintf("type declaration %s belongs after the %s type block", decl.name(), previous.name())
+		return fmt.Sprintf("type declaration %s belongs after type declaration %s", decl.name(), previous.name())
 	default:
 		return decl.moveMessage()
 	}
