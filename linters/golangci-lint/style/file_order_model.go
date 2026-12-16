@@ -83,7 +83,7 @@ func appendOrderedDecl(result []*orderedDecl, decl *orderedDecl) []*orderedDecl 
 	return result
 }
 
-func modelFileOrder(pass *analysis.Pass, file *ast.File, references map[*types.Func]*ast.File) fileOrder {
+func modelFileOrder(pass *analysis.Pass, file *ast.File, references siblingReferences) fileOrder {
 	blocks := indexOrderedTypes(pass, file)
 	test := syntax.IsTest(pass.Fset, file)
 	var order fileOrder
@@ -91,7 +91,8 @@ func modelFileOrder(pass *analysis.Pass, file *ast.File, references map[*types.F
 		order.primary = primaryOrderedType(pass, file, blocks)
 	}
 	order.source = classifyOrderedDecls(pass, file, blocks, order.primary, test)
-	linkOrderedHelpers(pass.TypesInfo, file, order.source, references)
+	filename := filepath.Base(pass.Fset.File(file.Package).Name())
+	linkOrderedHelpers(pass.TypesInfo, file, order.source, filename, references)
 	order.roots = orderedRoots(order.source, order.primary)
 	return order
 }

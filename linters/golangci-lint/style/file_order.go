@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/token"
+	"path/filepath"
 	"slices"
 
 	"golang.org/x/tools/go/analysis"
@@ -28,12 +29,14 @@ After the type blocks, put init, TestMain and the main package's main
 before other exported functions. Put shared and unused helpers last.
 Put a sole-caller helper directly after its caller, with sibling
 helpers in first-reference order. A method stays in its own type
-block. Value initializers and self-references are ignored when finding
-callers, and mutually recursive helpers stay independent.
+block. A reference from a value initializer or another file makes a
+helper shared. Self-references are ignored, and mutually recursive
+helpers stay independent.
 
 In test files, type blocks have no primary type. A Test function that
 references a local type belongs with that type's constructors.
-Generated files are exempt, but their references count.
+Generated files are exempt, but their references count. Build constraints
+do not limit which sibling files count.
 
 The suggested fix moves declarations with their comments and merges
 repeated value blocks. It is omitted for position-sensitive directives
@@ -42,12 +45,18 @@ initialization order. The package clause, imports and build header stay
 in place.`
 
 func checkFileOrder(pass *analysis.Pass) {
-	// The same-package test variant can see callers in both sets of files.
+	// Check production files once when the same-package test variant is available.
 	if testedElsewhere(pass, pass.IgnoredFiles...) {
 		return
 	}
-	references := fileOrderReferences(pass.TypesInfo, pass.Files)
+	byDir := make(map[string]siblingReferences)
 	for _, file := range syntax.Handwritten(pass.Files) {
+		dir := filepath.Dir(pass.Fset.File(file.Package).Name())
+		references, scanned := byDir[dir]
+		if !scanned {
+			references = readSiblingReferences(dir, pass.Pkg.Name())
+			byDir[dir] = references
+		}
 		order := modelFileOrder(pass, file, references)
 		reportFileOrder(pass, file, order)
 	}

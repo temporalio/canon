@@ -103,7 +103,7 @@ func modelOrderSource(t *testing.T, filename, source, other string) fileOrder {
 	pkg, err := config.Check(file.Name.Name, fset, files, info)
 	require.NoError(t, err)
 	pass := &analysis.Pass{Fset: fset, Files: files, Pkg: pkg, TypesInfo: info}
-	return modelFileOrder(pass, file, fileOrderReferences(info, files))
+	return modelFileOrder(pass, file, siblingReferences{"other.go": syntacticFunctionReferences(sibling)})
 }
 
 func orderNames(order fileOrder) []string {

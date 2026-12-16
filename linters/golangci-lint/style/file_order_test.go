@@ -17,7 +17,7 @@ func TestFileOrder(t *testing.T) {
 	t.Parallel()
 	testdata := filepath.Join(analysistest.TestData(), "file_order")
 	analyzer := ruletest.Analyzer(t, style.NewAnalyzers, "", "file-order")
-	analysistest.Run(t, testdata, analyzer, "worked", "suite", "command", "clean", "negative")
+	analysistest.Run(t, testdata, analyzer, "worked", "suite", "command", "clean", "negative", "references", "hidden", "dot")
 }
 
 func TestFileOrderFix(t *testing.T) {

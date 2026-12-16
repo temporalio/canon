@@ -102,7 +102,7 @@ func testedElsewhere(pass *analysis.Pass, inactiveFiles ...string) bool {
 	// elsewhere.
 	entries, _ := os.ReadDir(dir)
 	for _, entry := range entries {
-		if !strings.HasSuffix(entry.Name(), apiTestFileSuffix) {
+		if entry.IsDir() || !visibleGoFile(entry.Name()) || !strings.HasSuffix(entry.Name(), apiTestFileSuffix) {
 			continue
 		}
 		name := filepath.Join(dir, entry.Name())
@@ -115,4 +115,9 @@ func testedElsewhere(pass *analysis.Pass, inactiveFiles ...string) bool {
 		}
 	}
 	return false
+}
+
+// visibleGoFile applies go/build's filename filter before build constraints.
+func visibleGoFile(name string) bool {
+	return strings.HasSuffix(name, ".go") && !strings.HasPrefix(name, "_") && !strings.HasPrefix(name, ".")
 }
