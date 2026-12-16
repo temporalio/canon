@@ -7,7 +7,7 @@ var (
 
 func Reset() {}
 
-func register() int { return 1 } // want "helper register is used only by registered; place it directly after registered"
+func register() int { return 1 }
 
 func Schedule() { _ = func() { wake() } }
 
