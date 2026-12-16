@@ -2,6 +2,7 @@ package style_test
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -24,11 +25,11 @@ func TestFileOrderFix(t *testing.T) {
 	t.Parallel()
 	testdata := filepath.Join(analysistest.TestData(), "file_order")
 	analyzer := ruletest.Analyzer(t, style.NewAnalyzers, "", "file-order")
-	analysistest.RunWithSuggestedFixes(t, testdata, analyzer, "worked", "reorder")
+	analysistest.RunWithSuggestedFixes(t, testdata, analyzer, "worked", "reorder", "carriage")
 
 	// Load the fixed sources as a fresh package. This also type-checks them.
 	fixed := t.TempDir()
-	for _, name := range []string{"worked/cache.go", "reorder/ledger.go"} {
+	for _, name := range []string{"worked/cache.go", "reorder/ledger.go", "carriage/item.go"} {
 		golden, err := os.ReadFile(filepath.Join(testdata, "src", name+".golden"))
 		require.NoError(t, err)
 		destination := filepath.Join(fixed, "src", name)
@@ -36,17 +37,34 @@ func TestFileOrderFix(t *testing.T) {
 		clean := strings.ReplaceAll(string(golden), "// want", "// fixed")
 		require.NoError(t, os.WriteFile(destination, []byte(clean), 0o644))
 	}
-	analysistest.Run(t, fixed, analyzer, "worked", "reorder")
+	analysistest.Run(t, fixed, analyzer, "worked", "reorder", "carriage")
 }
 
 func TestFileOrderFixSafety(t *testing.T) {
 	t.Parallel()
 	testdata := filepath.Join(analysistest.TestData(), "file_order")
 	analyzer := ruletest.Analyzer(t, style.NewAnalyzers, "", "file-order")
-	for _, result := range analysistest.Run(t, testdata, analyzer, "initialization", "pinned") {
-		require.NotEmpty(t, result.Diagnostics)
-		for _, diagnostic := range result.Diagnostics {
-			require.Empty(t, diagnostic.SuggestedFixes)
-		}
+	for _, pkg := range []string{"initialization", "pinned", "merge_doc", "same_line", "footer"} {
+		t.Run(pkg, func(t *testing.T) {
+			for _, result := range analysistest.Run(t, testdata, analyzer, pkg) {
+				require.NotEmpty(t, result.Diagnostics)
+				for _, diagnostic := range result.Diagnostics {
+					require.Empty(t, diagnostic.SuggestedFixes)
+				}
+			}
+		})
 	}
+}
+
+func TestFileOrderCgo(t *testing.T) {
+	t.Parallel()
+	cmd := exec.Command("go", "env", "CGO_ENABLED")
+	enabled, err := cmd.Output()
+	require.NoError(t, err)
+	if strings.TrimSpace(string(enabled)) != "1" {
+		t.Skip("cgo is disabled")
+	}
+	testdata := filepath.Join(analysistest.TestData(), "file_order")
+	analyzer := ruletest.Analyzer(t, style.NewAnalyzers, "", "file-order")
+	analysistest.Run(t, testdata, analyzer, "cgo_order")
 }

@@ -1,0 +1,5 @@
+package carriage
+
+type Item int // last comment
+
+func Exported() {} // want "exported function Exported belongs after the type blocks"

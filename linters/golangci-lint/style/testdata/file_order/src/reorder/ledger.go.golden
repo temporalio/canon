@@ -24,6 +24,7 @@ type Ledger struct{ start time.Time } // A field in the original block.
 func (Ledger) Open() {}
 
 // These types describe the ledger.
+
 // want "split this type declaration"
 // Label names an entry.
 type Label string

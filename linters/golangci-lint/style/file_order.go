@@ -8,8 +8,6 @@ import (
 	"slices"
 
 	"golang.org/x/tools/go/analysis"
-
-	"github.com/temporalio/canon/internal/syntax"
 )
 
 const fileOrderDoc = `Keep a file's constants and variables at the top, in one const
@@ -35,13 +33,15 @@ helpers stay independent.
 
 In test files, type blocks have no primary type. A Test function that
 references a local type belongs with that type's constructors.
-Generated files are exempt, but their references count. Build constraints
+Generated files and cgo translations are exempt, but references in their
+source count. Build constraints
 do not limit which sibling files count.
 
 The suggested fix moves declarations with their comments and merges
 repeated value blocks. It is omitted for position-sensitive directives
-within the declarations and for changes that can affect package variable
-initialization order. The package clause, imports and build header stay
+within the declarations, for line-sensitive generation directives, and
+for changes that can affect package variable initialization order. It also
+leaves documented value groups intact if they would have to merge. The package clause, imports and build header stay
 in place.`
 
 func checkFileOrder(pass *analysis.Pass) {
@@ -50,24 +50,28 @@ func checkFileOrder(pass *analysis.Pass) {
 		return
 	}
 	byDir := make(map[string]siblingReferences)
-	for _, file := range syntax.Handwritten(pass.Files) {
-		dir := filepath.Dir(pass.Fset.File(file.Package).Name())
+	for _, file := range pass.Files {
+		source, ok := readLayoutSource(pass.Fset, file)
+		if !ok {
+			continue
+		}
+		dir := filepath.Dir(source.file.Name())
 		references, scanned := byDir[dir]
 		if !scanned {
 			references = readSiblingReferences(dir, pass.Pkg.Name())
 			byDir[dir] = references
 		}
 		order := modelFileOrder(pass, file, references)
-		reportFileOrder(pass, file, order)
+		reportFileOrder(pass, file, order, source)
 	}
 }
 
-func reportFileOrder(pass *analysis.Pass, file *ast.File, order fileOrder) {
+func reportFileOrder(pass *analysis.Pass, file *ast.File, order fileOrder, source layoutSource) {
 	problems := order.problems()
 	if len(problems) == 0 {
 		return
 	}
-	fix := suggestFileOrder(pass, file, order)
+	fix := suggestFileOrder(pass, file, order, source)
 	for i, problem := range problems {
 		diagnostic := analysis.Diagnostic{Pos: problem.pos, Message: problem.message}
 		if i == 0 && fix != nil {

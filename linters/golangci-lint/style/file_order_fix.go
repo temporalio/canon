@@ -7,6 +7,8 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
+	"os"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -14,24 +16,42 @@ import (
 	"golang.org/x/tools/go/analysis"
 )
 
-func suggestFileOrder(pass *analysis.Pass, file *ast.File, order fileOrder) *analysis.SuggestedFix {
-	if pass.ReadFile == nil {
-		return nil
+func readLayoutSource(fset *token.FileSet, file *ast.File) (layoutSource, bool) {
+	physical := fset.File(file.Package)
+	// cgo can give the translation the original file's positions. Use the
+	// physical source for edits and leave translated files alone.
+	if ast.IsGenerated(file) || fset.PositionFor(file.Package, true).Filename != physical.Name() {
+		return layoutSource{}, false
 	}
-	tokenFile := pass.Fset.File(file.Package)
-	source, err := pass.ReadFile(tokenFile.Name())
-	if err != nil || len(source) != tokenFile.Size() {
+	data, err := os.ReadFile(physical.Name())
+	if err != nil {
+		return layoutSource{}, false
+	}
+	original, err := parser.ParseFile(token.NewFileSet(), physical.Name(), data, parser.ImportsOnly|parser.SkipObjectResolution)
+	if err != nil {
+		return layoutSource{}, false
+	}
+	for _, spec := range original.Imports {
+		if path, _ := strconv.Unquote(spec.Path.Value); path == "C" {
+			return layoutSource{}, false
+		}
+	}
+	return layoutSource{file: physical, bytes: data}, true
+}
+
+func suggestFileOrder(pass *analysis.Pass, file *ast.File, order fileOrder, text layoutSource) *analysis.SuggestedFix {
+	if !text.matchesAST(file) {
 		return nil
 	}
 	target := order.declarations()
 	if !preservesVariableInitialization(pass, order.source, target) {
 		return nil
 	}
-	text := layoutSource{file: tokenFile, bytes: source}
 	decls, header := layoutBody(file)
 	spans := text.spans(decls, file.Comments, header, file.End(), false)
 	start, end := spans[0].start, spans[len(spans)-1].end
-	if hasPinnedLayoutComment(file.Comments, start, end) {
+	// Moving a leading doc comment onto the package or import line would detach it.
+	if text.file.Line(start) == text.file.Line(header) || hasPinnedLayoutComment(file.Comments, start, end) {
 		return nil
 	}
 	fragments := layoutFragments(file, text, decls, spans, target)
@@ -60,10 +80,13 @@ func layoutBody(file *ast.File) ([]ast.Node, token.Pos) {
 
 func hasPinnedLayoutComment(groups []*ast.CommentGroup, start, end token.Pos) bool {
 	for _, group := range groups {
-		if group.End() <= start || group.Pos() >= end {
-			continue
-		}
 		for _, comment := range group.List {
+			if pinsGenerateLine(comment.Text) {
+				return true
+			}
+			if comment.Pos() < start || comment.Pos() >= end {
+				continue
+			}
 			switch {
 			case strings.HasPrefix(comment.Text, "//go:"),
 				strings.HasPrefix(comment.Text, "//line "),
@@ -76,6 +99,11 @@ func hasPinnedLayoutComment(groups []*ast.CommentGroup, start, end token.Pos) bo
 		}
 	}
 	return false
+}
+
+func pinsGenerateLine(comment string) bool {
+	return (strings.HasPrefix(comment, "//go:generate ") || strings.HasPrefix(comment, "//go:generate\t")) &&
+		(strings.Contains(comment, "$GOLINE") || strings.Contains(comment, "${GOLINE}"))
 }
 
 func preservesVariableInitialization(pass *analysis.Pass, source, target []*orderedDecl) bool {
@@ -119,6 +147,37 @@ type layoutSource struct {
 	bytes []byte
 }
 
+// matchesAST checks that the file on disk has the declarations, comments
+// and byte offsets used by the analyzer.
+func (source layoutSource) matchesAST(file *ast.File) bool {
+	if len(source.bytes) != source.file.Size() {
+		return false
+	}
+	fset := token.NewFileSet()
+	if base := source.file.Base(); base > 1 {
+		fset.AddFile("", base-1, 0)
+	}
+	mode := parser.ParseComments
+	if file.Scope == nil {
+		mode |= parser.SkipObjectResolution
+	}
+	original, err := parser.ParseFile(fset, source.file.Name(), source.bytes, mode)
+	return err == nil && reflect.DeepEqual(file, original)
+}
+
+func (source layoutSource) commentEnd(comment *ast.Comment) token.Pos {
+	start := source.file.Offset(comment.Pos())
+	raw := source.bytes[start:]
+	if bytes.HasPrefix(raw, []byte("//")) {
+		if end := bytes.IndexByte(raw, '\n'); end >= 0 {
+			return comment.Pos() + token.Pos(end)
+		}
+		return source.file.Pos(len(source.bytes))
+	}
+	end := bytes.Index(raw[2:], []byte("*/"))
+	return comment.Pos() + token.Pos(end+4)
+}
+
 func (source layoutSource) between(start, end token.Pos) []byte {
 	return source.bytes[source.file.Offset(start):source.file.Offset(end)]
 }
@@ -143,7 +202,7 @@ func (source layoutSource) spans(nodes []ast.Node, groups []*ast.CommentGroup, h
 	index := 0
 	for _, group := range groups {
 		for _, comment := range group.List {
-			if comment.Pos() < header || (keepFooter && comment.End() > end) {
+			if comment.Pos() < header || (keepFooter && source.commentEnd(comment) > end) {
 				continue
 			}
 			for index < len(nodes) && nodes[index].End() <= comment.Pos() {
@@ -158,9 +217,9 @@ func (source layoutSource) spans(nodes []ast.Node, groups []*ast.CommentGroup, h
 func (source layoutSource) attachLayoutComment(nodes []ast.Node, spans []layoutSpan, index int, header token.Pos, keepFooter bool, comment *ast.Comment) {
 	switch {
 	case index > 0 && source.file.Line(nodes[index-1].End()) == source.file.Line(comment.Pos()):
-		spans[index-1].end = comment.End()
+		spans[index-1].end = source.commentEnd(comment)
 	case index == len(nodes) && keepFooter:
-		spans[index-1].end = comment.End()
+		spans[index-1].end = source.commentEnd(comment)
 	case index < len(nodes) && comment.Pos() < nodes[index].Pos():
 		if index != 0 || source.file.Line(header) != source.file.Line(comment.Pos()) || keepFooter {
 			spans[index].start = min(spans[index].start, comment.Pos())
@@ -208,7 +267,11 @@ func splitLayoutTypes(file *ast.File, source layoutSource, group *ast.GenDecl, s
 		lead := source.between(start, spec.Pos())
 		var text strings.Builder
 		if i == 0 {
-			text.Write(source.between(span.start, group.Pos()))
+			if lead := source.between(span.start, group.Pos()); len(lead) != 0 {
+				// The group comment describes all the original specs.
+				text.Write(bytes.TrimSpace(lead))
+				text.WriteString("\n\n")
+			}
 			if before := bytes.TrimSpace(source.between(group.TokPos+token.Pos(len(group.Tok.String())), group.Lparen)); len(before) != 0 {
 				text.Write(before)
 				text.WriteByte('\n')
@@ -278,6 +341,11 @@ func mergeLayoutValues(info *types.Info, source layoutSource, fragments map[*ord
 	offset := 0
 	for _, decl := range decls {
 		node := decl.node.(*ast.GenDecl)
+		// A group doc applies to every spec in that group. Merging it
+		// would widen its scope or detach it from the original group.
+		if node.Lparen.IsValid() && node.Doc != nil {
+			return nil, false
+		}
 		span := fragments[decl].span
 		result.Write(bytes.TrimSpace(valueGroupContents(info, source, node, span, offset)))
 		result.WriteByte('\n')
