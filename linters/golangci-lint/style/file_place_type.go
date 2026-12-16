@@ -6,7 +6,6 @@ import (
 	"go/types"
 	"path/filepath"
 	"strings"
-	"unicode"
 
 	"golang.org/x/tools/go/analysis"
 
@@ -16,19 +15,18 @@ import (
 
 const filePlaceTypeDoc = `A production file can declare at most one defined type with methods
 declared in production files, including methods in another file. Generated
-production files count. Alias declarations, interface methods, promoted
+production methods count, but generated files are exempt from placement. Alias declarations, interface methods, promoted
 methods and methods declared only in test files do not count. A method with
 an aliased receiver counts for its defined type. A file with one such
-type must be named exactly after the type in snake case, plus .go.
+type must be named after the type in snake case, plus .go. A GOOS, GOARCH,
+or GOOS_GOARCH suffix is allowed, as is a suffix matching a tag in the
+file's //go:build expression.
 A single word is simply lowercased. An uppercase letter starts a new word
 after a lowercase letter or digit, or at the end of an acronym before a
 lowercase letter. For example, RGB8Color belongs in rgb8_color.go.`
 
 func checkFilePlaceType(pass *analysis.Pass) {
-	for _, file := range pass.Files {
-		if syntax.IsTest(pass.Fset, file) {
-			continue
-		}
+	for _, file := range syntax.Production(pass.Fset, pass.Files) {
 		names := typesWithProductionMethods(pass, file)
 		filename := filepath.Base(pass.Fset.File(file.Package).Name())
 		switch len(names) {
@@ -36,7 +34,7 @@ func checkFilePlaceType(pass *analysis.Pass) {
 		case 1:
 			name := names[0]
 			want := typeFileStem(name.Name) + ".go"
-			if filename != want {
+			if !matchesPlacementStem(file, filename, typeFileStem(name.Name)) {
 				pass.Reportf(name.Pos(), "type %s belongs in %s (declared in %s)", name.Name, want, filename)
 			}
 		default:
@@ -79,20 +77,4 @@ func hasProductionMethod(pass *analysis.Pass, name *ast.Ident) bool {
 		}
 	}
 	return false
-}
-
-func typeFileStem(name string) string {
-	letters := []rune(name)
-	var stem strings.Builder
-	for i, letter := range letters {
-		if i > 0 && unicode.IsUpper(letter) {
-			previous := letters[i-1]
-			endsAcronym := unicode.IsUpper(previous) && i+1 < len(letters) && unicode.IsLower(letters[i+1])
-			if unicode.IsLower(previous) || unicode.IsDigit(previous) || endsAcronym {
-				stem.WriteByte('_')
-			}
-		}
-		stem.WriteRune(unicode.ToLower(letter))
-	}
-	return stem.String()
 }

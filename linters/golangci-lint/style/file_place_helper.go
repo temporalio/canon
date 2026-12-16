@@ -2,7 +2,7 @@ package style
 
 import (
 	"go/ast"
-	"go/build/constraint"
+	"go/token"
 	"go/types"
 	"path/filepath"
 	"slices"
@@ -27,8 +27,8 @@ as are methods, init, main in a command, blank identifiers, type aliases,
 types with declared methods, and interfaces with required methods.
 Promoted methods alone do not exempt a type.
 
-Constants of a named type defined in the package stay with their type for
-this check. Their references count toward the type's user files, and
+A const or var declaration whose names all have the same named type
+defined in the package stays with that type for this check. Their references count toward the type's user files, and
 references within the group do not count toward its own placement.
 Generated declarations and destinations are exempt, but references in
 generated files still count. The declaration and destination must have
@@ -42,9 +42,10 @@ type helperSource struct {
 }
 
 type helperSite struct {
-	node   ast.Node
-	names  []*ast.Ident
-	source *helperSource
+	node     ast.Node
+	names    []*ast.Ident
+	source   *helperSource
+	memberOf *types.TypeName
 }
 
 type fileHelper struct {
@@ -81,7 +82,7 @@ func fileHelperSites(pass *analysis.Pass) []helperSite {
 			name:      filepath.Base(pass.Fset.File(file.Package).Name()),
 			test:      syntax.IsTest(pass.Fset, file),
 			generated: syntax.IsGenerated(file),
-			buildLine: helperBuildLine(file),
+			buildLine: fileBuildLine(file),
 		}
 		for _, decl := range file.Decls {
 			switch decl := decl.(type) {
@@ -92,12 +93,16 @@ func fileHelperSites(pass *analysis.Pass) []helperSite {
 				}
 				sites = append(sites, site)
 			case *ast.GenDecl:
+				var memberOf *types.TypeName
+				if decl.Tok == token.CONST || decl.Tok == token.VAR {
+					memberOf = valueDeclType(pass.TypesInfo, decl)
+				}
 				for _, spec := range decl.Specs {
 					switch spec := spec.(type) {
 					case *ast.TypeSpec:
 						sites = append(sites, helperSite{node: spec, names: []*ast.Ident{spec.Name}, source: source})
 					case *ast.ValueSpec:
-						sites = append(sites, helperSite{node: spec, names: spec.Names, source: source})
+						sites = append(sites, helperSite{node: spec, names: spec.Names, source: source, memberOf: memberOf})
 					}
 				}
 			}
@@ -106,35 +111,19 @@ func fileHelperSites(pass *analysis.Pass) []helperSite {
 	return sites
 }
 
-func helperBuildLine(file *ast.File) string {
-	for _, group := range file.Comments {
-		if group.Pos() >= file.Package {
-			break
-		}
-		for _, comment := range group.List {
-			if constraint.IsGoBuild(comment.Text) {
-				return comment.Text
-			}
-		}
-	}
-	return ""
-}
-
 func indexFileHelpers(pass *analysis.Pass, sites []helperSite) ([]*fileHelper, map[types.Object]*fileHelper) {
 	var helpers []*fileHelper
 	byObject := map[types.Object]*fileHelper{}
-	enumTypes := map[*types.Const]*types.TypeName{}
+	memberTypes := map[types.Object]*types.TypeName{}
 	for _, site := range sites {
 		for _, name := range site.names {
 			if name.Name == "_" {
 				continue
 			}
 			object := pass.TypesInfo.Defs[name]
-			if constant, ok := object.(*types.Const); ok {
-				if named, ok := types.Unalias(constant.Type()).(*types.Named); ok && named.Obj().Pkg() == pass.Pkg {
-					enumTypes[constant] = named.Obj()
-					continue
-				}
+			if site.memberOf != nil && site.memberOf.Pkg() == pass.Pkg {
+				memberTypes[object] = site.memberOf
+				continue
 			}
 			if site.source.generated || name.IsExported() {
 				continue
@@ -148,7 +137,7 @@ func indexFileHelpers(pass *analysis.Pass, sites []helperSite) ([]*fileHelper, m
 			byObject[object] = helper
 		}
 	}
-	for member, typeName := range enumTypes {
+	for member, typeName := range memberTypes {
 		if helper := byObject[typeName]; helper != nil {
 			byObject[member] = helper
 		}

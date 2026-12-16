@@ -105,6 +105,11 @@ func definitions() []syntax.Definition {
 		failpointKeyRule(),
 		fileNameCatchAllRule(),
 		{
+			Info:    rule.Info{ID: "file-order", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "order values, types, functions and helpers in a file"},
+			Details: fileOrderDoc,
+			Check:   checkFileOrder,
+		},
+		{
 			Info:    rule.Info{ID: "file-place-helper", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "a helper used in one file lives in that file"},
 			Details: filePlaceHelperDoc,
 			Check:   checkFilePlaceHelper,
@@ -128,11 +133,6 @@ func definitions() []syntax.Definition {
 			},
 		},
 		{Info: rule.Info{ID: gotoID, Family: "func", Source: idiomsHygieneSource, Class: rule.Style, Summary: "no goto"}, Build: gotoStatements},
-		{
-			Info:    rule.Info{ID: "func-helper-follows-caller", Family: "func", Class: rule.Style, Source: filePlacementSource, Summary: "a helper follows its sole caller in the file"},
-			Details: funcHelperFollowsCallerDoc,
-			Check:   checkFuncHelperFollowsCaller,
-		},
 		{
 			Info: rule.Info{ID: lineOfSightID, Family: "func", Source: sightSource, Class: rule.Style, Summary: "line of sight: the happy path stays at the left margin"},
 			Details: "Flags two shapes. First, a function returning an error whose last statement returns a " +
@@ -380,10 +380,5 @@ func definitions() []syntax.Definition {
 			Check:   checkTestTableInline,
 		},
 		assertionLibraryRule(),
-		{
-			Info:    rule.Info{ID: "type-members-contiguous", Family: "type", Class: rule.Style, Source: filePlacementSource, Summary: "keep a type and its members together"},
-			Details: typeMembersContiguousDoc,
-			Check:   checkTypeMembersContiguous,
-		},
 	}
 }

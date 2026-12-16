@@ -4,7 +4,7 @@ requires:
   onelint: ">= 0.35"
 
 # Everything in canon/default, plus the rules that keep a file's layout,
-# its declarations and a map literal's keys in order.
+# its declarations and iteration over map keys in order.
 # Test case literals used only by the next range loop go in its range clause.
 extends:
   - ./default.yaml
@@ -17,36 +17,21 @@ linters:
     checks:
       canon/risk:
         analyzers:
-          # Map literal keys are in sorted order, so a diff shows what changed.
+          # Sort maps.Keys directly to ensure deterministic iteration.
           map_keys_sorted: true
       canon/style:
         analyzers:
           # No file named util, helpers or common that collects unrelated code.
           file_name_catch_all: true
+          # Put values first, then type blocks, exported functions and shared helpers.
+          file_order: true
           # A helper used by one file lives in that file.
           file_place_helper: true
-          # A method lives in the file that declares its type.
+          # A method lives with its type or in a build-constrained sibling.
           file_place_method: true
-          # A file declares one type with methods; each other type has its own file.
+          # A file named after a type is home to that type and its methods.
           file_place_type: true
-          # A helper with one caller follows it, so a file reads top down.
-          func_helper_follows_caller: true
           # A //nolint directive says why in words; a bare TODO needs a tracker link.
           nolint_reason: true
           # Test cases used by one loop go in its range clause.
           test_table_inline: true
-          # A type and its methods stay together.
-          type_members_contiguous: true
-      decorder:
-        settings:
-          # Types, then constants, variables and functions; one declaration of
-          # each kind, as a group.
-          dec-order: [type, const, var, func]
-          disable-dec-num-check: false
-          disable-dec-order-check: false
-          disable-init-func-first-check: false
-      grouper:
-        settings:
-          const-require-single-const: true
-          type-require-single-type: true
-          var-require-single-var: true

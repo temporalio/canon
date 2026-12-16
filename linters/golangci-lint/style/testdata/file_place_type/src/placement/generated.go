@@ -4,6 +4,6 @@ package placement
 
 func (LinearGradient) Blend() {}
 
-type GeneratedSwatch struct{} // want "type GeneratedSwatch belongs in generated_swatch.go"
+type GeneratedSwatch struct{}
 
 func (GeneratedSwatch) Blend() {}
