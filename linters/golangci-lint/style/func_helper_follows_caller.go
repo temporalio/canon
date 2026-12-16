@@ -3,7 +3,6 @@ package style
 import (
 	"go/ast"
 	"go/types"
-	"iter"
 	"slices"
 
 	"golang.org/x/tools/go/analysis"
@@ -106,20 +105,6 @@ func (decl *helperOrderDecl) recordReferences(info *types.Info, helpers map[*typ
 		seen[helper] = true
 		decl.references = append(decl.references, helper)
 		helper.addCaller(decl)
-	}
-}
-
-func referencedFunctions(info *types.Info, decl ast.Decl) iter.Seq[*types.Func] {
-	return func(yield func(*types.Func) bool) {
-		for node := range ast.Preorder(decl) {
-			id, ok := node.(*ast.Ident)
-			if !ok {
-				continue
-			}
-			if fn, ok := info.Uses[id].(*types.Func); ok && !yield(fn.Origin()) {
-				return
-			}
-		}
 	}
 }
 
