@@ -142,7 +142,7 @@ func orderedTestBlock(info *types.Info, fn *ast.FuncDecl, blocks map[*types.Type
 		}
 		name, _ := info.Uses[id].(*types.TypeName)
 		block := blocks[name]
-		if block == nil || name.Pos() != block.anchor {
+		if block == nil || !block.declaration.IsValid() {
 			continue
 		}
 		if block.hasMethods {

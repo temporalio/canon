@@ -23,6 +23,8 @@ linters:
         analyzers:
           # No file named util, helpers or common that collects unrelated code.
           file_name_catch_all: true
+          # Put values first, then type blocks, exported functions and shared helpers.
+          file_order: true
           # A helper used by one file lives in that file.
           file_place_helper: true
           # A method lives in the file that declares its type.

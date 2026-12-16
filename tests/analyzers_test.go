@@ -13,7 +13,7 @@ import (
 )
 
 // Update this total deliberately when adding or removing a rule.
-const expectedAnalyzerCount = 194
+const expectedAnalyzerCount = 195
 
 type analyzerExportsSuite struct {
 	parallelsuite.Suite[*analyzerExportsSuite]
@@ -77,5 +77,5 @@ func (s *analyzerExportsSuite) TestClassPackages() {
 			counts[path.Base(pkg)] = len(analyzers)
 		}
 	}
-	s.Require().Equal(map[string]int{"bug": 38, "risk": 39, "design": 49, "style": 65}, counts)
+	s.Require().Equal(map[string]int{"bug": 38, "risk": 39, "design": 49, "style": 66}, counts)
 }

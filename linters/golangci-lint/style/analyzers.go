@@ -105,6 +105,11 @@ func definitions() []syntax.Definition {
 		failpointKeyRule(),
 		fileNameCatchAllRule(),
 		{
+			Info:    rule.Info{ID: "file-order", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "order values, types, functions and helpers in a file"},
+			Details: fileOrderDoc,
+			Check:   checkFileOrder,
+		},
+		{
 			Info:    rule.Info{ID: "file-place-helper", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "a helper used in one file lives in that file"},
 			Details: filePlaceHelperDoc,
 			Check:   checkFilePlaceHelper,

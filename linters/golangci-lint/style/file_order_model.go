@@ -56,6 +56,7 @@ type orderedType struct {
 	name         *types.TypeName
 	declarations []*orderedDecl
 	anchor       token.Pos
+	declaration  token.Pos
 	hasMethods   bool
 }
 
@@ -105,7 +106,7 @@ func indexOrderedTypes(pass *analysis.Pass, file *ast.File) map[*types.TypeName]
 		for _, item := range group.Specs {
 			spec := item.(*ast.TypeSpec)
 			name := pass.TypesInfo.Defs[spec.Name].(*types.TypeName)
-			blocks[name] = &orderedType{name: name, anchor: spec.Pos(),
+			blocks[name] = &orderedType{name: name, anchor: spec.Pos(), declaration: spec.Pos(),
 				hasMethods: !name.IsAlias() && hasProductionMethod(pass, spec.Name)}
 		}
 	}

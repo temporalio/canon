@@ -54,6 +54,16 @@ extends:
 | [`canon/default`](presets/default.yaml) | Formatting, a baseline of linters and Go analyzers, selected canon rules, and the tool adapters. It enables golangci-lint's `nolintlint` to require an explanation on every `//nolint` directive. |
 | [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It is `default` plus rules for file layout, declaration order, test tables and the reasons given for suppressions. |
 
+### File layout
+
+| Rule | What it checks |
+| --- | --- |
+| `file_name_catch_all` | Name files after their concern. If a catch-all type requires the filename, rename the type. |
+| `file_order` | Put values first, then type blocks, entry points and exported functions, and shared helpers. A sole-caller helper follows its caller. |
+| `file_place_helper` | Keep a helper in the one other file that uses it. A declaration whose values share a named package type stays with that type. |
+| `file_place_method` | Keep methods in the file that declares their receiver type or in a build-constrained sibling. |
+| `file_place_type` | Declare one type with methods per production file and name the file after it, allowing build suffixes. |
+
 ## Go analyzers
 
 The analyzers run through golangci-lint. Configure them under
