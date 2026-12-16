@@ -15,7 +15,35 @@ func matchesPlacementStem(file *ast.File, filename, stem string) bool {
 
 func hasPlacementSuffix(file *ast.File, filename, stem string) bool {
 	suffix, ok := strings.CutPrefix(strings.TrimSuffix(filename, ".go"), stem+"_")
-	return ok && suffix != "" && (buildsyntax.HasPlatformSuffix(suffix) || fileBuildLine(file) != "")
+	return ok && (buildsyntax.HasPlatformSuffix(suffix) || fileBuildTags(file)[suffix])
+}
+
+func unsuffixedFileStem(file *ast.File, filename string) string {
+	stem := strings.TrimSuffix(strings.TrimSuffix(filename, ".go"), "_test")
+	tags := fileBuildTags(file)
+	for i, ch := range stem {
+		if ch == '_' && i > 0 {
+			suffix := stem[i+1:]
+			if buildsyntax.HasPlatformSuffix(suffix) || tags[suffix] {
+				return stem[:i]
+			}
+		}
+	}
+	return stem
+}
+
+func fileBuildTags(file *ast.File) map[string]bool {
+	expr, err := constraint.Parse(fileBuildLine(file))
+	if err != nil {
+		return nil
+	}
+	tags := make(map[string]bool)
+	// Eval visits all tags, including negated tags and both operands.
+	expr.Eval(func(tag string) bool {
+		tags[tag] = true
+		return false
+	})
+	return tags
 }
 
 func typeFileStem(name string) string {

@@ -19,8 +19,8 @@ production methods count, but generated files are exempt from placement. Alias d
 methods and methods declared only in test files do not count. A method with
 an aliased receiver counts for its defined type. A file with one such
 type must be named after the type in snake case, plus .go. A GOOS, GOARCH,
-or GOOS_GOARCH suffix is allowed, as is a tag suffix on a file with a
-//go:build line.
+or GOOS_GOARCH suffix is allowed, as is a suffix matching a tag in the
+file's //go:build expression.
 A single word is simply lowercased. An uppercase letter starts a new word
 after a lowercase letter or digit, or at the end of an acronym before a
 lowercase letter. For example, RGB8Color belongs in rgb8_color.go.`

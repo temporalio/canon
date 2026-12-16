@@ -16,8 +16,9 @@ const filePlacementSource = "Temporal code organization guidance"
 const filePlaceMethodDoc = `A method in a handwritten production file belongs in the file that
 declares its receiver's defined type or in a build-constrained sibling.
 A sibling adds a GOOS, GOARCH, GOOS_GOARCH, or build tag suffix to the
-receiver file's stem. This includes pointer, generic, and aliased receivers. Test files and generated files are exempt on either
-side. The receiver declaration must be available in the analyzed package.`
+receiver file's stem. A tag suffix must appear in the sibling's //go:build
+expression. This includes pointer, generic, and aliased receivers. Test files
+and generated files are exempt on either side. The receiver declaration must be available in the analyzed package.`
 
 func checkFilePlaceMethod(pass *analysis.Pass) {
 	files := syntax.Production(pass.Fset, pass.Files)

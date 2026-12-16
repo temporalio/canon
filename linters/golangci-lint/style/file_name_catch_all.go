@@ -4,7 +4,6 @@ import (
 	"go/ast"
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"golang.org/x/tools/go/analysis"
 
@@ -22,8 +21,8 @@ func fileNameCatchAllRule() syntax.Definition {
 	return syntax.Definition{
 		Info: rule.Info{ID: "file-name-catch-all", Family: "file", Class: rule.Style, Source: filePlacementSource, Summary: "name files after their concern"},
 		Details: `Flags Go files with a catch-all name, including test and generated files.
-Matching is case-sensitive on the whole filename stem after removing .go
-and an optional trailing _test. If a defined type with production methods
+Matching is case-sensitive after removing .go, an optional trailing _test,
+and any GOOS, GOARCH, GOOS_GOARCH, or matching build tag suffix. If a defined type with production methods
 requires that filename, rename the type. The "names" setting replaces the defaults
 (util, utils, helpers, common, misc, shared). Package names are checked by
 package_generic_name.`,
@@ -39,7 +38,7 @@ package_generic_name.`,
 func checkFileNameCatchAll(pass *analysis.Pass, config catchAllFileSettings) {
 	for _, file := range pass.Files {
 		name := filepath.Base(pass.Fset.File(file.Package).Name())
-		stem := strings.TrimSuffix(strings.TrimSuffix(name, ".go"), "_test")
+		stem := unsuffixedFileStem(file, name)
 		if !slices.Contains(config.Names, stem) {
 			continue
 		}
