@@ -21,7 +21,9 @@ Member values share the declared type, including iota continuations
 and interface assertions. Keep them in one const and one var declaration
 per type. An exported function or a newT or mustT function that first
 returns T or *T is a constructor, including for generic T. An exported
-NewT or MustT can also return an interface.
+NewT or MustT can also return an interface. For an interface result,
+match the type name by exact case or by a unique case-insensitive match.
+Variables with go:embed directives stay in the file's values section.
 
 After the type blocks, put init, TestMain and the main package's main
 before other exported functions. Put shared and unused helpers last.
@@ -89,9 +91,15 @@ type orderProblem struct {
 func (order fileOrder) problems() []orderProblem {
 	moves := order.rootMoves()
 	previous := order.helperPredecessors(moves)
+	targetPrevious := make(map[*orderedDecl]*orderedDecl)
+	var last *orderedDecl
+	for _, decl := range order.declarations() {
+		targetPrevious[decl] = last
+		last = decl
+	}
 	for _, root := range order.roots {
 		if moves[root] == "" {
-			checkOrderedChildren(root, previous, moves)
+			checkOrderedChildren(root, previous, targetPrevious, moves)
 		}
 	}
 	var problems []orderProblem
@@ -298,7 +306,7 @@ func helperRoot(decl *orderedDecl) *orderedDecl {
 	return decl
 }
 
-func checkOrderedChildren(caller *orderedDecl, previous map[*orderedDecl]*orderedDecl, moves map[*orderedDecl]string) *orderedDecl {
+func checkOrderedChildren(caller *orderedDecl, previous, targetPrevious map[*orderedDecl]*orderedDecl, moves map[*orderedDecl]string) *orderedDecl {
 	last := caller
 	for _, helper := range caller.helpers {
 		before := previous[helper]
@@ -306,10 +314,10 @@ func checkOrderedChildren(caller *orderedDecl, previous map[*orderedDecl]*ordere
 			before = previous[before]
 		}
 		if before != last {
-			moves[helper] = fmt.Sprintf("helper %s belongs directly after %s", helper.name(), last.name())
+			moves[helper] = fmt.Sprintf("helper %s belongs directly after %s", helper.name(), targetPrevious[helper].name())
 			continue
 		}
-		last = checkOrderedChildren(helper, previous, moves)
+		last = checkOrderedChildren(helper, previous, targetPrevious, moves)
 	}
 	return last
 }

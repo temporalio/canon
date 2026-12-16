@@ -25,11 +25,11 @@ func TestFileOrderFix(t *testing.T) {
 	t.Parallel()
 	testdata := filepath.Join(analysistest.TestData(), "file_order")
 	analyzer := ruletest.Analyzer(t, style.NewAnalyzers, "", "file-order")
-	analysistest.RunWithSuggestedFixes(t, testdata, analyzer, "worked", "reorder", "carriage")
+	analysistest.RunWithSuggestedFixes(t, testdata, analyzer, "worked", "reorder", "carriage", "constructors", "siblings")
 
 	// Load the fixed sources as a fresh package. This also type-checks them.
 	fixed := t.TempDir()
-	for _, name := range []string{"worked/cache.go", "reorder/ledger.go", "carriage/item.go"} {
+	for _, name := range []string{"worked/cache.go", "reorder/ledger.go", "carriage/item.go", "constructors/widget.go", "siblings/jobs.go"} {
 		golden, err := os.ReadFile(filepath.Join(testdata, "src", name+".golden"))
 		require.NoError(t, err)
 		destination := filepath.Join(fixed, "src", name)
@@ -37,7 +37,7 @@ func TestFileOrderFix(t *testing.T) {
 		clean := strings.ReplaceAll(string(golden), "// want", "// fixed")
 		require.NoError(t, os.WriteFile(destination, []byte(clean), 0o644))
 	}
-	analysistest.Run(t, fixed, analyzer, "worked", "reorder", "carriage")
+	analysistest.Run(t, fixed, analyzer, "worked", "reorder", "carriage", "constructors", "siblings")
 }
 
 func TestFileOrderFixSafety(t *testing.T) {

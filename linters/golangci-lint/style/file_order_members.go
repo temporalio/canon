@@ -17,6 +17,9 @@ func classifyOrderedValue(info *types.Info, node *ast.GenDecl, blocks map[*types
 	decl := &orderedDecl{node: node, kind: orderConst}
 	if node.Tok == token.VAR {
 		decl.kind = orderVar
+		if embedsFile(node) {
+			return decl
+		}
 	}
 	name := commonValueType(info, node, true)
 	if block := blocks[name]; block != nil {
@@ -27,6 +30,30 @@ func classifyOrderedValue(info *types.Info, node *ast.GenDecl, blocks map[*types
 		}
 	}
 	return decl
+}
+
+func embedsFile(node *ast.GenDecl) bool {
+	if hasEmbedDirective(node.Doc) {
+		return true
+	}
+	for _, spec := range node.Specs {
+		if hasEmbedDirective(spec.(*ast.ValueSpec).Doc) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasEmbedDirective(doc *ast.CommentGroup) bool {
+	if doc == nil {
+		return false
+	}
+	for _, comment := range doc.List {
+		if strings.HasPrefix(comment.Text, "//go:embed ") || strings.HasPrefix(comment.Text, "//go:embed\t") {
+			return true
+		}
+	}
+	return false
 }
 
 func commonValueType(info *types.Info, decl *ast.GenDecl, includeAssertions bool) *types.TypeName {
@@ -105,7 +132,7 @@ func orderedConstructor(info *types.Info, fn *ast.FuncDecl, blocks map[*types.Ty
 	}
 	first := results.At(0).Type()
 	if _, ok := first.Underlying().(*types.Interface); ok && fn.Name.IsExported() {
-		if block := interfaceConstructor(fn.Name.Name, blocks); block != nil {
+		if block, matched := interfaceConstructor(fn.Name.Name, blocks); matched {
 			return block
 		}
 	}
@@ -120,17 +147,23 @@ func constructorNameMatches(function, typeName string) bool {
 	return strings.EqualFold(function, "new"+typeName) || strings.EqualFold(function, "must"+typeName)
 }
 
-func interfaceConstructor(function string, blocks map[*types.TypeName]*orderedType) *orderedType {
-	var first *orderedType
+func interfaceConstructor(function string, blocks map[*types.TypeName]*orderedType) (*orderedType, bool) {
+	var match *orderedType
+	count := 0
 	for name, block := range blocks {
 		if name == nil || name.IsAlias() || !constructorNameMatches(function, name.Name()) {
 			continue
 		}
-		if first == nil || block.anchor < first.anchor {
-			first = block
+		if strings.HasSuffix(function, name.Name()) {
+			return block, true
 		}
+		match = block
+		count++
 	}
-	return first
+	if count == 1 {
+		return match, true
+	}
+	return nil, count > 1
 }
 
 func orderedTestBlock(info *types.Info, fn *ast.FuncDecl, blocks map[*types.TypeName]*orderedType) *orderedType {

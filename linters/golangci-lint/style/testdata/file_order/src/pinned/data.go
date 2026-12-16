@@ -2,7 +2,7 @@ package pinned
 
 import _ "embed"
 
-type Document struct{}
+type Text string
 
 //go:embed data.txt
-var data string // want "var block belongs at the top"
+var Asset Text // want "var block belongs at the top"

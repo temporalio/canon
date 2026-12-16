@@ -1,0 +1,9 @@
+package constructors
+
+type WIDGET int
+
+type Widget int
+
+func NewWidget() any { return Widget(0) } // want "constructor NewWidget belongs after type Widget"
+
+func NewWiDgEt() any { return nil }
