@@ -109,7 +109,7 @@ func (s *presetsSuite) TestDefinitions() {
 					s.Require().True(ok, "%s must define an analyzers mapping", key)
 					selected[key] = make([]string, 0, len(analyzers))
 					for _, analyzer := range analyzers {
-						s.Require().Equal(true, analyzer.Value, "%s must enable %s with default settings", key, analyzer.Key)
+						s.Require().True(enabledWithoutSettings(analyzer.Value), "%s must enable %s with default settings, optionally excluding files", key, analyzer.Key)
 						selected[key] = append(selected[key], analyzer.Key.(string))
 					}
 				}
@@ -174,4 +174,14 @@ func (s *presetsSuite) requirePackageAnalyzers(key, source, relative string, val
 		}
 		s.Require().True(exported, "%s does not export analyzer %q", pkg, name)
 	}
+}
+
+// enabledWithoutSettings reports whether an analyzer entry is true or a
+// mapping whose only key is exclude, so a preset may leave files out of a rule.
+func enabledWithoutSettings(value any) bool {
+	if value == true {
+		return true
+	}
+	mapping, ok := value.(yaml.MapSlice)
+	return ok && len(mapping) == 1 && mapping[0].Key == "exclude"
 }
