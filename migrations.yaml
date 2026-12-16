@@ -3,3 +3,15 @@
   to: temporal-testx
   since: v1.2.0
   note: the analyzer keeps its name; list specificerror under analyzers
+
+- type: analyzer-moved
+  from: {package: linters/golangci-lint/style, analyzer: func_helper_follows_caller}
+  to: {package: linters/golangci-lint/style, analyzer: file_order}
+  since: v1.13.0
+  note: file_order checks helper order as part of the file layout
+
+- type: analyzer-moved
+  from: {package: linters/golangci-lint/style, analyzer: type_members_contiguous}
+  to: {package: linters/golangci-lint/style, analyzer: file_order}
+  since: v1.13.0
+  note: file_order checks type blocks as part of the file layout

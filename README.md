@@ -52,7 +52,15 @@ extends:
 | Preset | When to use it |
 | --- | --- |
 | [`canon/default`](presets/default.yaml) | Formatting, a baseline of linters and Go analyzers, selected canon rules, and the tool adapters. It enables golangci-lint's `nolintlint` to require an explanation on every `//nolint` directive. |
-| [`canon/strict`](presets/strict.yaml) | Projects with a lot of AI-generated code, or any project that wants a tighter bar. It is `default` plus rules for file layout, declaration order, test tables and the reasons given for suppressions. |
+| [`canon/strict`](presets/strict.yaml) | Projects that want a tighter bar for Go file layout, test tables and the reasons given for suppressions. |
+
+In `canon/strict`, a Go file reads from the top down. It opens with its constants and
+variables, each in a single block, followed by the type the file is named after: first its
+constructors, then its methods. A function that serves only one declaration sits directly
+below it, so code appears in the order a reader needs it. Other types follow in the same
+shape, then the exported functions, and the helpers that several declarations share close
+the file. Since each type with methods has a file of its own, you can find any type, and
+everything that belongs to it, by its name.
 
 ### File layout
 

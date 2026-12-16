@@ -27,15 +27,11 @@ linters:
           file_order: true
           # A helper used by one file lives in that file.
           file_place_helper: true
-          # A method lives in the file that declares its type.
+          # A method lives with its type or in a build-constrained sibling.
           file_place_method: true
-          # A file declares one type with methods; each other type has its own file.
+          # A file named after a type is home to that type and its methods.
           file_place_type: true
-          # A helper with one caller follows it, so a file reads top down.
-          func_helper_follows_caller: true
           # A //nolint directive says why in words; a bare TODO needs a tracker link.
           nolint_reason: true
           # Test cases used by one loop go in its range clause.
           test_table_inline: true
-          # A type and its methods stay together.
-          type_members_contiguous: true
