@@ -23,8 +23,11 @@ linters:
         analyzers:
           # No file named util, helpers or common that collects unrelated code.
           file_name_catch_all: true
-          # Put values first, then type blocks, exported functions and shared helpers.
-          file_order: true
+          # Put values first, then type blocks, exported functions and shared helpers;
+          # test files are left out, as they have their own layout.
+          file_order:
+            exclude:
+              - '**/*_test.go'
           # A helper used by one file lives in that file.
           file_place_helper: true
           # A method lives with its type or in a build-constrained sibling.
