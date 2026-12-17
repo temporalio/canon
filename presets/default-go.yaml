@@ -174,7 +174,7 @@ linters:
             - {name: deep-exit}
             - {name: dot-imports}
             - {name: duplicated-imports}
-            # Precise complexity check that some projects treat as advice.
+            # early-return suggests flattening nested branches. This group has generous thresholds.
             - {name: early-return}
             # At least 50% correct in the survey.
             - {name: empty-block}
