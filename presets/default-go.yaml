@@ -135,7 +135,7 @@ linters:
         settings:
           confidence: 0.8
           # Failed the survey.
-          # comment-spacings, context-as-argument, defer, enforce-switch-style, import-alias-naming,
+          # comment-spacings, context-as-argument, defer, import-alias-naming,
           # import-shadowing, package-directory-mismatch, redefines-builtin-id,
           # redundant-import-alias, struct-tag, unchecked-type-assertion.
           # Precise but low value.
@@ -178,6 +178,9 @@ linters:
             - {name: early-return}
             # At least 50% correct in the survey.
             - {name: empty-block}
+            # A default clause is not required, so exhaustive enum switches keep the exhaustive check; where a default exists it must come last.
+            - {name: enforce-switch-style, arguments: [allow-no-default]}
+            # At least 50% correct in the survey.
             - {name: epoch-naming}
             - {name: error-return}
             - {name: error-strings}
