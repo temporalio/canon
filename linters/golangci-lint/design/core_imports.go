@@ -70,10 +70,7 @@ func checkCoreImports(pass *analysis.Pass, settings coreImportsSettings) {
 		return
 	}
 
-	for _, file := range pass.Files {
-		if syntax.IsTest(pass.Fset, file) {
-			continue
-		}
+	for _, file := range syntax.Production(pass.Fset, pass.Files) {
 		for _, spec := range file.Imports {
 			name := pass.TypesInfo.PkgNameOf(spec)
 			var fact coreModuleFact
