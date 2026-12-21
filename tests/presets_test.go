@@ -170,6 +170,9 @@ func (s *presetsSuite) TestDefinitions() {
 			checks, _ := golangci.ToMap()["checks"].(yaml.MapSlice)
 			s.requireSortedKeys("linters.golangci-lint.checks", checks)
 			sources := preset.Sources.ToMap()
+			if presetPath == "default-go.yaml" {
+				s.requireDefaultGoRemaps(sources, checks.ToMap())
+			}
 			selected := make(map[string][]string)
 			expected, trackSelections := classSelections[presetPath]
 			for _, check := range checks {
@@ -201,6 +204,35 @@ func (s *presetsSuite) TestDefinitions() {
 				s.Require().Equal(expected, selected, "preset class selections")
 			}
 		})
+	}
+}
+
+func (s *presetsSuite) requireDefaultGoRemaps(sources, checks map[string]any) {
+	s.T().Helper()
+	for _, entry := range []struct {
+		alias   string
+		enabled any
+		module  string
+		from    string
+	}{
+		{
+			alias:   "failpointlint",
+			enabled: true,
+			module:  "go.temporal.io/testx/failpointlint",
+			from:    "github.com/temporalio/temporal/common/testx/failpointlint@v0.0.0-20261218214335-c9c5a290e021#h1:pA1BEKrZuXKYMIYw1q0qYZklvL/0bXPtEvz12ssmeuE=",
+		},
+		{
+			alias:   "parallelsuitelint",
+			enabled: "opt-in",
+			module:  "go.temporal.io/testx/parallelsuitelint",
+			from:    "github.com/temporalio/temporal/common/testx/parallelsuitelint@v0.0.0-20261218214335-c9c5a290e021#h1:Aqz1BKtHdawIZFiFqkYXWqS9XfD9B2X6gCvrHNWbJfY=",
+		},
+	} {
+		key := entry.alias + "/golangci"
+		s.Require().Equal(entry.enabled, checks[key], "%s preset selection", key)
+		remap, ok := sources[entry.alias].(yaml.MapSlice)
+		s.Require().True(ok, "%s needs a source remap", key)
+		s.Require().Equal(map[string]any{"module": entry.module, "from": entry.from}, remap.ToMap(), "%s source pin", key)
 	}
 }
 

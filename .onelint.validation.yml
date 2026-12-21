@@ -34,3 +34,8 @@ linters:
   canon/buf-lint: true
   canon/hadolint: true
   canon/shellcheck: true
+  golangci-lint:
+    checks:
+      # Resolve both remapped modules and inspect their analyzer exports.
+      failpointlint/golangci: true
+      parallelsuitelint/golangci: true
