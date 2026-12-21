@@ -207,7 +207,7 @@ func (s *presetsSuite) TestDefinitions() {
 	}
 }
 
-func (s *presetsSuite) requireDefaultGoRemaps(sources, checks map[string]any) {
+func (s *presetsSuite) requireDefaultGoRemaps(sources, checks map[any]any) {
 	s.T().Helper()
 	for _, entry := range []struct {
 		alias   string
@@ -232,7 +232,7 @@ func (s *presetsSuite) requireDefaultGoRemaps(sources, checks map[string]any) {
 		s.Require().Equal(entry.enabled, checks[key], "%s preset selection", key)
 		remap, ok := sources[entry.alias].(yaml.MapSlice)
 		s.Require().True(ok, "%s needs a source remap", key)
-		s.Require().Equal(map[string]any{"module": entry.module, "from": entry.from}, remap.ToMap(), "%s source pin", key)
+		s.Require().Equal(map[any]any{"module": entry.module, "from": entry.from}, remap.ToMap(), "%s source pin", key)
 	}
 }
 
