@@ -1,6 +1,11 @@
 package tests_test
 
 import (
+	"bytes"
+	"encoding/base64"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"io/fs"
 	"os"
 	"path"
@@ -9,8 +14,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/OpenPeeDeeP/depguard/v2"
 	"github.com/goccy/go-yaml"
 	"go.temporal.io/testx/parallelsuite"
+	"golang.org/x/tools/go/analysis"
 )
 
 type presetsSuite struct {
@@ -21,14 +28,83 @@ func TestPresets(t *testing.T) {
 	parallelsuite.Run(t, &presetsSuite{})
 }
 
+func (s *presetsSuite) TestFunctionalCoreDepguard() {
+	data, err := os.ReadFile("../presets/functional-core.yaml")
+	s.Require().NoError(err)
+	rulePath, err := yaml.PathString("$.linters.golangci-lint.checks.depguard.settings.rules.functional-core")
+	s.Require().NoError(err)
+	var rule struct {
+		ListMode string   `yaml:"list-mode"`
+		Files    []string `yaml:"files"`
+		Allow    []string `yaml:"allow"`
+		Deny     []struct {
+			Package string `yaml:"pkg"`
+			Reason  string `yaml:"desc"`
+		} `yaml:"deny"`
+	}
+	s.Require().NoError(rulePath.Read(bytes.NewReader(data), &rule))
+
+	const root = "/work/internal/domain/service"
+	for i, pattern := range rule.Files {
+		rule.Files[i] = strings.ReplaceAll(pattern, "${base-path}", root)
+	}
+	deny := make(map[string]string, len(rule.Deny))
+	for _, entry := range rule.Deny {
+		deny[entry.Package] = entry.Reason
+	}
+	analyzer, err := depguard.NewAnalyzer(&depguard.LinterSettings{
+		"functional-core": {ListMode: rule.ListMode, Files: rule.Files, Allow: rule.Allow, Deny: deny},
+	})
+	s.Require().NoError(err)
+
+	for _, test := range []struct {
+		file string
+		want []string
+	}{
+		{file: "cmd/server/main.go"},
+		{file: "internal/domain/order.go", want: []string{"net/http"}},
+		{file: "orders/internal/domain/order.go", want: []string{"net/http"}},
+		{file: "orders/internal/domain/order_test.go"},
+	} {
+		s.Run(test.file, func(s *presetsSuite) {
+			fset := token.NewFileSet()
+			const source = `package example
+import (
+	_ "net/http"
+	_ "net/netip"
+	_ "net/url"
+)`
+			file, err := parser.ParseFile(fset, path.Join(root, test.file), source, parser.ImportsOnly)
+			s.Require().NoError(err)
+			var rejected []string
+			_, err = analyzer.Run(&analysis.Pass{
+				Fset:  fset,
+				Files: []*ast.File{file},
+				Report: func(d analysis.Diagnostic) {
+					for _, spec := range file.Imports {
+						if spec.Pos() == d.Pos {
+							rejected = append(rejected, strings.Trim(spec.Path.Value, `"`))
+							return
+						}
+					}
+					s.T().Errorf("unexpected diagnostic: %s", d.Message)
+				},
+			})
+			s.Require().NoError(err)
+			s.Require().Equal(test.want, rejected)
+		})
+	}
+}
+
 func (s *presetsSuite) TestDefinitions() {
 	const presetsDir = "../presets"
 	paths, err := fs.Glob(os.DirFS(presetsDir), "*.yaml")
 	s.NoError(err)
 	layers := map[string][]string{
-		"default-go.yaml": nil,
-		"default.yaml":    {"./default-go.yaml"},
-		"strict.yaml":     {"./default.yaml"},
+		"default-go.yaml":       nil,
+		"default.yaml":          {"./default-go.yaml"},
+		"functional-core.yaml": nil,
+		"strict.yaml":          {"./default.yaml"},
 	}
 	classSelections := map[string]map[string][]string{
 		"default-go.yaml": {
@@ -39,6 +115,9 @@ func (s *presetsSuite) TestDefinitions() {
 		},
 		"default.yaml": {
 			"canon/bug": {"time_domain_mixing", "time_historical_offset", "time_skipped_duration_once"},
+		},
+		"functional-core.yaml": {
+			"canon/design": {"core_imports"},
 		},
 		"strict.yaml": {
 			"canon/risk":  {"map_keys_sorted"},
@@ -91,12 +170,19 @@ func (s *presetsSuite) TestDefinitions() {
 			checks, _ := golangci.ToMap()["checks"].(yaml.MapSlice)
 			s.requireSortedKeys("linters.golangci-lint.checks", checks)
 			sources := preset.Sources.ToMap()
+			if presetPath == "default-go.yaml" {
+				s.requireDefaultGoRemaps(sources, checks.ToMap())
+			}
 			selected := make(map[string][]string)
 			expected, trackSelections := classSelections[presetPath]
 			for _, check := range checks {
 				key := check.Key.(string)
 				alias, relative, custom := strings.Cut(key, "/")
 				if !custom || check.Value == false {
+					continue
+				}
+				if remap, ok := sources[alias].(yaml.MapSlice); ok {
+					s.requireSourceRemap(key, remap, check.Value)
 					continue
 				}
 				source, ok := sources[alias].(string)
@@ -119,6 +205,57 @@ func (s *presetsSuite) TestDefinitions() {
 			}
 		})
 	}
+}
+
+func (s *presetsSuite) requireDefaultGoRemaps(sources, checks map[any]any) {
+	s.T().Helper()
+	for _, entry := range []struct {
+		alias   string
+		enabled any
+		module  string
+		from    string
+	}{
+		{
+			alias:   "failpointlint",
+			enabled: true,
+			module:  "go.temporal.io/testx/failpointlint",
+			from:    "github.com/temporalio/temporal/common/testx/failpointlint@v0.0.0-20261218214335-c9c5a290e021#h1:pA1BEKrZuXKYMIYw1q0qYZklvL/0bXPtEvz12ssmeuE=",
+		},
+		{
+			alias:   "parallelsuitelint",
+			enabled: "opt-in",
+			module:  "go.temporal.io/testx/parallelsuitelint",
+			from:    "github.com/temporalio/temporal/common/testx/parallelsuitelint@v0.0.0-20261218214335-c9c5a290e021#h1:Aqz1BKtHdawIZFiFqkYXWqS9XfD9B2X6gCvrHNWbJfY=",
+		},
+	} {
+		key := entry.alias + "/golangci"
+		s.Require().Equal(entry.enabled, checks[key], "%s preset selection", key)
+		remap, ok := sources[entry.alias].(yaml.MapSlice)
+		s.Require().True(ok, "%s needs a source remap", key)
+		s.Require().Equal(map[any]any{"module": entry.module, "from": entry.from}, remap.ToMap(), "%s source pin", key)
+	}
+}
+
+// requireSourceRemap checks the source pin and package selection. Onelint
+// fetches remapped sources and validates their analyzer exports.
+func (s *presetsSuite) requireSourceRemap(key string, remap yaml.MapSlice, value any) {
+	s.T().Helper()
+	source := remap.ToMap()
+	s.Require().Len(source, 2, "%s source remap", key)
+	module, ok := source["module"].(string)
+	s.Require().True(ok && module != "", "%s needs a declared module path", key)
+	from, ok := source["from"].(string)
+	s.Require().True(ok, "%s needs a fetch pin", key)
+	fetchPath, pin, ok := strings.Cut(from, "@")
+	s.Require().True(ok && fetchPath != "", "%s needs a fetch module path", key)
+	s.Require().NotEqual(module, fetchPath, "%s must remap the fetch path", key)
+	version, hash, ok := strings.Cut(pin, "#h1:")
+	s.Require().True(ok && strings.HasPrefix(version, "v"), "%s needs a version and module hash", key)
+	digest, err := base64.StdEncoding.DecodeString(hash)
+	s.Require().NoError(err, "%s module hash", key)
+	s.Require().Len(digest, 32, "%s module hash", key)
+	s.Require().Equal(path.Base(module)+"/golangci", key)
+	s.Require().Contains([]any{true, "opt-in"}, value, "%s package selection", key)
 }
 
 func (s *presetsSuite) requireSortedKeys(section string, mapping yaml.MapSlice) {

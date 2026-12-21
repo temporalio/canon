@@ -1,0 +1,3 @@
+# example.org/vendorfixture/port v0.1.0
+## explicit; go 1.24
+example.org/vendorfixture/port

@@ -42,7 +42,8 @@ Run `onelint config` to see the effective configuration and
 
 ## Presets
 
-Add a preset to `extends` in `.onelint.yaml`.
+These presets require onelint 0.40 or later. Add a preset to `extends` in
+`.onelint.yaml`.
 
 ```yaml
 extends:
@@ -52,6 +53,7 @@ extends:
 | Preset | When to use it |
 | --- | --- |
 | [`canon/default`](presets/default.yaml) | Formatting, a baseline of linters and Go analyzers, selected canon rules, and the tool adapters. It enables golangci-lint's `nolintlint` to require an explanation on every `//nolint` directive. |
+| [`canon/functional-core`](presets/functional-core.yaml) | Projects that keep domain logic in a functional core and side effects in an imperative shell. |
 | [`canon/strict`](presets/strict.yaml) | Projects that want a tighter bar for Go file layout, test tables and the reasons given for suppressions. |
 
 In `canon/strict`, a Go file reads from the top down. It opens with its constants and
@@ -72,10 +74,59 @@ everything that belongs to it, by its name.
 | `file_place_method` | Keep methods in the file that declares their receiver type or in a build-constrained sibling. |
 | `file_place_type` | Declare one type with methods per production file and name the file after it, allowing build suffixes. |
 
+### Functional core, imperative shell
+
+Keep domain decisions in the core. Let the shell supply inputs and perform
+side effects. Add `canon/functional-core` to `extends` alongside any other
+presets you use.
+
+The preset checks production packages under `internal/domain`, including
+paths such as `orders/internal/domain/pricing`. It flags imports of
+same-module packages outside the core and uses depguard to block common
+I/O packages and client SDKs. It also flags ambient clock, environment,
+and random calls. Pass values or interfaces into the core to make these
+dependencies explicit.
+
+Under `linters.golangci-lint.checks.canon/design.analyzers.core_imports.settings`,
+set `core-dirs` to change the path segments that identify the core and
+`core-allowed-imports` to allow specific module-relative package prefixes
+and their subpackages. The allow list starts empty.
+
+To move the core to `component/logic`, set `core-dirs` and replace the
+inherited depguard `files` list. The `# onelint:replace` comment removes
+the `internal/domain` globs, and the last entry keeps test files out of
+the depguard rule.
+
+```yaml
+linters:
+  golangci-lint:
+    checks:
+      canon/design:
+        analyzers:
+          core_imports:
+            settings:
+              core-dirs: [component/logic]
+      depguard:
+        settings:
+          rules:
+            functional-core:
+              files: # onelint:replace
+                - '${base-path}/component/logic/**'
+                - '${base-path}/**/component/logic/**'
+                - '!**/*_test.go'
+```
+
+For a local exception, use `//nolint:core_imports` or `//nolint:depguard`
+with a reason. Keep shared domain code in the core. A separate kit tier
+would add a dependency boundary that each project would have to define.
+
 ## Go analyzers
 
 The analyzers run through golangci-lint. Configure them under
 `linters.golangci-lint.checks`.
+
+- `failpointlint/golangci` checks failpoint declarations, registry nil guards, and arguments to test-only failpoints.
+- `parallelsuitelint/golangci` checks tests that use the parallelsuite runner. Enable it if your repository uses `go.temporal.io/testx`.
 
 ### Classes
 

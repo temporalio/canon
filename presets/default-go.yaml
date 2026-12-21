@@ -1,11 +1,17 @@
 name: canon/default-go
 
 requires:
-  onelint: ">= 0.35"
+  onelint: ">= 0.40"
 
 sources:
   canon: github.com/temporalio/canon
   errortype: fillmore-labs.com/errortype@v0.0.7#h1:adjCDsTl3H9LKwHIzZFFaUmyzePkMU3iy04neTIIWao=
+  failpointlint:
+    module: go.temporal.io/testx/failpointlint
+    from: github.com/temporalio/temporal/common/testx/failpointlint@v0.0.0-20261218214335-c9c5a290e021#h1:pA1BEKrZuXKYMIYw1q0qYZklvL/0bXPtEvz12ssmeuE=
+  parallelsuitelint:
+    module: go.temporal.io/testx/parallelsuitelint
+    from: github.com/temporalio/temporal/common/testx/parallelsuitelint@v0.0.0-20261218214335-c9c5a290e021#h1:Aqz1BKtHdawIZFiFqkYXWqS9XfD9B2X6gCvrHNWbJfY=
   # Pinned to the commit that added the analyzer package, until workflowcheck releases it.
   workflowcheck: go.temporal.io/sdk/contrib/tools/workflowcheck@v0.6.1-0.20261207193001-420b55e54cd6#h1:GUrYhKbET4j/QbQTLOY+Uz4+rD0j2PKRWQikbABYzB0=
 
@@ -93,6 +99,8 @@ linters:
         settings:
           # A default case counts as handling the remaining values.
           default-signifies-exhaustive: true
+      # Check failpoint declarations, registry nil guards, and arguments to test-only failpoints.
+      failpointlint/golangci: true
       # assert.* and testify's Eventually are banned in favor of require and await.
       forbidigo:
         exclude:
@@ -124,6 +132,9 @@ linters:
       nolintlint:
         settings:
           require-explanation: true
+      # Tests use the parallelsuite runner. Set this to true if the repository uses
+      # go.temporal.io/testx, or false otherwise.
+      parallelsuitelint/golangci: opt-in
       revive:
         exclude:
           # Subtests make test functions look complex.

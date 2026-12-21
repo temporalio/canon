@@ -12,6 +12,7 @@
 //   - context_custom_type: don't use custom context types, or interfaces other than context.Context, in function signatures
 //   - context_in_struct: don't store a context.Context in a struct field
 //   - context_pebble_wrapper: wrappers around Pebble get, set and delete take no context
+//   - core_imports: core packages keep same-module imports inside the core and take side effects through injected ports
 //   - error_assert_behaviour: assert errors for behaviour, not type
 //   - error_exported_sentinels: avoid sentinel errors as API
 //   - error_in_band: no in-band errors: return an extra error or bool instead of -1, "" or nil
