@@ -12,7 +12,7 @@ import (
 )
 
 var (
-	_ = clock.Now()     // want "calls time.Now"
+	_ = clock.Now()     // want `calls time\.Now; pass the value in or inject the dependency \(core_imports\)`
 	_ = os.LookupEnv    // References alone do not call the function.
 	_ = os.Getenv("X")  // want "calls os.Getenv"
 	_ = rand.Intn(10)   // want "calls math/rand.Intn"

@@ -7,4 +7,4 @@ import (
 )
 
 var _ = time.Sleep // References alone do not call the function.
-var _ = time.Now() // want "calls time.Now"
+var _ = time.Now() // want `calls time\.Now; pass the value in or inject the dependency \(core_imports\)`

@@ -89,7 +89,7 @@ func checkCoreImports(pass *analysis.Pass, settings coreImportsSettings) {
 		testsyntax.ForEachCall(file, func(call *ast.CallExpr) {
 			fn := syntax.CalledFunc(pass.TypesInfo, call)
 			if isCoreAmbientCall(fn) {
-				pass.Reportf(call.Pos(), "core package %s calls %s.%s; pass the dependency in through an interface (core_imports)",
+				pass.Reportf(call.Pos(), "core package %s calls %s.%s; pass the value in or inject the dependency (core_imports)",
 					pkg, fn.Pkg().Path(), fn.Name())
 			}
 		})
