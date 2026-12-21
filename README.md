@@ -90,10 +90,31 @@ dependencies explicit.
 Under `linters.golangci-lint.checks.canon/design.analyzers.core_imports.settings`,
 set `core-dirs` to change the path segments that identify the core and
 `core-allowed-imports` to allow specific module-relative package prefixes
-and their subpackages. The allow list starts empty. If you change
-`core-dirs`, also replace the `files` list under
-`depguard.settings.rules.functional-core` with matching globs and keep
-the test-file exclusion.
+and their subpackages. The allow list starts empty.
+
+To move the core to `component/logic`, set `core-dirs` and replace the
+inherited depguard `files` list. The `# onelint:replace` comment removes
+the `internal/domain` globs, and the last entry keeps test files out of
+the depguard rule.
+
+```yaml
+linters:
+  golangci-lint:
+    checks:
+      canon/design:
+        analyzers:
+          core_imports:
+            settings:
+              core-dirs: [component/logic]
+      depguard:
+        settings:
+          rules:
+            functional-core:
+              files: # onelint:replace
+                - '${base-path}/component/logic/**'
+                - '${base-path}/**/component/logic/**'
+                - '!**/*_test.go'
+```
 
 For a local exception, use `//nolint:core_imports` or `//nolint:depguard`
 with a reason. Keep shared domain code in the core. A separate kit tier
