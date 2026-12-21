@@ -1,6 +1,7 @@
 package tests_test
 
 import (
+	"encoding/base64"
 	"io/fs"
 	"os"
 	"path"
@@ -99,6 +100,10 @@ func (s *presetsSuite) TestDefinitions() {
 				if !custom || check.Value == false {
 					continue
 				}
+				if remap, ok := sources[alias].(yaml.MapSlice); ok {
+					s.requireSourceRemap(key, remap, check.Value)
+					continue
+				}
 				source, ok := sources[alias].(string)
 				s.Require().True(ok && source != "", "missing source %q for %s", alias, key)
 				s.requirePackageAnalyzers(key, source, relative, check.Value)
@@ -119,6 +124,28 @@ func (s *presetsSuite) TestDefinitions() {
 			}
 		})
 	}
+}
+
+// requireSourceRemap checks the source pin and package selection. Onelint
+// fetches remapped sources and validates their analyzer exports.
+func (s *presetsSuite) requireSourceRemap(key string, remap yaml.MapSlice, value any) {
+	s.T().Helper()
+	source := remap.ToMap()
+	s.Require().Len(source, 2, "%s source remap", key)
+	module, ok := source["module"].(string)
+	s.Require().True(ok && module != "", "%s needs a declared module path", key)
+	from, ok := source["from"].(string)
+	s.Require().True(ok, "%s needs a fetch pin", key)
+	fetchPath, pin, ok := strings.Cut(from, "@")
+	s.Require().True(ok && fetchPath != "", "%s needs a fetch module path", key)
+	s.Require().NotEqual(module, fetchPath, "%s must remap the fetch path", key)
+	version, hash, ok := strings.Cut(pin, "#h1:")
+	s.Require().True(ok && strings.HasPrefix(version, "v"), "%s needs a version and module hash", key)
+	digest, err := base64.StdEncoding.DecodeString(hash)
+	s.Require().NoError(err, "%s module hash", key)
+	s.Require().Len(digest, 32, "%s module hash", key)
+	s.Require().Equal(path.Base(module)+"/golangci", key)
+	s.Require().Contains([]any{true, "opt-in"}, value, "%s package selection", key)
 }
 
 func (s *presetsSuite) requireSortedKeys(section string, mapping yaml.MapSlice) {
