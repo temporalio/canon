@@ -11,6 +11,7 @@ sources:
 # Validate the inherited canon/<class> analyzer selections through strict.
 extends:
   - canon/strict
+  - canon/functional-core
 
 exclude:
   - testdata/

@@ -27,9 +27,10 @@ func (s *presetsSuite) TestDefinitions() {
 	paths, err := fs.Glob(os.DirFS(presetsDir), "*.yaml")
 	s.NoError(err)
 	layers := map[string][]string{
-		"default-go.yaml": nil,
-		"default.yaml":    {"./default-go.yaml"},
-		"strict.yaml":     {"./default.yaml"},
+		"default-go.yaml":       nil,
+		"default.yaml":          {"./default-go.yaml"},
+		"functional-core.yaml": nil,
+		"strict.yaml":          {"./default.yaml"},
 	}
 	classSelections := map[string]map[string][]string{
 		"default-go.yaml": {
@@ -40,6 +41,9 @@ func (s *presetsSuite) TestDefinitions() {
 		},
 		"default.yaml": {
 			"canon/bug": {"time_domain_mixing", "time_historical_offset", "time_skipped_duration_once"},
+		},
+		"functional-core.yaml": {
+			"canon/design": {"core_imports"},
 		},
 		"strict.yaml": {
 			"canon/risk":  {"map_keys_sorted"},
