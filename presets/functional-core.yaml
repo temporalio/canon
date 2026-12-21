@@ -1,0 +1,62 @@
+name: canon/functional-core
+
+requires:
+  # Use onelint 0.40 or later with this preset.
+  onelint: ">= 0.40"
+
+sources:
+  # Load the design analyzer from this module.
+  canon: github.com/temporalio/canon
+
+linters:
+  golangci-lint:
+    checks:
+      canon/design:
+        analyzers:
+          # Keep same-module imports inside the core. The analyzer also checks
+          # ambient calls because forbidigo scopes the whole check at once.
+          core_imports: true
+      depguard:
+        settings:
+          rules:
+            # Keep this rule separate from other import rules.
+            functional-core:
+              # Allow imports unless a deny entry matches more closely.
+              list-mode: lax
+              # Apply the import rules to production files under internal/domain.
+              files:
+                - '**/internal/domain/**'
+                - '!**/*_test.go'
+              # URL parsing and formatting need no network access.
+              allow:
+                - net/url$
+              # The core receives side effects through injected ports.
+              deny:
+                - pkg: cloud.google.com/go$
+                  desc: pass cloud access through an interface
+                - pkg: cloud.google.com/go/
+                  desc: pass cloud access through an interface
+                - pkg: database/
+                  desc: pass database access through an interface
+                - pkg: github.com/aws/aws-sdk-go
+                  desc: pass cloud access through an interface
+                - pkg: go.temporal.io/sdk/
+                  desc: pass Temporal access through an interface
+                - pkg: golang.org/x/sys/
+                  desc: pass system access through an interface
+                - pkg: k8s.io/
+                  desc: pass Kubernetes access through an interface
+                - pkg: log$
+                  desc: let the shell log the result
+                - pkg: log/
+                  desc: let the shell log the result
+                - pkg: net$
+                  desc: pass network access through an interface
+                - pkg: net/
+                  desc: pass network access through an interface
+                - pkg: os$
+                  desc: pass operating system access through an interface
+                - pkg: os/
+                  desc: pass operating system access through an interface
+                - pkg: syscall$
+                  desc: pass system access through an interface
