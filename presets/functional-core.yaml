@@ -24,8 +24,10 @@ linters:
               # Allow imports unless a deny entry matches more closely.
               list-mode: lax
               # Apply the import rules to production files under internal/domain.
+              # Use the linted module's root. The preset may live in a module cache.
               files:
-                - '**/internal/domain/**'
+                - '${base-path}/internal/domain/**'
+                - '${base-path}/**/internal/domain/**'
                 - '!**/*_test.go'
               # URL parsing and formatting need no network access.
               allow:

@@ -1,7 +1,11 @@
 package tests_test
 
 import (
+	"bytes"
 	"encoding/base64"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"io/fs"
 	"os"
 	"path"
@@ -10,8 +14,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/OpenPeeDeeP/depguard/v2"
 	"github.com/goccy/go-yaml"
 	"go.temporal.io/testx/parallelsuite"
+	"golang.org/x/tools/go/analysis"
 )
 
 type presetsSuite struct {
@@ -20,6 +26,68 @@ type presetsSuite struct {
 
 func TestPresets(t *testing.T) {
 	parallelsuite.Run(t, &presetsSuite{})
+}
+
+func (s *presetsSuite) TestFunctionalCoreDepguard() {
+	data, err := os.ReadFile("../presets/functional-core.yaml")
+	s.Require().NoError(err)
+	rulePath, err := yaml.PathString("$.linters.golangci-lint.checks.depguard.settings.rules.functional-core")
+	s.Require().NoError(err)
+	var rule struct {
+		ListMode string   `yaml:"list-mode"`
+		Files    []string `yaml:"files"`
+		Allow    []string `yaml:"allow"`
+		Deny     []struct {
+			Package string `yaml:"pkg"`
+			Reason  string `yaml:"desc"`
+		} `yaml:"deny"`
+	}
+	s.Require().NoError(rulePath.Read(bytes.NewReader(data), &rule))
+
+	const root = "/work/internal/domain/service"
+	for i, pattern := range rule.Files {
+		rule.Files[i] = strings.ReplaceAll(pattern, "${base-path}", root)
+	}
+	deny := make(map[string]string, len(rule.Deny))
+	for _, entry := range rule.Deny {
+		deny[entry.Package] = entry.Reason
+	}
+	analyzer, err := depguard.NewAnalyzer(&depguard.LinterSettings{
+		"functional-core": {ListMode: rule.ListMode, Files: rule.Files, Allow: rule.Allow, Deny: deny},
+	})
+	s.Require().NoError(err)
+
+	for _, test := range []struct {
+		file string
+		want []string
+	}{
+		{file: "cmd/server/main.go"},
+		{file: "internal/domain/order.go", want: []string{"net/http"}},
+		{file: "orders/internal/domain/order.go", want: []string{"net/http"}},
+		{file: "orders/internal/domain/order_test.go"},
+	} {
+		s.Run(test.file, func(s *presetsSuite) {
+			fset := token.NewFileSet()
+			file, err := parser.ParseFile(fset, path.Join(root, test.file), `package example; import _ "net/http"`, parser.ImportsOnly)
+			s.Require().NoError(err)
+			var rejected []string
+			_, err = analyzer.Run(&analysis.Pass{
+				Fset:  fset,
+				Files: []*ast.File{file},
+				Report: func(d analysis.Diagnostic) {
+					for _, spec := range file.Imports {
+						if spec.Pos() == d.Pos {
+							rejected = append(rejected, strings.Trim(spec.Path.Value, `"`))
+							return
+						}
+					}
+					s.T().Errorf("unexpected diagnostic: %s", d.Message)
+				},
+			})
+			s.Require().NoError(err)
+			s.Require().Equal(test.want, rejected)
+		})
+	}
 }
 
 func (s *presetsSuite) TestDefinitions() {

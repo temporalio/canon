@@ -4,6 +4,7 @@ go 1.27.4
 
 require (
 	fillmore-labs.com/errortype v0.0.7
+	github.com/OpenPeeDeeP/depguard/v2 v2.2.1
 	github.com/goccy/go-yaml v1.18.0
 	github.com/temporalio/canon v0.0.0
 	go.temporal.io/sdk/contrib/tools/workflowcheck v0.6.1-0.20261207193001-420b55e54cd6
@@ -13,6 +14,7 @@ require (
 )
 
 require (
+	github.com/gobwas/glob v0.2.3 // indirect
 	github.com/klauspost/compress v1.20.2 // indirect
 	github.com/stretchr/testify v1.12.1 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
