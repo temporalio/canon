@@ -68,7 +68,13 @@ func (s *presetsSuite) TestFunctionalCoreDepguard() {
 	} {
 		s.Run(test.file, func(s *presetsSuite) {
 			fset := token.NewFileSet()
-			file, err := parser.ParseFile(fset, path.Join(root, test.file), `package example; import _ "net/http"`, parser.ImportsOnly)
+			const source = `package example
+import (
+	_ "net/http"
+	_ "net/netip"
+	_ "net/url"
+)`
+			file, err := parser.ParseFile(fset, path.Join(root, test.file), source, parser.ImportsOnly)
 			s.Require().NoError(err)
 			var rejected []string
 			_, err = analyzer.Run(&analysis.Pass{

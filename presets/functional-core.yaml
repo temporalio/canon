@@ -31,6 +31,7 @@ linters:
                 - '!**/*_test.go'
               # URL parsing and formatting need no network access.
               allow:
+                - net/netip$
                 - net/url$
               # The core receives side effects through injected ports.
               deny:
