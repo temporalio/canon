@@ -1,6 +1,6 @@
 # Run onelint --config .onelint.validation.yml config with a development build.
 # Release builds require their exact version.
-version: 0.35.0
+version: 0.40.0
 
 allow:
   programs: [actionlint, buf, buildifier, hadolint, shellcheck, shfmt]

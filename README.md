@@ -42,7 +42,8 @@ Run `onelint config` to see the effective configuration and
 
 ## Presets
 
-Add a preset to `extends` in `.onelint.yaml`.
+These presets require onelint 0.40 or later. Add a preset to `extends` in
+`.onelint.yaml`.
 
 ```yaml
 extends:
