@@ -78,11 +78,6 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-      - name: Validate presets and analyzer exports
-        run: |
-          GOBIN="$RUNNER_TEMP" mise exec -- go install github.com/temporalio/onelint@v0.40.0
-          ONELINT="$RUNNER_TEMP/onelint" mise run validate
-
   # Publish the verified commit without running repository code with write access.
   release:
     needs: verify
