@@ -42,8 +42,9 @@ Run `onelint config` to see the effective configuration and
 
 ## Presets
 
-These presets require onelint 0.40 or later. Add a preset to `extends` in
-`.onelint.yaml`.
+`canon/default-go`, `canon/default`, and `canon/strict` require onelint 0.42
+or later. `canon/functional-core` requires 0.40 or later. Add a preset to
+`extends` in `.onelint.yaml`.
 
 ```yaml
 extends:
@@ -128,10 +129,9 @@ The analyzers run through golangci-lint. Configure them under
 - `failpointlint` checks failpoint declarations, registry nil guards, and
   arguments to test-only failpoints. `canon/default-go` enables it.
 - `parallelsuitelint` checks that tests use the parallelsuite runner.
-  `canon/default-go` offers it as an opt-in. Add
-  `parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}` under
-  `linters.golangci-lint.checks` if your repository uses `go.temporal.io/testx`,
-  or add `parallelsuitelint/.: {analyzers: {parallelsuitelint: false}}` to decline.
+  `canon/default-go` offers it only when a selected Go module requires
+  `go.temporal.io/testx`, directly or indirectly. Answer the offer in
+  `.onelint.yaml` as shown below.
 
 ### Classes
 
@@ -171,18 +171,18 @@ linters:
           time_domain_mixing: false # onelint:override canon/default
 ```
 
-Answer the `parallelsuitelint` offer in `.onelint.yaml` with this entry.
-An opt-in answer needs no override comment.
+### Opt-in offers
 
-```yaml
-linters:
-  golangci-lint:
-    checks:
-      parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}
-```
+Onelint 0.42 requires an answer in `.onelint.yaml` when a preset offer
+applies. Run `onelint config` to see pending offers. Add an answer under
+the indicated key. An opt-in answer needs no override comment.
+See [Opt-in offers in the onelint README](https://github.com/temporalio/onelint#opt-in-offers).
 
-To decline, use `parallelsuitelint/.: {analyzers: {parallelsuitelint: false}}`
-in the same place.
+| Add under | Enable | Decline |
+| --- | --- | --- |
+| `linters.golangci-lint.checks` | `parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}` | `parallelsuitelint/.: {analyzers: {parallelsuitelint: false}}` |
+| `linters.golangci-lint.checks` | `nilaway/.: true` | `nilaway/.: false` |
+| `formatters` | `canon/yamlfmt: true` | `canon/yamlfmt: false` |
 
 ### Settings
 
