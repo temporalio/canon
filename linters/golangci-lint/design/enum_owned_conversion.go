@@ -1,6 +1,7 @@
 package design
 
 import (
+	"fmt"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -9,10 +10,17 @@ import (
 	"golang.org/x/tools/go/analysis"
 
 	"github.com/temporalio/canon/internal/rule"
+	"github.com/temporalio/canon/internal/setting"
 	"github.com/temporalio/canon/internal/syntax"
 )
 
 const enumOwnedConversionID = "enum-owned-conversion"
+
+type enumOwnedConversionSettings struct {
+	// EnumDefinition compares the two definitions during the survey. Remove
+	// this setting after the survey.
+	EnumDefinition string `json:"enum-definition" doc:"enum definition: narrow or wide"`
+}
 
 // ownedEnumFact records the declaring module so callers can ignore enums
 // in dependencies, even when a dependency shares the module's path prefix.
@@ -36,17 +44,25 @@ func enumOwnedConversionRule() syntax.Definition {
 				"A constant or a value already of the enum type can be converted directly. "+
 				"Add //canon:open-enum to the type's doc comment to allow conversions from other packages.", nil)
 		analyzer.FactTypes = []analysis.Fact{new(ownedEnumFact)}
-		analyzer.Run = syntax.Reporting(checkEnumOwnedConversion)
+		settings := setting.PlainFlags(analyzer, enumOwnedConversionSettings{EnumDefinition: "narrow"}, func(s enumOwnedConversionSettings) error {
+			switch s.EnumDefinition {
+			case "narrow", "wide":
+				return nil
+			default:
+				return setting.Invalid("enum-definition", fmt.Errorf("want narrow or wide, got %q", s.EnumDefinition))
+			}
+		})
+		analyzer.Run = setting.Run(settings, checkEnumOwnedConversion)
 		return analyzer
 	}}
 }
 
-func checkEnumOwnedConversion(pass *analysis.Pass) {
+func checkEnumOwnedConversion(pass *analysis.Pass, settings enumOwnedConversionSettings) {
 	module := syntax.ModulePath(pass)
 	if module == "" {
 		return
 	}
-	exportOwnedEnums(pass, module)
+	exportOwnedEnums(pass, module, settings.EnumDefinition == "wide")
 	for _, file := range syntax.Handwritten(pass.Files) {
 		for node := range ast.Preorder(file) {
 			if call, ok := node.(*ast.CallExpr); ok {
@@ -56,7 +72,7 @@ func checkEnumOwnedConversion(pass *analysis.Pass) {
 	}
 }
 
-func exportOwnedEnums(pass *analysis.Pass, module string) {
+func exportOwnedEnums(pass *analysis.Pass, module string, wide bool) {
 	eligible := make(map[*types.TypeName]bool)
 	for _, file := range syntax.Handwritten(pass.Files) {
 		for _, decl := range file.Decls {
@@ -82,7 +98,7 @@ func exportOwnedEnums(pass *analysis.Pass, module string) {
 	for _, file := range pass.Files {
 		for _, decl := range file.Decls {
 			if group, ok := decl.(*ast.GenDecl); ok && group.Tok == token.CONST {
-				exportEnumsInConstBlock(pass, group, eligible, module)
+				exportEnumsInConstBlock(pass, group, eligible, module, wide)
 			}
 		}
 	}
@@ -100,7 +116,7 @@ func hasOpenEnumDirective(doc *ast.CommentGroup) bool {
 	return false
 }
 
-func exportEnumsInConstBlock(pass *analysis.Pass, group *ast.GenDecl, eligible map[*types.TypeName]bool, module string) {
+func exportEnumsInConstBlock(pass *analysis.Pass, group *ast.GenDecl, eligible map[*types.TypeName]bool, module string, wide bool) {
 	counts := make(map[*types.TypeName]int)
 	var values []ast.Expr
 	for _, spec := range group.Specs {
@@ -122,7 +138,7 @@ func exportEnumsInConstBlock(pass *analysis.Pass, group *ast.GenDecl, eligible m
 				continue
 			}
 			counts[named.Obj()]++
-			if counts[named.Obj()] >= 2 || (i < len(values) && usesIota(pass.TypesInfo, values[i])) {
+			if wide || counts[named.Obj()] >= 2 || (i < len(values) && usesIota(pass.TypesInfo, values[i])) {
 				pass.ExportObjectFact(named.Obj(), &ownedEnumFact{Module: module})
 				delete(eligible, named.Obj())
 			}
