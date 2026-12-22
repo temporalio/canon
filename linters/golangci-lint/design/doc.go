@@ -12,7 +12,7 @@
 //   - context_custom_type: don't use custom context types, or interfaces other than context.Context, in function signatures
 //   - context_in_struct: don't store a context.Context in a struct field
 //   - context_pebble_wrapper: wrappers around Pebble get, set and delete take no context
-//   - core_imports: core packages keep same-module imports inside the core and take side effects through injected ports
+//   - core_imports: core packages keep same-module imports inside the core and receive facts as values
 //   - core_no_concurrency: core packages do not start goroutines or synchronize; the shell owns concurrency
 //   - core_no_context: core packages take no context; return effects for the shell to perform
 //   - error_assert_behaviour: assert errors for behaviour, not type

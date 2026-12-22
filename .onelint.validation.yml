@@ -37,10 +37,6 @@ linters:
   canon/shellcheck: true
   golangci-lint:
     checks:
-      canon/design:
-        analyzers:
-          core_no_concurrency: true
-          core_no_context: true
       nilaway/.: false
       # Resolve both remapped modules and inspect their analyzer exports.
       parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}

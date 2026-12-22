@@ -124,11 +124,6 @@ func (s *presetsSuite) TestDefinitions() {
 			"canon/style": {"file_name_catch_all", "file_order", "file_place_helper", "file_place_method", "file_place_type", "nolint_reason", "test_table_inline"},
 		},
 	}
-	optInSelections := map[string]map[string][]string{
-		"functional-core.yaml": {
-			"canon/design": {"core_no_concurrency", "core_no_context"},
-		},
-	}
 	for presetPath := range layers {
 		s.Require().Contains(paths, presetPath)
 	}
@@ -179,7 +174,6 @@ func (s *presetsSuite) TestDefinitions() {
 				s.requireDefaultGoRemaps(sources, checks.ToMap())
 			}
 			selected := make(map[string][]string)
-			var offers map[string][]string
 			expected, trackSelections := classSelections[presetPath]
 			for _, check := range checks {
 				key := check.Key.(string)
@@ -203,20 +197,12 @@ func (s *presetsSuite) TestDefinitions() {
 					for _, analyzer := range analyzers {
 						name := analyzer.Key.(string)
 						selected[key] = append(selected[key], name)
-						if analyzer.Value == "opt-in" {
-							if offers == nil {
-								offers = make(map[string][]string)
-							}
-							offers[key] = append(offers[key], name)
-							continue
-						}
 						s.Require().True(enabledWithoutSettings(analyzer.Value), "%s must enable %s with default settings, optionally excluding files", key, name)
 					}
 				}
 			}
 			if trackSelections {
 				s.Require().Equal(expected, selected, "preset class selections")
-				s.Require().Equal(optInSelections[presetPath], offers, "preset opt-in offers")
 			}
 		})
 	}

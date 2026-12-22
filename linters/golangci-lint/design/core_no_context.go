@@ -42,7 +42,7 @@ func checkCoreNoContext(pass *analysis.Pass, settings coreDirs) {
 			}
 			obj := pass.TypesInfo.Uses[id]
 			if obj != nil && obj.Pkg() != nil && obj.Pkg().Path() == contextsyntax.StdContextPath {
-				pass.Reportf(id.Pos(), "core package %s uses context.%s; a core function that needs cancellation does I/O, so return an effect for the shell to perform instead (core_no_context)", pkg, obj.Name())
+				pass.Reportf(id.Pos(), "core package %s uses context.%s; let the shell handle cancellation and return effects for it to perform (core_no_context)", pkg, obj.Name())
 			}
 		}
 	}
