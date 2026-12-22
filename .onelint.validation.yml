@@ -1,5 +1,5 @@
-# Run onelint --config .onelint.validation.yml config with a development build.
-# Release builds require their exact version.
+# Run mise run validate to resolve this config and check analyzer exports.
+# Use a development build of onelint or the release pinned here.
 version: 0.40.0
 
 allow:
@@ -37,5 +37,4 @@ linters:
   golangci-lint:
     checks:
       # Resolve both remapped modules and inspect their analyzer exports.
-      failpointlint/golangci: true
-      parallelsuitelint/golangci: true
+      parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}

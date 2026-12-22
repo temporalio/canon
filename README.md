@@ -125,8 +125,13 @@ would add a dependency boundary that each project would have to define.
 The analyzers run through golangci-lint. Configure them under
 `linters.golangci-lint.checks`.
 
-- `failpointlint/golangci` checks failpoint declarations, registry nil guards, and arguments to test-only failpoints.
-- `parallelsuitelint/golangci` checks tests that use the parallelsuite runner. Enable it if your repository uses `go.temporal.io/testx`.
+- `failpointlint` checks failpoint declarations, registry nil guards, and
+  arguments to test-only failpoints. `canon/default-go` enables it.
+- `parallelsuitelint` checks that tests use the parallelsuite runner.
+  `canon/default-go` offers it as an opt-in. Add
+  `parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}` under
+  `linters.golangci-lint.checks` if your repository uses `go.temporal.io/testx`,
+  or add `parallelsuitelint/.: {analyzers: {parallelsuitelint: false}}` to decline.
 
 ### Classes
 
@@ -165,6 +170,19 @@ linters:
         analyzers:
           time_domain_mixing: false # onelint:override canon/default
 ```
+
+Answer the `parallelsuitelint` offer in `.onelint.yaml` with this entry.
+An opt-in answer needs no override comment.
+
+```yaml
+linters:
+  golangci-lint:
+    checks:
+      parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}
+```
+
+To decline, use `parallelsuitelint/.: {analyzers: {parallelsuitelint: false}}`
+in the same place.
 
 ### Settings
 
@@ -266,9 +284,12 @@ formatter, check, and analyzer keys sorted. Run
 `go -C tests test -run '^TestPresets$' .` to check preset definitions
 and analyzer names.
 
-Run `mise run validate` with a development build of onelint to check that
-the presets and adapters resolve. Run `mise run test-adapters` to test
-adapters with recorded tool output.
+Before a release, run onelint's compatibility check to verify that the
+presets and adapters resolve and that the analyzer packages export
+`Analyzer` or `Analyzers`. Run `mise run validate` to run the same check
+locally with onelint on `PATH`. Use a development build of onelint or the
+version pinned in `.onelint.validation.yml`. Run `mise run test-adapters`
+to test adapters with recorded tool output.
 
 ### Survey analyzers
 

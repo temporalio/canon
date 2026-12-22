@@ -33,14 +33,15 @@ description = "Build and vet the tests module"
 dir = "tests"
 run = ["go build ./...", "go vet ./..."]
 
-# validate and test-adapters need a development build of onelint on PATH, or
-# its path in ONELINT.
+# Put onelint on PATH or set ONELINT to its path. For validate, use a
+# development build or the version pinned in .onelint.validation.yml.
 [tasks.validate]
-description = "Check that the presets and adapters resolve"
+description = "Check that the presets and adapters resolve and analyzers export correctly"
 run = '''
 onelint="${ONELINT:-onelint}"
-command -v "$onelint" >/dev/null || { echo "Cannot find $onelint. Put a development build of onelint on PATH or set ONELINT to its path." >&2; exit 1; }
-"$onelint" --config .onelint.validation.yml config
+command -v "$onelint" >/dev/null || { echo "Cannot find $onelint. Put onelint on PATH or set ONELINT to its path." >&2; exit 1; }
+"$onelint" --config .onelint.validation.yml config || exit 1
+"$onelint" --config .onelint.validation.yml validate
 '''
 
 [tasks.test-adapters]
