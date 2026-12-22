@@ -54,4 +54,10 @@
 //   - time_clock_injected: production code takes time from an injected clock, such as a quartz.Clock
 //   - type_consistent_semantics: each type uses value semantics or pointer semantics, never both
 //   - type_useful_zero_value: make the zero value useful
+//
+// The core_no_context setting allow-context-parameters defaults to false.
+// Set it to true to allow context.Context in signatures and direct forwarding
+// to functions, methods, and interfaces declared in packages matching core-dirs.
+// A context result from a core call may be returned directly. A function literal
+// may capture a context when its body consists of a single core call.
 package design

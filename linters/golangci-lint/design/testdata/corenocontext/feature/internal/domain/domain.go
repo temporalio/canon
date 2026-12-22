@@ -20,3 +20,7 @@ func New() {
 }
 
 var _ = ctx.Canceled // want "uses context.Canceled"
+
+func ForwardToPort(c ctx.Context, p Port) { // want "uses context.Context"
+	p.Run(c)
+}

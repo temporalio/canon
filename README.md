@@ -98,6 +98,35 @@ handles cancellation and concurrency. The rules flag uses of `context`,
 goroutines, channels, `select`, and synchronization. The `sync.Once`
 family is allowed for memoizing pure values.
 
+By default, `core_no_context` flags all explicit uses of the `context`
+package. If an existing API needs to keep its context parameter, set
+`allow-context-parameters` to `true`. A context in a signature advertises
+cancellation that a pure function never honors, so use this setting as
+an escape hatch.
+
+With the setting on, signatures may include `context.Context` in
+parameters and results, including in interface methods and function
+types. A function can leave its context parameter unused or pass it
+directly to a function or method declared in a package matching
+`core-dirs`. Calls through interfaces declared in the core also count.
+A function may return the context result of a core call directly.
+A function literal may capture a context if its body consists of a
+single core call, either as a statement or as the sole return expression.
+Calls into the `context` package, context method calls, storage, direct
+returns of a context variable, and passing a context outside the core
+still produce findings.
+
+```yaml
+linters:
+  golangci-lint:
+    checks:
+      canon/design:
+        analyzers:
+          core_no_context:
+            settings:
+              allow-context-parameters: true
+```
+
 Seal `Event` and `Effect` with an unexported marker method and annotate
 each interface with `//sumtype:decl`.
 
