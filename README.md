@@ -294,6 +294,19 @@ linters:
           time_domain_mixing: false # onelint:override canon/default
 ```
 
+### Enum conversions
+
+Enable `enum_owned_conversion` under `canon/design` to have each package
+validate the enum values it owns. For example, parse a string with
+`status.ParseKind` before using it as a `status.Kind`. If the package has no
+exported function returning `(Kind, error)` or `(Kind, bool)`, add one.
+
+The rule treats a named type as an enum when a package-level `const`
+declaration defines at least two constants of that type or defines a constant
+of that type using `iota`. It checks conversions between packages of the same
+module, including in tests. You can convert a constant or a value that
+already has the enum type. Types declared in generated files are exempt.
+
 ### Opt-in offers
 
 Onelint 0.42 requires an answer in `.onelint.yaml` when a preset offer
@@ -327,6 +340,11 @@ linters:
                   paths: ["internal/**"]
 ```
 
+For `enum_owned_conversion`, `enum-definition` defaults to `narrow`. Set
+it to `wide` to count a named type with even one package-level constant
+of that type in its declaring package. This setting is temporary while
+the two definitions are surveyed.
+
 For preset overrides, `exclude`, and `new-only`, see the
 [onelint configuration docs](https://github.com/temporalio/onelint#configuration).
 
@@ -342,6 +360,18 @@ in `canon/default` reports missing explanations. In `canon/strict`,
 `nolint_reason` requires at least three words that explain why the suppression
 is safe. Reasons that start with “existing usage” or “legacy” need a concrete
 explanation. To defer the work to a tracked issue, use `TODO(name): https://...`.
+
+If callers can supply any value of a type, put `//canon:open-enum` on its
+own line in the type's doc comment. For a grouped `type` declaration, put
+the directive on the individual type's doc comment. The directive exempts
+the type from `enum_owned_conversion` in all callers.
+
+```go
+// Label holds a caller-defined label.
+//
+//canon:open-enum
+type Label string
+```
 
 ## Other tools
 
