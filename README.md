@@ -90,15 +90,70 @@ or standard I/O. Reading `time.Local` or `crypto/rand.Reader` also counts
 as an ambient effect. Pass values or interfaces into the core to make
 these dependencies explicit.
 
+By default, the preset allows the core to call injected ports. A port
+that performs I/O can take a `context.Context`.
+
+If your core returns effects as values, opt in to `core_no_context` and
+`core_no_concurrency`. The shell runs the effects, handles cancellation,
+and passes the results back to the core. The rules flag uses of `context`,
+goroutines, channels, `select`, and synchronization. The `sync.Once`
+family is allowed for memoizing pure values.
+
+To adopt the effects model, answer both offers in `.onelint.yaml`.
+
+```yaml
+linters:
+  golangci-lint:
+    checks:
+      canon/design:
+        analyzers:
+          core_no_concurrency: true
+          core_no_context: true
+```
+
+To keep the ports model, answer both offers with these lines under the
+same `analyzers` key.
+
+```yaml
+core_no_concurrency: false
+core_no_context: false
+```
+
+Seal `Event` and `Effect` with an unexported marker method and annotate
+each interface with `//sumtype:decl`.
+
+```go
+//sumtype:decl
+type Event interface{ isEvent() }
+
+type OrderPlaced struct{ ID string }
+
+func (OrderPlaced) isEvent() {}
+
+//sumtype:decl
+type Effect interface{ isEffect() }
+
+type SendReceipt struct{ OrderID string }
+
+func (SendReceipt) isEffect() {}
+```
+
+A core function can take an `Event` and return a slice of `Effect` values.
+The preset enables `gochecksumtype` to check type switches over these
+interfaces. List each variant in its own case or in a case that handles
+multiple variants. A `default` branch leaves unlisted variants uncovered.
+
 Under `linters.golangci-lint.checks.canon/design.analyzers.core_imports.settings`,
 set `core-dirs` to change the path segments that identify the core and
 `core-allowed-imports` to allow specific module-relative package prefixes
 and their subpackages. The allow list starts empty.
 
-To move the core to `component/logic`, set `core-dirs` and replace the
-inherited depguard `files` list. The `# onelint:replace` comment removes
-the `internal/domain` globs, and the last entry keeps test files out of
-the depguard rule.
+To move an effects-based core to `component/logic`, set `core-dirs` on
+all three analyzers and replace the inherited depguard `files` list.
+The `# onelint:replace` comment removes the `internal/domain` globs, and
+the last entry keeps test files out of the depguard rule. For a core
+that calls ports, change the same `files` list and set `core-dirs` on
+`core_imports`.
 
 ```yaml
 linters:
@@ -107,6 +162,12 @@ linters:
       canon/design:
         analyzers:
           core_imports:
+            settings:
+              core-dirs: [component/logic]
+          core_no_concurrency:
+            settings:
+              core-dirs: [component/logic]
+          core_no_context:
             settings:
               core-dirs: [component/logic]
       depguard:
