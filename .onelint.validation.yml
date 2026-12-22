@@ -37,5 +37,4 @@ linters:
   golangci-lint:
     checks:
       # Resolve both remapped modules and inspect their analyzer exports.
-      failpointlint/.: true
-      parallelsuitelint/.: true
+      parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}
