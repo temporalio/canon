@@ -249,7 +249,10 @@ func (s *presetsSuite) requireDefaultGoRemaps(sources, checks map[any]any) {
 		},
 	} {
 		key := entry.alias + "/."
-		s.Require().Equal(entry.enabled, checks[key], "%s preset selection", key)
+		want := yaml.MapSlice{
+			{Key: "analyzers", Value: yaml.MapSlice{{Key: entry.alias, Value: entry.enabled}}},
+		}
+		s.Require().Equal(want, checks[key], "%s preset selection", key)
 		remap, ok := sources[entry.alias].(yaml.MapSlice)
 		s.Require().True(ok, "%s needs a source remap", key)
 		s.Require().Equal(map[any]any{"module": entry.module, "from": entry.from}, remap.ToMap(), "%s source pin", key)
@@ -274,6 +277,13 @@ func (s *presetsSuite) requireSourceRemap(key string, remap yaml.MapSlice, value
 	digest, err := base64.StdEncoding.DecodeString(hash)
 	s.Require().NoError(err, "%s module hash", key)
 	s.Require().Len(digest, 32, "%s module hash", key)
+	if selection, ok := value.(yaml.MapSlice); ok {
+		analyzers, ok := selection.ToMap()["analyzers"].(yaml.MapSlice)
+		s.Require().True(ok, "%s must define an analyzers mapping", key)
+		s.Require().NotEmpty(analyzers, "%s must list analyzer selections", key)
+		s.requireSortedKeys(key+".analyzers", analyzers)
+		return
+	}
 	s.Require().Contains([]any{true, "opt-in"}, value, "%s package selection", key)
 }
 
