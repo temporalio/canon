@@ -125,8 +125,8 @@ would add a dependency boundary that each project would have to define.
 The analyzers run through golangci-lint. Configure them under
 `linters.golangci-lint.checks`.
 
-- `failpointlint/golangci` checks failpoint declarations, registry nil guards, and arguments to test-only failpoints.
-- `parallelsuitelint/golangci` checks tests that use the parallelsuite runner. Enable it if your repository uses `go.temporal.io/testx`.
+- `failpointlint/.` checks failpoint declarations, registry nil guards, and arguments to test-only failpoints.
+- `parallelsuitelint/.` checks tests that use the parallelsuite runner. Set it to `true` if your repository uses `go.temporal.io/testx`.
 
 ### Classes
 

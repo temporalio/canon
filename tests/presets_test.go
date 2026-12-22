@@ -228,7 +228,7 @@ func (s *presetsSuite) requireDefaultGoRemaps(sources, checks map[any]any) {
 			from:    "github.com/temporalio/temporal/common/testx/parallelsuitelint@v0.0.0-20261218214335-c9c5a290e021#h1:Aqz1BKtHdawIZFiFqkYXWqS9XfD9B2X6gCvrHNWbJfY=",
 		},
 	} {
-		key := entry.alias + "/golangci"
+		key := entry.alias + "/."
 		s.Require().Equal(entry.enabled, checks[key], "%s preset selection", key)
 		remap, ok := sources[entry.alias].(yaml.MapSlice)
 		s.Require().True(ok, "%s needs a source remap", key)
@@ -254,7 +254,7 @@ func (s *presetsSuite) requireSourceRemap(key string, remap yaml.MapSlice, value
 	digest, err := base64.StdEncoding.DecodeString(hash)
 	s.Require().NoError(err, "%s module hash", key)
 	s.Require().Len(digest, 32, "%s module hash", key)
-	s.Require().Equal(path.Base(module)+"/golangci", key)
+	s.Require().Equal(path.Base(module)+"/.", key)
 	s.Require().Contains([]any{true, "opt-in"}, value, "%s package selection", key)
 }
 
