@@ -84,9 +84,11 @@ presets you use.
 The preset checks production packages under `internal/domain`, including
 paths such as `orders/internal/domain/pricing`. It flags imports of
 same-module packages outside the core and uses depguard to block common
-I/O packages and client SDKs. It also flags ambient clock, environment,
-and random calls. Pass values or interfaces into the core to make these
-dependencies explicit.
+I/O packages and client SDKs. It also flags calls that use the system clock,
+host time zone, process environment, global random generators, filesystem,
+or standard I/O. Reading `time.Local` or `crypto/rand.Reader` also counts
+as an ambient effect. Pass values or interfaces into the core to make
+these dependencies explicit.
 
 Under `linters.golangci-lint.checks.canon/design.analyzers.core_imports.settings`,
 set `core-dirs` to change the path segments that identify the core and

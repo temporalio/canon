@@ -49,7 +49,7 @@ func (s *coreImportsSuite) TestBoundaries() {
 	}{
 		{
 			name:  "production core only",
-			paths: []string{"feature/internal/domain/orders", "feature/internal/domainish"},
+			paths: []string{"feature/internal/domain/orders", "feature/internal/domain/values", "feature/internal/domainish"},
 		},
 		{
 			name:     "allowed import prefix",
