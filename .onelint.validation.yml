@@ -1,6 +1,6 @@
 # Run mise run validate to resolve this config and check analyzer exports.
 # Use a development build of onelint or the release pinned here.
-version: 0.42.0
+version: 0.42.1
 
 allow:
   programs: [actionlint, buf, buildifier, hadolint, shellcheck, shfmt]
@@ -37,6 +37,10 @@ linters:
   canon/shellcheck: true
   golangci-lint:
     checks:
+      canon/design:
+        analyzers:
+          core_no_concurrency: true
+          core_no_context: true
       nilaway/.: false
       # Resolve both remapped modules and inspect their analyzer exports.
       parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}

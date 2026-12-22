@@ -67,6 +67,8 @@ func definitions() []syntax.Definition {
 			}
 		}),
 		coreImportsRule(),
+		coreNoConcurrencyRule(),
+		coreNoContextRule(),
 		{
 			Info: rule.Info{ID: idAssertBehaviour, Family: "error", Source: errorsyntax.Source, Class: rule.Design, Summary: "assert errors for behaviour, not type"},
 			Details: "Flags, in non-test files, type assertions and type switch cases on an error that name a concrete type, " +

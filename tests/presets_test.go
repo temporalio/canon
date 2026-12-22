@@ -101,8 +101,8 @@ func (s *presetsSuite) TestDefinitions() {
 	paths, err := fs.Glob(os.DirFS(presetsDir), "*.yaml")
 	s.NoError(err)
 	layers := map[string][]string{
-		"default-go.yaml":       nil,
-		"default.yaml":          {"./default-go.yaml"},
+		"default-go.yaml":      nil,
+		"default.yaml":         {"./default-go.yaml"},
 		"functional-core.yaml": nil,
 		"strict.yaml":          {"./default.yaml"},
 	}
@@ -117,11 +117,16 @@ func (s *presetsSuite) TestDefinitions() {
 			"canon/bug": {"time_domain_mixing", "time_historical_offset", "time_skipped_duration_once"},
 		},
 		"functional-core.yaml": {
-			"canon/design": {"core_imports"},
+			"canon/design": {"core_imports", "core_no_concurrency", "core_no_context"},
 		},
 		"strict.yaml": {
 			"canon/risk":  {"map_keys_sorted"},
 			"canon/style": {"file_name_catch_all", "file_order", "file_place_helper", "file_place_method", "file_place_type", "nolint_reason", "test_table_inline"},
+		},
+	}
+	optInSelections := map[string]map[string][]string{
+		"functional-core.yaml": {
+			"canon/design": {"core_no_concurrency", "core_no_context"},
 		},
 	}
 	for presetPath := range layers {
@@ -174,6 +179,7 @@ func (s *presetsSuite) TestDefinitions() {
 				s.requireDefaultGoRemaps(sources, checks.ToMap())
 			}
 			selected := make(map[string][]string)
+			var offers map[string][]string
 			expected, trackSelections := classSelections[presetPath]
 			for _, check := range checks {
 				key := check.Key.(string)
@@ -195,13 +201,22 @@ func (s *presetsSuite) TestDefinitions() {
 					s.Require().True(ok, "%s must define an analyzers mapping", key)
 					selected[key] = make([]string, 0, len(analyzers))
 					for _, analyzer := range analyzers {
-						s.Require().True(enabledWithoutSettings(analyzer.Value), "%s must enable %s with default settings, optionally excluding files", key, analyzer.Key)
-						selected[key] = append(selected[key], analyzer.Key.(string))
+						name := analyzer.Key.(string)
+						selected[key] = append(selected[key], name)
+						if analyzer.Value == "opt-in" {
+							if offers == nil {
+								offers = make(map[string][]string)
+							}
+							offers[key] = append(offers[key], name)
+							continue
+						}
+						s.Require().True(enabledWithoutSettings(analyzer.Value), "%s must enable %s with default settings, optionally excluding files", key, name)
 					}
 				}
 			}
 			if trackSelections {
 				s.Require().Equal(expected, selected, "preset class selections")
+				s.Require().Equal(optInSelections[presetPath], offers, "preset opt-in offers")
 			}
 		})
 	}

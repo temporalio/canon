@@ -16,6 +16,9 @@ linters:
           # Keep same-module imports inside the core. The analyzer also checks
           # ambient calls because forbidigo scopes the whole check at once.
           core_imports: true
+          # Opt in when the core returns effects instead of calling ports.
+          core_no_concurrency: opt-in
+          core_no_context: opt-in
       depguard:
         settings:
           rules:
@@ -63,3 +66,7 @@ linters:
                   desc: pass operating system access through an interface
                 - pkg: syscall$
                   desc: pass system access through an interface
+      gochecksumtype:
+        settings:
+          # A default branch does not handle a new variant; list every variant.
+          default-signifies-exhaustive: false
