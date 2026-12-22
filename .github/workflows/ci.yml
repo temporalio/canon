@@ -17,3 +17,8 @@ jobs:
         with:
           version: 2026.12.7
       - run: mise run test
+
+      - name: Validate presets and analyzer exports
+        run: |
+          GOBIN="$RUNNER_TEMP" mise exec -- go install github.com/temporalio/onelint@v0.40.0
+          ONELINT="$RUNNER_TEMP/onelint" mise run validate

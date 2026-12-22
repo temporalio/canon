@@ -266,9 +266,11 @@ formatter, check, and analyzer keys sorted. Run
 `go -C tests test -run '^TestPresets$' .` to check preset definitions
 and analyzer names.
 
-Run `mise run validate` with a development build of onelint to check that
-the presets and adapters resolve. Run `mise run test-adapters` to test
-adapters with recorded tool output.
+Run `mise run validate` to check that the presets and adapters resolve and
+that the analyzer packages export `Analyzer` or `Analyzers`. Use a
+development build of onelint or the version pinned in
+`.onelint.validation.yml`. Run `mise run test-adapters` to test adapters
+with recorded tool output.
 
 ### Survey analyzers
 

@@ -1,5 +1,5 @@
-# Run onelint --config .onelint.validation.yml config with a development build.
-# Release builds require their exact version.
+# Run mise run validate to resolve this config and check analyzer exports.
+# Use a development build of onelint or the release pinned here.
 version: 0.40.0
 
 allow:
