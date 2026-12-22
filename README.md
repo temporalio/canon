@@ -125,8 +125,13 @@ would add a dependency boundary that each project would have to define.
 The analyzers run through golangci-lint. Configure them under
 `linters.golangci-lint.checks`.
 
-- `failpointlint/.` checks failpoint declarations, registry nil guards, and arguments to test-only failpoints.
-- `parallelsuitelint/.` checks tests that use the parallelsuite runner. Set it to `true` if your repository uses `go.temporal.io/testx`.
+- `failpointlint` checks failpoint declarations, registry nil guards, and
+  arguments to test-only failpoints. `canon/default-go` enables it.
+- `parallelsuitelint` checks that tests use the parallelsuite runner.
+  `canon/default-go` offers it as an opt-in. Add
+  `parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}` under
+  `linters.golangci-lint.checks` if your repository uses `go.temporal.io/testx`,
+  or add `parallelsuitelint/.: {analyzers: {parallelsuitelint: false}}` to decline.
 
 ### Classes
 
@@ -165,6 +170,19 @@ linters:
         analyzers:
           time_domain_mixing: false # onelint:override canon/default
 ```
+
+Answer the `parallelsuitelint` offer in `.onelint.yaml` with this entry.
+An opt-in answer needs no override comment.
+
+```yaml
+linters:
+  golangci-lint:
+    checks:
+      parallelsuitelint/.: {analyzers: {parallelsuitelint: true}}
+```
+
+To decline, use `parallelsuitelint/.: {analyzers: {parallelsuitelint: false}}`
+in the same place.
 
 ### Settings
 

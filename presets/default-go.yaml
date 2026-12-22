@@ -100,7 +100,9 @@ linters:
           # A default case counts as handling the remaining values.
           default-signifies-exhaustive: true
       # Check failpoint declarations, registry nil guards, and arguments to test-only failpoints.
-      failpointlint/.: true
+      failpointlint/.:
+        analyzers:
+          failpointlint: true
       # assert.* and testify's Eventually are banned in favor of require and await.
       forbidigo:
         exclude:
@@ -134,7 +136,9 @@ linters:
           require-explanation: true
       # Tests use the parallelsuite runner. Set this to true if the repository uses
       # go.temporal.io/testx, or false otherwise.
-      parallelsuitelint/.: opt-in
+      parallelsuitelint/.:
+        analyzers:
+          parallelsuitelint: opt-in
       revive:
         exclude:
           # Subtests make test functions look complex.
