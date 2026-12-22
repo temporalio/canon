@@ -1,7 +1,8 @@
 // Package setting reads a rule's settings from the flags of its analyzer.
 //
-// Each exported field of a rule's settings struct becomes one flag of the
-// analyzer, named after the field's json tag. Text is a plain flag. A list
+// Each exported field of a rule's settings struct, including fields promoted
+// from untagged embedded value structs, becomes one flag of the analyzer,
+// named after the field's json tag. Text is a plain flag. A list
 // of strings is a comma-separated flag, whose elements lose the spaces
 // around them; an empty element is dropped. Any other value, such as a list
 // of structs, is one flag holding JSON, which a YAML configuration writes as
@@ -65,7 +66,7 @@ func (e *flagError) Unwrap() error { return e.Err }
 // flag.Value and records the text it is set to.
 type field struct {
 	owner interface{ reset() }
-	index int
+	index []int
 	kind  kind
 	text  string
 	set   bool
@@ -143,17 +144,30 @@ func bind[T, P any](a *analysis.Analyzer, defaults T, prepare func(T) (P, error)
 	if value.Kind() != reflect.Struct {
 		panic(fmt.Sprintf("setting: settings of %s are a %s, not a struct", a.Name, value.Kind()))
 	}
-	for index := range value.NumField() {
-		structField := value.Type().Field(index)
+	for _, structField := range reflect.VisibleFields(value.Type()) {
 		name, _, _ := strings.Cut(structField.Tag.Get("json"), ",")
 		if !structField.IsExported() || name == "" || name == "-" || len(names) > 0 && !slices.Contains(names, name) {
 			continue
 		}
-		f := &field{owner: s, index: index, kind: kindOf(structField.Type)}
+		// Follow value embeddings only, so parsing a flag changes only the
+		// copy of the defaults.
+		target := value
+		for _, index := range structField.Index[:len(structField.Index)-1] {
+			embedded := target.Type().Field(index)
+			if embedded.Type.Kind() != reflect.Struct || embedded.Tag.Get("json") != "" {
+				target = reflect.Value{}
+				break
+			}
+			target = target.Field(index)
+		}
+		if !target.IsValid() {
+			continue
+		}
+		f := &field{owner: s, index: structField.Index, kind: kindOf(structField.Type)}
 		if plainFlags {
 			f.kind = plainKindOf(structField.Type)
 		}
-		text, err := format(f.kind, value.Field(index))
+		text, err := format(f.kind, value.FieldByIndex(f.index))
 		if err != nil {
 			panic(fmt.Sprintf("setting: default of %s.%s: %v", a.Name, name, err))
 		}
@@ -239,7 +253,7 @@ func (s *Settings[T, P]) load() (P, error) {
 		if !f.set {
 			continue
 		}
-		if err := parse(f.kind, f.text, value.Field(f.index)); err != nil {
+		if err := parse(f.kind, f.text, value.FieldByIndex(f.index)); err != nil {
 			flagName := s.analyzer + "." + name
 			if f.kind == kindJSON {
 				err = fmt.Errorf("%w; the value must be a string holding JSON, such as %s: '%s'", err, flagName, f.example)

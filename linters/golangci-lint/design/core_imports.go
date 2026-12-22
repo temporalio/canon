@@ -18,8 +18,7 @@ import (
 const coreImportsID = "core-imports"
 
 type coreImportsSettings struct {
-	// CoreDirs lists the path segment sequences that mark the core.
-	CoreDirs []string `json:"core-dirs"`
+	coreDirs
 	// AllowedImports lists module-relative paths the core may import, including their subpackages.
 	AllowedImports []string `json:"core-allowed-imports"`
 }
@@ -47,18 +46,10 @@ func coreImportsRule() syntax.Definition {
 				"Also checks calls that use the system clock, host time zone, process environment, global random generators, filesystem, or standard I/O. "+
 				"Reading time.Local or crypto/rand.Reader also counts as an ambient effect.", nil)
 		analyzer.FactTypes = []analysis.Fact{new(coreModuleFact)}
-		settings := setting.PlainFlags(analyzer, coreImportsSettings{CoreDirs: []string{"internal/domain"}}, nil)
+		settings := setting.PlainFlags(analyzer, coreImportsSettings{coreDirs: defaultCoreDirs()}, nil)
 		analyzer.Run = setting.Run(settings, checkCoreImports)
 		return analyzer
 	}}
-}
-
-func (s coreImportsSettings) isCore(relative string) bool {
-	path := "/" + relative + "/"
-	return slices.ContainsFunc(s.CoreDirs, func(dir string) bool {
-		dir = strings.Trim(dir, "/")
-		return dir != "" && strings.Contains(path, "/"+dir+"/")
-	})
 }
 
 func checkCoreImports(pass *analysis.Pass, settings coreImportsSettings) {
