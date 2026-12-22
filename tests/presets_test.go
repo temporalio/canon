@@ -209,6 +209,26 @@ func (s *presetsSuite) TestDefinitions() {
 
 func (s *presetsSuite) requireDefaultGoRemaps(sources, checks map[any]any) {
 	s.T().Helper()
+	checked := make(map[string]bool)
+	for name := range checks {
+		key := name.(string)
+		alias, subpath, hasSlash := strings.Cut(key, "/")
+		if _, remapped := sources[alias].(yaml.MapSlice); !remapped {
+			continue
+		}
+		s.Require().True(hasSlash && subpath != "" && path.Clean(subpath) == subpath &&
+			!path.IsAbs(subpath) && subpath != ".." && !strings.HasPrefix(subpath, "../"),
+			"%q must select an analyzer package with %s/. or %s/<subpath>", key, alias, alias)
+		s.Require().NotEqual("golangci", subpath,
+			"%q selects the golangci-lint plugin wrapper, which exports BuildAnalyzers. Use %s/. for the module root or select a subpackage that exports Analyzer or Analyzers.", key, alias)
+		checked[alias] = true
+	}
+	for alias, source := range sources {
+		if _, remapped := source.(yaml.MapSlice); remapped {
+			s.Require().Contains(checked, alias, "source remap %q needs a check that selects an analyzer package", alias)
+		}
+	}
+
 	for _, entry := range []struct {
 		alias   string
 		enabled any
@@ -254,7 +274,6 @@ func (s *presetsSuite) requireSourceRemap(key string, remap yaml.MapSlice, value
 	digest, err := base64.StdEncoding.DecodeString(hash)
 	s.Require().NoError(err, "%s module hash", key)
 	s.Require().Len(digest, 32, "%s module hash", key)
-	s.Require().Equal(path.Base(module)+"/.", key)
 	s.Require().Contains([]any{true, "opt-in"}, value, "%s package selection", key)
 }
 
