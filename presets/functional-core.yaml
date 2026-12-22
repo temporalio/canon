@@ -16,9 +16,9 @@ linters:
           # Keep same-module imports inside the core. The analyzer also checks
           # ambient calls because forbidigo scopes the whole check at once.
           core_imports: true
-          # Opt in when the core returns effects instead of calling ports.
-          core_no_concurrency: opt-in
-          core_no_context: opt-in
+          # The shell owns concurrency and cancellation. The core returns effects.
+          core_no_concurrency: true
+          core_no_context: true
       depguard:
         settings:
           rules:
@@ -36,36 +36,36 @@ linters:
               allow:
                 - net/netip$
                 - net/url$
-              # The core receives side effects through injected ports.
+              # The shell performs I/O and passes the resulting facts into the core as values.
               deny:
                 - pkg: cloud.google.com/go$
-                  desc: pass cloud access through an interface
+                  desc: pass cloud data in or return an effect for the shell
                 - pkg: cloud.google.com/go/
-                  desc: pass cloud access through an interface
+                  desc: pass cloud data in or return an effect for the shell
                 - pkg: database/
-                  desc: pass database access through an interface
+                  desc: pass database data in or return an effect for the shell
                 - pkg: github.com/aws/aws-sdk-go
-                  desc: pass cloud access through an interface
+                  desc: pass cloud data in or return an effect for the shell
                 - pkg: go.temporal.io/sdk/
-                  desc: pass Temporal access through an interface
+                  desc: pass Temporal data in or return an effect for the shell
                 - pkg: golang.org/x/sys/
-                  desc: pass system access through an interface
+                  desc: pass system data in or return an effect for the shell
                 - pkg: k8s.io/
-                  desc: pass Kubernetes access through an interface
+                  desc: pass Kubernetes data in or return an effect for the shell
                 - pkg: log$
                   desc: let the shell log the result
                 - pkg: log/
                   desc: let the shell log the result
                 - pkg: net$
-                  desc: pass network access through an interface
+                  desc: pass network data in or return an effect for the shell
                 - pkg: net/
-                  desc: pass network access through an interface
+                  desc: pass network data in or return an effect for the shell
                 - pkg: os$
-                  desc: pass operating system access through an interface
+                  desc: pass operating system data in or return an effect for the shell
                 - pkg: os/
-                  desc: pass operating system access through an interface
+                  desc: pass operating system data in or return an effect for the shell
                 - pkg: syscall$
-                  desc: pass system access through an interface
+                  desc: pass system data in or return an effect for the shell
       gochecksumtype:
         settings:
           # A default branch does not handle a new variant; list every variant.

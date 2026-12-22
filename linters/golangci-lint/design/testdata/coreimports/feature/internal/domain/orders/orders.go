@@ -11,7 +11,7 @@ import (
 
 	_ "example.org/project/dep"
 	_ "example.org/project/feature/internal/domain/values"
-	_ "example.org/project/shell" // want `core package example.org/project/feature/internal/domain/orders imports example.org/project/shell, which is outside the core; move the logic into the core or pass it in through an interface \(core_imports\)`
+	_ "example.org/project/shell" // want `core package example.org/project/feature/internal/domain/orders imports example.org/project/shell, which is outside the core; move domain logic into the core or have the shell pass in the data \(core_imports\)`
 )
 
 var (

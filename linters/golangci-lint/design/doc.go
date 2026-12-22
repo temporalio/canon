@@ -12,7 +12,7 @@
 //   - context_custom_type: don't use custom context types, or interfaces other than context.Context, in function signatures
 //   - context_in_struct: don't store a context.Context in a struct field
 //   - context_pebble_wrapper: wrappers around Pebble get, set and delete take no context
-//   - core_imports: core packages keep same-module imports inside the core and take side effects through injected ports
+//   - core_imports: core packages keep same-module imports inside the core and receive facts as values
 //   - core_no_concurrency: core packages do not start goroutines or synchronize; the shell owns concurrency
 //   - core_no_context: core packages take no context; return effects for the shell to perform
 //   - error_assert_behaviour: assert errors for behaviour, not type
@@ -54,4 +54,10 @@
 //   - time_clock_injected: production code takes time from an injected clock, such as a quartz.Clock
 //   - type_consistent_semantics: each type uses value semantics or pointer semantics, never both
 //   - type_useful_zero_value: make the zero value useful
+//
+// The core_no_context setting allow-context-parameters defaults to false.
+// Set it to true to allow context.Context in signatures and direct forwarding
+// to functions, methods, and interfaces declared in packages matching core-dirs.
+// A context result from a core call may be returned directly. A function literal
+// may capture a context when its body consists of a single core call.
 package design

@@ -37,7 +37,7 @@ func coreImportsRule() syntax.Definition {
 		Family:  "core",
 		Source:  "Functional core, imperative shell",
 		Class:   rule.Design,
-		Summary: "core packages keep same-module imports inside the core and take side effects through injected ports",
+		Summary: "core packages keep same-module imports inside the core and receive facts as values",
 	}
 	return syntax.Definition{Info: info, Build: func() *analysis.Analyzer {
 		analyzer := syntax.NewAnalyzer(info,
@@ -76,7 +76,7 @@ func checkCoreImports(pass *analysis.Pass, settings coreImportsSettings) {
 				return underDir(relative, strings.TrimSuffix(prefix, "/"))
 			})
 			if !allowed && !settings.isCore(relative) {
-				pass.Reportf(spec.Pos(), "core package %s imports %s, which is outside the core; move the logic into the core or pass it in through an interface (core_imports)", pkg, imported)
+				pass.Reportf(spec.Pos(), "core package %s imports %s, which is outside the core; move domain logic into the core or have the shell pass in the data (core_imports)", pkg, imported)
 			}
 		}
 		ast.Inspect(file, func(node ast.Node) bool {

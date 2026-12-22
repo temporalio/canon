@@ -10,6 +10,12 @@ type coreDirs struct {
 	CoreDirs []string `json:"core-dirs"`
 }
 
+type coreNoContextSettings struct {
+	coreDirs
+	// AllowContextParameters allows context in signatures and direct forwarding within the core.
+	AllowContextParameters bool `json:"allow-context-parameters"`
+}
+
 func defaultCoreDirs() coreDirs {
 	return coreDirs{CoreDirs: []string{"internal/domain"}}
 }

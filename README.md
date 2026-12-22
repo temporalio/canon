@@ -77,9 +77,11 @@ everything that belongs to it, by its name.
 
 ### Functional core, imperative shell
 
-Keep domain decisions in the core. Let the shell supply inputs and perform
-side effects. Add `canon/functional-core` to `extends` alongside any other
-presets you use.
+The core is a set of functions that turn facts into decisions and effects.
+The shell reads from databases and services, passes the facts into the core
+as values, and performs the effects the core returns. If an effect produces
+new facts, the shell passes them into the next core function call. Add
+`canon/functional-core` to `extends` alongside any other presets you use.
 
 The preset checks production packages under `internal/domain`, including
 paths such as `orders/internal/domain/pricing`. It flags imports of
@@ -87,19 +89,32 @@ same-module packages outside the core and uses depguard to block common
 I/O packages and client SDKs. It also flags calls that use the system clock,
 host time zone, process environment, global random generators, filesystem,
 or standard I/O. Reading `time.Local` or `crypto/rand.Reader` also counts
-as an ambient effect. Pass values or interfaces into the core to make
-these dependencies explicit.
+as an ambient effect. Pass the current time in as a value, for example.
+An injected pure function, such as a clock function that returns a fixed
+time, is also fine.
 
-By default, the preset allows the core to call injected ports. A port
-that performs I/O can take a `context.Context`.
-
-If your core returns effects as values, opt in to `core_no_context` and
-`core_no_concurrency`. The shell runs the effects, handles cancellation,
-and passes the results back to the core. The rules flag uses of `context`,
+The preset enables `core_no_context` and `core_no_concurrency`. The shell
+handles cancellation and concurrency. The rules flag uses of `context`,
 goroutines, channels, `select`, and synchronization. The `sync.Once`
 family is allowed for memoizing pure values.
 
-To adopt the effects model, answer both offers in `.onelint.yaml`.
+By default, `core_no_context` flags all explicit uses of the `context`
+package. If an existing API needs to keep its context parameter, set
+`allow-context-parameters` to `true`. A context in a signature advertises
+cancellation that a pure function never honors, so use this setting as
+an escape hatch.
+
+With the setting on, signatures may include `context.Context` in
+parameters and results, including in interface methods and function
+types. A function can leave its context parameter unused or pass it
+directly to a function or method declared in a package matching
+`core-dirs`. Calls through interfaces declared in the core also count.
+A function may return the context result of a core call directly.
+A function literal may capture a context if its body consists of a
+single core call, either as a statement or as the sole return expression.
+Calls into the `context` package, context method calls, storage, direct
+returns of a context variable, and passing a context outside the core
+still produce findings.
 
 ```yaml
 linters:
@@ -107,16 +122,9 @@ linters:
     checks:
       canon/design:
         analyzers:
-          core_no_concurrency: true
-          core_no_context: true
-```
-
-To keep the ports model, answer both offers with these lines under the
-same `analyzers` key.
-
-```yaml
-core_no_concurrency: false
-core_no_context: false
+          core_no_context:
+            settings:
+              allow-context-parameters: true
 ```
 
 Seal `Event` and `Effect` with an unexported marker method and annotate
@@ -138,7 +146,40 @@ type SendReceipt struct{ OrderID string }
 func (SendReceipt) isEffect() {}
 ```
 
-A core function can take an `Event` and return a slice of `Effect` values.
+For example, a core function might have called an injected mailer directly.
+
+```go
+func HandleOrderPlaced(ctx context.Context, mailer ReceiptMailer, event OrderPlaced) error {
+	return mailer.SendReceipt(ctx, event.ID)
+}
+```
+
+Move the mailer into the shell. The core receives the order event and
+returns a `SendReceipt` effect.
+
+```go
+func Handle(event Event) []Effect {
+	switch event := event.(type) {
+	case OrderPlaced:
+		return []Effect{SendReceipt{OrderID: event.ID}}
+	}
+	return nil
+}
+```
+
+The shell passes in the event and uses its context when it sends the receipt.
+
+```go
+for _, effect := range domain.Handle(event) {
+	switch effect := effect.(type) {
+	case domain.SendReceipt:
+		if err := mailer.SendReceipt(ctx, effect.OrderID); err != nil {
+			return err
+		}
+	}
+}
+```
+
 The preset enables `gochecksumtype` to check type switches over these
 interfaces. List each variant in its own case or in a case that handles
 multiple variants. A `default` branch leaves unlisted variants uncovered.
@@ -148,12 +189,10 @@ set `core-dirs` to change the path segments that identify the core and
 `core-allowed-imports` to allow specific module-relative package prefixes
 and their subpackages. The allow list starts empty.
 
-To move an effects-based core to `component/logic`, set `core-dirs` on
+To move the core to `component/logic`, set `core-dirs` on
 all three analyzers and replace the inherited depguard `files` list.
 The `# onelint:replace` comment removes the `internal/domain` globs, and
-the last entry keeps test files out of the depguard rule. For a core
-that calls ports, change the same `files` list and set `core-dirs` on
-`core_imports`.
+the last entry keeps test files out of the depguard rule.
 
 ```yaml
 linters:
@@ -183,6 +222,27 @@ linters:
 For a local exception, use `//nolint:core_imports` or `//nolint:depguard`
 with a reason. Keep shared domain code in the core. A separate kit tier
 would add a dependency boundary that each project would have to define.
+
+#### Upgrading
+
+If your core declares I/O ports or takes a context, move the port and
+context into the shell. Have the shell pass the data the core needs as
+values. Return an effect when the shell needs to do more work.
+
+If you need to keep either pattern during migration, set the corresponding
+rule to `false` in `.onelint.yaml` and leave a comment explaining why.
+
+```yaml
+linters:
+  golangci-lint:
+    checks:
+      canon/design:
+        analyzers:
+          # The order core still coordinates concurrent receipt delivery.
+          core_no_concurrency: false # onelint:override
+          # The order core still passes a context to its receipt mailer.
+          core_no_context: false # onelint:override
+```
 
 ## Go analyzers
 

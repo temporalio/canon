@@ -3,7 +3,7 @@ package domain
 import ctx "context"
 
 type Request struct {
-	Context ctx.Context // want "uses context.Context; a core function that needs cancellation does I/O, so return an effect for the shell to perform instead"
+	Context ctx.Context // want "uses context.Context; let the shell handle cancellation and return effects for it to perform"
 }
 
 type Port interface {
@@ -20,3 +20,7 @@ func New() {
 }
 
 var _ = ctx.Canceled // want "uses context.Canceled"
+
+func ForwardToPort(c ctx.Context, p Port) { // want "uses context.Context"
+	p.Run(c)
+}

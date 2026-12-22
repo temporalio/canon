@@ -36,4 +36,19 @@ func (s *coreNoContextSuite) TestBoundaries() {
 		analyzer := ruletest.Analyzer(s.T(), build, `{"core-dirs":["component/logic"]}`, coreNoContextID)
 		ruletest.Run(s.T(), pkgs, analyzer, "example.org/project/feature/component/logic")
 	})
+	s.Run("signature only disabled explicitly", func(s *coreNoContextSuite) {
+		analyzer := ruletest.Analyzer(s.T(), build, `{"allow-context-parameters":false}`, coreNoContextID)
+		ruletest.Run(s.T(), pkgs, analyzer, "example.org/project/feature/internal/domain")
+	})
+	s.Run("signature only", func(s *coreNoContextSuite) {
+		analyzer := ruletest.Analyzer(s.T(), build, `{"allow-context-parameters":true}`, coreNoContextID)
+		ruletest.Run(s.T(), pkgs, analyzer,
+			"example.org/project/feature/internal/domain/signatures",
+			"example.org/project/feature/internal/domain/consume",
+		)
+	})
+	s.Run("signature only in a custom directory", func(s *coreNoContextSuite) {
+		analyzer := ruletest.Analyzer(s.T(), build, `{"core-dirs":["component/logic"],"allow-context-parameters":true}`, coreNoContextID)
+		ruletest.Run(s.T(), pkgs, analyzer, "example.org/project/feature/component/logic/forward")
+	})
 }
