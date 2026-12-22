@@ -15,7 +15,6 @@
 //   - core_imports: core packages keep same-module imports inside the core and receive facts as values
 //   - core_no_concurrency: core packages do not start goroutines or synchronize; the shell owns concurrency
 //   - core_no_context: core packages take no context; return effects for the shell to perform
-//   - enum_owned_conversion: values of an enum type come from its owning package, which validates them
 //   - error_assert_behaviour: assert errors for behaviour, not type
 //   - error_exported_sentinels: avoid sentinel errors as API
 //   - error_in_band: no in-band errors: return an extra error or bool instead of -1, "" or nil
