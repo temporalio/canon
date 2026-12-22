@@ -230,27 +230,30 @@ func (s *presetsSuite) requireDefaultGoRemaps(sources, checks map[any]any) {
 	}
 
 	for _, entry := range []struct {
-		alias   string
-		enabled any
-		module  string
-		from    string
+		alias     string
+		selection any
+		module    string
+		from      string
 	}{
 		{
-			alias:   "failpointlint",
-			enabled: true,
-			module:  "go.temporal.io/testx/failpointlint",
-			from:    "github.com/temporalio/temporal/common/testx/failpointlint@v0.0.0-20261218214335-c9c5a290e021#h1:pA1BEKrZuXKYMIYw1q0qYZklvL/0bXPtEvz12ssmeuE=",
+			alias:     "failpointlint",
+			selection: true,
+			module:    "go.temporal.io/testx/failpointlint",
+			from:      "github.com/temporalio/temporal/common/testx/failpointlint@v0.0.0-20261218214335-c9c5a290e021#h1:pA1BEKrZuXKYMIYw1q0qYZklvL/0bXPtEvz12ssmeuE=",
 		},
 		{
-			alias:   "parallelsuitelint",
-			enabled: "opt-in",
-			module:  "go.temporal.io/testx/parallelsuitelint",
-			from:    "github.com/temporalio/temporal/common/testx/parallelsuitelint@v0.0.0-20261218214335-c9c5a290e021#h1:Aqz1BKtHdawIZFiFqkYXWqS9XfD9B2X6gCvrHNWbJfY=",
+			alias: "parallelsuitelint",
+			selection: yaml.MapSlice{
+				{Key: "requires-module", Value: "go.temporal.io/testx"},
+				{Key: "state", Value: "opt-in"},
+			},
+			module: "go.temporal.io/testx/parallelsuitelint",
+			from:   "github.com/temporalio/temporal/common/testx/parallelsuitelint@v0.0.0-20261218214335-c9c5a290e021#h1:Aqz1BKtHdawIZFiFqkYXWqS9XfD9B2X6gCvrHNWbJfY=",
 		},
 	} {
 		key := entry.alias + "/."
 		want := yaml.MapSlice{
-			{Key: "analyzers", Value: yaml.MapSlice{{Key: entry.alias, Value: entry.enabled}}},
+			{Key: "analyzers", Value: yaml.MapSlice{{Key: entry.alias, Value: entry.selection}}},
 		}
 		s.Require().Equal(want, checks[key], "%s preset selection", key)
 		remap, ok := sources[entry.alias].(yaml.MapSlice)
